@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gripirisk vaktsiiniga ja ilma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-card: #ffffff;
+      --border-card: #dfe4e8;
+      --text-main: #181c20;
+      --text-sub: #4a525a;
+      --text-muted: #636c75;
+      --grid-line: #edf1f4;
+      --axis-line: #d4dce3;
+      --unvac: #c0564b;
+      --unvac-soft: #f6e7e5;
+      --vac: #2f855a;
+      --vac-soft: #e6f2ec;
+      --connector: #b9dac7;
+      --control-bg: #f4f6f8;
+      --control-active: #181c20;
+      --control-active-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: transparent;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .err-card {
+      position: relative;
+      width: 100%;
+      max-width: 670px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      padding: 16px 18px 14px;
+      overflow: hidden;
+    }
+
+    .header {
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 15pt;
+      line-height: 1.22;
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e8edf1;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--control-bg);
+      border: 1px solid #dde3e8;
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 9.8pt;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+      background: #e9eef2;
+    }
+
+    .seg-btn.active {
+      background: var(--control-active);
+      color: var(--control-active-text);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 10pt;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .ve-badge {
+      display: inline-block;
+      min-width: 38px;
+      text-align: center;
+      font-size: 10pt;
+      color: var(--vac);
+      background: var(--vac-soft);
+      border: 1px solid #cde4d7;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-left: 4px;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 3px;
+      background: #dbe3e8;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--vac);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--vac);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 9.5pt;
+      color: var(--text-sub);
+      background: #ffffff;
+      border: 1px solid #d6dde3;
+      border-radius: 4px;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--vac);
+      color: var(--vac);
+    }
+
+    .preset-btn.active {
+      background: var(--vac-soft);
+      border-color: var(--vac);
+      color: var(--vac);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 10.5pt;
+      color: var(--text-sub);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .bar-swatch {
+      width: 18px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--connector);
+      display: inline-block;
+    }
+
+    .col-heading {
+      font-size: 9.5pt;
+      color: var(--text-muted);
+      text-align: right;
+      min-width: 72px;
+    }
+
+    .chart-area {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      height: 46px;
+      border-radius: 5px;
+      transition: background 0.15s ease;
+      cursor: default;
+      position: relative;
+    }
+
+    .row:hover {
+      background: #f7f9fb;
+    }
+
+    .row-label {
+      width: 132px;
+      flex-shrink: 0;
+      padding-right: 10px;
+      font-size: 11pt;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .row-sub {
+      display: block;
+      font-size: 9.5pt;
+      color: var(--text-muted);
+    }
+
+    .track-wrap {
+      position: relative;
+      flex: 1;
+      height: 100%;
+    }
+
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--grid-line);
+    }
+
+    .grid-line.zero {
+      background: var(--axis-line);
+    }
+
+    .connector {
+      position: absolute;
+      top: 50%;
+      height: 7px;
+      transform: translateY(-50%);
+      background: var(--connector);
+      border-radius: 4px;
+      transition: left 0.25s ease, width 0.25s ease;
+    }
+
+    .dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: left 0.25s ease;
+      z-index: 2;
+    }
+
+    .dot.unvac {
+      background: var(--unvac);
+    }
+
+    .dot.vac {
+      background: var(--vac);
+      z-index: 3;
+    }
+
+    .val-label {
+      position: absolute;
+      top: 50%;
+      font-size: 9.8pt;
+      line-height: 1;
+      white-space: nowrap;
+      transition: left 0.25s ease, opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .val-label.unvac {
+      color: var(--unvac);
+      transform: translate(9px, -50%);
+    }
+
+    .val-label.vac {
+      color: var(--vac);
+      transform: translate(calc(-100% - 9px), -50%);
+    }
+
+    .val-label.vac.flip-top {
+      transform: translate(-50%, -21px);
+    }
+
+    .val-label.unvac.flip-left {
+      transform: translate(calc(-100% - 9px), -50%);
+    }
+
+    .delta-col {
+      width: 72px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-left: 8px;
+      font-size: 10pt;
+      color: var(--vac);
+      white-space: nowrap;
+    }
+
+    .delta-col.zero {
+      color: var(--text-muted);
+    }
+
+    .axis-row {
+      display: flex;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .axis-spacer-left {
+      width: 132px;
+      flex-shrink: 0;
+    }
+
+    .axis-ticks {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      border-top: 1px solid var(--axis-line);
+    }
+
+    .axis-spacer-right {
+      width: 72px;
+      flex-shrink: 0;
+    }
+
+    .tick {
+      position: absolute;
+      top: 3px;
+      transform: translateX(-50%);
+      font-size: 9.5pt;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tick.first {
+      transform: translateX(0);
+    }
+
+    .tick.last {
+      transform: translateX(-100%);
+    }
+
+    .footer {
+      border-top: 1px solid #edf1f4;
+      padding-top: 9px;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: var(--text-muted);
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 20;
+      width: 248px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid #d8e0e7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(24, 28, 32, 0.08), 0 12px 24px rgba(24, 28, 32, 0.06);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      font-size: 10pt;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tt-title {
+      font-size: 11pt;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .tt-meta {
+      font-size: 9.5pt;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #edf1f4;
+    }
+
+    .tt-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tt-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .tt-key {
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tt-val-unvac {
+      color: var(--unvac);
+    }
+
+    .tt-val-vac {
+      color: var(--vac);
+    }
+
+    .tt-ci {
+      font-size: 9pt;
+      color: var(--text-muted);
+    }
+
+    .tt-highlight {
+      margin-top: 7px;
+      padding: 6px 8px;
+      background: var(--vac-soft);
+      border-radius: 5px;
+      color: #225f40;
+      font-size: 9.6pt;
+      line-height: 1.28;
+    }
+
+    .tt-note {
+      margin-top: 5px;
+      font-size: 9pt;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    @media (max-width: 520px) {
+      .err-card {
+        padding: 13px 12px 12px;
+      }
+      .row-label {
+        width: 104px;
+        font-size: 10.5pt;
+      }
+      .axis-spacer-left {
+        width: 104px;
+      }
+      .delta-col, .axis-spacer-right {
+        width: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="err-card" id="card">
+    <div class="header">
+      <h1 class="title">Kui sageli jääb inimene grippi vaktsiiniga ja ilma?</h1>
+      <p class="subtitle" id="subtitle">Aastane tõenäosus jääda sümptomitega grippi vanuserühma ja vaktsiini tõhususe järgi (%).</p>
+    </div>
+
+    <div class="controls">
+      <div class="controls-top">
+        <div class="segmented" role="group" aria-label="Andmekiht">
+          <button class="seg-btn active" data-layer="symptomatic">Sümptomitega gripp</button>
+          <button class="seg-btn" data-layer="all">Kõik nakkusjuhud</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Ajaperiood">
+          <button class="seg-btn active" data-years="1">1 hooaeg</button>
+          <button class="seg-btn" data-years="5">5 hooaega</button>
+          <button class="seg-btn" data-years="10">10 hooaega</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <label class="slider-label" for="veSlider">
+          Vaktsiini tõhusus <span class="ve-badge" id="veValue">50%</span>
+        </label>
+        <div class="slider-wrap">
+          <input type="range" id="veSlider" min="0" max="80" step="1" value="50" aria-label="Vaktsiini tõhusus protsentides" />
+        </div>
+        <div class="presets" role="group" aria-label="Tõhususe kiirvalikud">
+          <button class="preset-btn" data-ve="30">Kehv 30%</button>
+          <button class="preset-btn active" data-ve="50">Keskmine 50%</button>
+          <button class="preset-btn" data-ve="65">Hea 65%</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <span class="legend-item"><span class="dot-swatch" style="background: var(--unvac);"></span>Ilma vaktsiinita</span>
+        <span class="legend-item"><span class="dot-swatch" style="background: var(--vac);"></span>Vaktsiiniga</span>
+        <span class="legend-item"><span class="bar-swatch"></span>Riski langus</span>
+      </div>
+      <span class="col-heading">Riski langus</span>
+    </div>
+
+    <div class="chart-area" id="chartArea">
+      <div id="rowsContainer"></div>
+      <div class="axis-row">
+        <div class="axis-spacer-left"></div>
+        <div class="axis-ticks" id="axisTicks"></div>
+        <div class="axis-spacer-right"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Allikas: Somes jt (<em>Vaccine</em>, 2018), 32 kliinilise uuringu platseeborühmade metaanalüüs. Mitme hooaja kumulatiivne risk eeldab hooaegade sõltumatust: 1 &minus; (1 &minus; p)<sup>n</sup>.
+    </div>
+
+    <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    const DATA = {
+      symptomatic: [
+        { id: 'children', label: 'Lapsed', sub: 'alla 18 a', rate: 0.127, ciLow: 0.085, ciHigh: 0.186, note: '' },
+        { id: 'adults',   label: 'Täiskasvanud', sub: '18–64 a', rate: 0.044, ciLow: 0.030, ciHigh: 0.063, note: '' },
+        { id: 'elderly',  label: 'Eakad', sub: '65+ a', rate: 0.072, ciLow: 0.043, ciHigh: 0.120, note: '' }
+      ],
+      all: [
+        { id: 'children', label: 'Lapsed', sub: 'alla 18 a', rate: 0.225, ciLow: 0.090, ciHigh: 0.460, note: '' },
+        { id: 'adults',   label: 'Täiskasvanud', sub: '18–64 a', rate: 0.107, ciLow: 0.045, ciHigh: 0.232, note: '' },
+        { id: 'elderly',  label: 'Eakad', sub: '65+ a', rate: 0.107, ciLow: 0.045, ciHigh: 0.232, note: 'Metaanalüüs koondas 18+ vanuserühmade kõik nakkusjuhud (sh sümptomiteta) ühte näitajasse.' }
+      ]
+    };
+
+    const state = {
+      layer: 'symptomatic',
+      years: 1,
+      ve: 50
+    };
+
+    const card = document.getElementById('card');
+    const subtitle = document.getElementById('subtitle');
+    const rowsContainer = document.getElementById('rowsContainer');
+    const axisTicks = document.getElementById('axisTicks');
+    const veSlider = document.getElementById('veSlider');
+    const veValue = document.getElementById('veValue');
+    const tooltip = document.getElementById('tooltip');
+
+    function fmt(num) {
+      return num.toFixed(1).replace('.', ',');
+    }
+
+    function cumulative(annualRate, years) {
+      return 1 - Math.pow(1 - annualRate, years);
+    }
+
+    function getAxisMax() {
+      if (state.years === 1) {
+        return state.layer === 'symptomatic' ? 20 : 30;
+      }
+      if (state.years === 5) {
+        return state.layer === 'symptomatic' ? 60 : 80;
+      }
+      return 100;
+    }
+
+    function getTicks(maxVal) {
+      if (maxVal === 20) return [0, 5, 10, 15, 20];
+      if (maxVal === 30) return [0, 10, 20, 30];
+      if (maxVal === 60) return [0, 20, 40, 60];
+      if (maxVal === 80) return [0, 20, 40, 60, 80];
+      return [0, 25, 50, 75, 100];
+    }
+
+    function buildRows() {
+      rowsContainer.innerHTML = '';
+      const items = DATA[state.layer];
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.dataset.index = idx;
+        row.innerHTML = `
+          <div class="row-label">
+            ${item.label}
+            <span class="row-sub">${item.sub}</span>
+          </div>
+          <div class="track-wrap">
+            <div class="grid-lines"></div>
+            <div class="connector"></div>
+            <div class="dot vac"></div>
+            <div class="dot unvac"></div>
+            <span class="val-label vac"></span>
+            <span class="val-label unvac"></span>
+          </div>
+          <div class="delta-col"></div>
+        `;
+
+        row.addEventListener('mouseenter', (e) => showTooltip(idx, e));
+        row.addEventListener('mousemove', (e) => positionTooltip(e));
+        row.addEventListener('mouseleave', hideTooltip);
+        rowsContainer.appendChild(row);
+      });
+    }
+
+    function updateChart() {
+      const items = DATA[state.layer];
+      const maxVal = getAxisMax();
+      const ticks = getTicks(maxVal);
+      const veRatio = state.ve / 100;
+
+      const periodText = state.years === 1
+        ? 'Aastane tõenäosus'
+        : `${state.years} hooaja kumulatiivne tõenäosus`;
+      const layerText = state.layer === 'symptomatic'
+        ? 'jääda sümptomitega grippi'
+        : 'nakatuda gripiviirusega (sh sümptomiteta)';
+      subtitle.textContent = `${periodText} ${layerText} vanuserühma ja vaktsiini tõhususe järgi (%).`;
+
+      veValue.textContent = `${state.ve}%`;
+
+      axisTicks.innerHTML = ticks.map((t, i) => {
+        const pct = (t / maxVal) * 100;
+        const cls = i === 0 ? 'tick first' : (i === ticks.length - 1 ? 'tick last' : 'tick');
+        return `<span class="${cls}" style="left:${pct}%">${t}%</span>`;
+      }).join('');
+
+      const rows = rowsContainer.querySelectorAll('.row');
+      rows.forEach((row, idx) => {
+        const item = items[idx];
+        const unvacPct = cumulative(item.rate, state.years) * 100;
+        const vacAnnual = item.rate * (1 - veRatio);
+        const vacPct = cumulative(vacAnnual, state.years) * 100;
+        const diffPp = unvacPct - vacPct;
+
+        const unvacPos = Math.min(100, (unvacPct / maxVal) * 100);
+        const vacPos = Math.min(100, (vacPct / maxVal) * 100);
+
+        const gridLines = row.querySelector('.grid-lines');
+        gridLines.innerHTML = ticks.map((t, i) => {
+          const pct = (t / maxVal) * 100;
+          return `<div class="grid-line${i === 0 ? ' zero' : ''}" style="left:${pct}%"></div>`;
+        }).join('');
+
+        const connector = row.querySelector('.connector');
+        connector.style.left = `${vacPos}%`;
+        connector.style.width = `${Math.max(0, unvacPos - vacPos)}%`;
+
+        const dotVac = row.querySelector('.dot.vac');
+        const dotUnvac = row.querySelector('.dot.unvac');
+        dotVac.style.left = `${vacPos}%`;
+        dotUnvac.style.left = `${unvacPos}%`;
+
+        const lblVac = row.querySelector('.val-label.vac');
+        const lblUnvac = row.querySelector('.val-label.unvac');
+
+        lblVac.textContent = `${fmt(vacPct)}%`;
+        lblUnvac.textContent = `${fmt(unvacPct)}%`;
+        lblVac.style.left = `${vacPos}%`;
+        lblUnvac.style.left = `${unvacPos}%`;
+
+        // Väldi siltide kattumist servades ja nulltõhususel
+        lblVac.classList.toggle('flip-top', vacPos < 14);
+        lblUnvac.classList.toggle('flip-left', unvacPos > 88);
+        lblVac.style.opacity = state.ve === 0 ? '0' : '1';
+
+        const deltaCol = row.querySelector('.delta-col');
+        if (diffPp < 0.05) {
+          deltaCol.textContent = '0,0 pp';
+          deltaCol.classList.add('zero');
+        } else {
+          deltaCol.textContent = `−${fmt(diffPp)} pp`;
+          deltaCol.classList.remove('zero');
+        }
+      });
+    }
+
+    function showTooltip(idx, e) {
+      const item = DATA[state.layer][idx];
+      const veRatio = state.ve / 100;
+
+      const unvacPct = cumulative(item.rate, state.years) * 100;
+      const unvacLow = cumulative(item.ciLow, state.years) * 100;
+      const unvacHigh = cumulative(item.ciHigh, state.years) * 100;
+
+      const vacAnnual = item.rate * (1 - veRatio);
+      const vacPct = cumulative(vacAnnual, state.years) * 100;
+      const preventedPer100 = unvacPct - vacPct;
+
+      const periodLabel = state.years === 1 ? '1 hooaeg' : `${state.years} hooaega`;
+      const layerLabel = state.layer === 'symptomatic' ? 'sümptomitega gripp' : 'kõik nakkusjuhud';
+
+      const highlightText = state.ve === 0
+        ? '0% tõhususel jääb risk samaks.'
+        : `Vaktsiin hoiab ära u ${fmt(preventedPer100)} juhtu 100 inimese kohta (${periodLabel.toLowerCase()}).`;
+
+      tooltip.innerHTML = `
+        <div class="tt-title">${item.label} (${item.sub})</div>
+        <div class="tt-meta">${periodLabel} &middot; ${layerLabel} &middot; tõhusus ${state.ve}%</div>
+        <div class="tt-grid">
+          <div class="tt-line">
+            <span class="tt-key"><span class="dot-swatch" style="background:var(--unvac);width:8px;height:8px;"></span>Ilma vaktsiinita</span>
+            <span class="tt-val-unvac">${fmt(unvacPct)}% <span class="tt-ci">(${fmt(unvacLow)}–${fmt(unvacHigh)}%)</span></span>
+          </div>
+          <div class="tt-line">
+            <span class="tt-key"><span class="dot-swatch" style="background:var(--vac);width:8px;height:8px;"></span>Vaktsiiniga</span>
+            <span class="tt-val-vac">${fmt(vacPct)}%</span>
+          </div>
+        </div>
+        <div class="tt-highlight">${highlightText}</div>
+        ${item.note ? `<div class="tt-note">${item.note}</div>` : ''}
+      `;
+
+      tooltip.classList.add('visible');
+      tooltip.setAttribute('aria-hidden', 'false');
+      positionTooltip(e);
+    }
+
+    function positionTooltip(e) {
+      const cardRect = card.getBoundingClientRect();
+      const ttW = tooltip.offsetWidth;
+      const ttH = tooltip.offsetHeight;
+      const pad = 10;
+
+      let left = e.clientX - cardRect.left + 14;
+      let top = e.clientY - cardRect.top - ttH / 2;
+
+      if (left + ttW + pad > cardRect.width) {
+        left = e.clientX - cardRect.left - ttW - 14;
+      }
+      if (left < pad) left = pad;
+
+      if (top < pad) top = pad;
+      if (top + ttH + pad > cardRect.height) {
+        top = cardRect.height - ttH - pad;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove('visible');
+      tooltip.setAttribute('aria-hidden', 'true');
+    }
+
+    // Sündmused
+    document.querySelectorAll('[data-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-layer]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.layer = btn.dataset.layer;
+        updateChart();
+      });
+    });
+
+    document.querySelectorAll('[data-years]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-years]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.years = Number(btn.dataset.years);
+        updateChart();
+      });
+    });
+
+    function syncPresets() {
+      document.querySelectorAll('[data-ve]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.ve) === state.ve);
+      });
+    }
+
+    veSlider.addEventListener('input', () => {
+      state.ve = Number(veSlider.value);
+      syncPresets();
+      updateChart();
+    });
+
+    document.querySelectorAll('[data-ve]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ve = Number(btn.dataset.ve);
+        veSlider.value = state.ve;
+        syncPresets();
+        updateChart();
+      });
+    });
+
+    buildRows();
+    updateChart();
+  </script>
+</body>
+</html>

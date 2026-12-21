@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novaatori aktiivsed minutid 2026 (Chartbeat)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-weight: 400;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: 'Fira Sans Condensed', 'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    color: #181c20;
+    -webkit-font-smoothing: antialiased;
+  }
+  .err-card {
+    position: relative;
+    max-width: 670px;
+    width: 100%;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #dfe4e8;
+    border-radius: 4px;
+    padding: 18px 18px 14px;
+    overflow: hidden;
+  }
+  .err-header {
+    margin-bottom: 12px;
+  }
+  .err-title {
+    margin: 0 0 4px 0;
+    font-size: 15pt;
+    line-height: 1.22;
+    color: #181c20;
+    font-weight: 400;
+  }
+  .err-subtitle {
+    margin: 0;
+    font-size: 12.5pt;
+    line-height: 1.25;
+    color: #4a525a;
+    font-weight: 400;
+  }
+
+  /* Top 10 section */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .section-label {
+    font-size: 11pt;
+    color: #181c20;
+  }
+  .section-hint {
+    font-size: 9.5pt;
+    color: #636c75;
+  }
+  .toggle-group {
+    display: inline-flex;
+    border: 1px solid #d8e0e7;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .toggle-btn {
+    padding: 4px 10px;
+    border: none;
+    background: #ffffff;
+    color: #4a525a;
+    font-family: inherit;
+    font-size: 9.5pt;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .toggle-btn + .toggle-btn {
+    border-left: 1px solid #d8e0e7;
+  }
+  .toggle-btn:hover {
+    background: #f5f7f9;
+  }
+  .toggle-btn.active {
+    background: #2b596e;
+    color: #ffffff;
+  }
+
+  .top10-list {
+    margin-bottom: 12px;
+  }
+  .t10-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1.32fr) minmax(0, 1fr) 56px;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 4px 4px 2px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .t10-row:nth-child(even) {
+    background: #fafbfc;
+  }
+  .t10-row:hover {
+    background: #eff4f7;
+  }
+  .t10-rank {
+    font-size: 9.5pt;
+    color: #636c75;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .t10-title {
+    font-size: 10.5pt;
+    line-height: 1.22;
+    color: #181c20;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    display: block;
+  }
+  .t10-row:hover .t10-title {
+    color: #1f4f66;
+  }
+  .t10-track {
+    position: relative;
+    height: 17px;
+    background: #f1f4f7;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+  }
+  .t10-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    min-width: 3px;
+  }
+  .t10-val {
+    position: absolute;
+    font-size: 9pt;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .t10-val.inside {
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(24, 28, 32, 0.35);
+  }
+  .t10-val.outside {
+    color: #2f3840;
+  }
+  .t10-sub {
+    font-size: 9pt;
+    color: #636c75;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .err-divider {
+    border: 0;
+    border-top: 1px solid #dfe4e8;
+    margin: 12px 0 12px;
+  }
+
+  /* Sunbeam radial section */
+  .sunbeam-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sunbeam-svg {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .ray-group {
+    cursor: pointer;
+  }
+  .ray-beam {
+    transition: fill 0.16s ease, opacity 0.16s ease;
+  }
+  .ray-group:hover .ray-beam,
+  .ray-group.selected .ray-beam {
+    fill: #c26b53 !important;
+  }
+  .ray-group:hover .ray-month-lbl,
+  .ray-group.selected .ray-month-lbl {
+    fill: #181c20;
+  }
+  .ray-month-lbl {
+    font-family: 'Fira Sans Condensed', sans-serif;
+    font-size: 11px;
+    fill: #2f3840;
+    pointer-events: none;
+  }
+  .ray-val-lbl {
+    font-family: 'Fira Sans Condensed', sans-serif;
+    font-size: 9.5px;
+    fill: #636c75;
+    pointer-events: none;
+  }
+  .ref-ring {
+    fill: none;
+    stroke: #e3e9ee;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .ref-lbl {
+    font-family: 'Fira Sans Condensed', sans-serif;
+    font-size: 9px;
+    fill: #7f8b96;
+  }
+  .hub-circle {
+    fill: #ffffff;
+    stroke: #d8e0e7;
+    stroke-width: 1.2;
+  }
+  .hub-main {
+    font-family: 'Fira Sans Condensed', sans-serif;
+    font-size: 14px;
+    fill: #181c20;
+    text-anchor: middle;
+  }
+  .hub-sub {
+    font-family: 'Fira Sans Condensed', sans-serif;
+    font-size: 10px;
+    fill: #636c75;
+    text-anchor: middle;
+  }
+
+  /* Month quick-select strip for easy touch/keyboard access */
+  .month-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .m-pill {
+    padding: 3px 7px;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #4a525a;
+    font-family: inherit;
+    font-size: 9pt;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .m-pill:hover {
+    background: #f3f6f8;
+    border-color: #b4c2ce;
+  }
+  .m-pill.active {
+    background: #c26b53;
+    border-color: #c26b53;
+    color: #ffffff;
+  }
+
+  /* Footer */
+  .err-footer {
+    margin-top: 12px;
+    padding-top: 9px;
+    border-top: 1px solid #eef1f4;
+    font-size: 9.5pt;
+    line-height: 1.28;
+    color: #636c75;
+  }
+
+  /* Tooltip (clamped inside card) */
+  .err-tooltip {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    max-width: 280px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #d8e0e7;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(24, 28, 32, 0.08), 0 12px 28px rgba(24, 28, 32, 0.12);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    visibility: hidden;
+  }
+  .err-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+  .tt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 9pt;
+    color: #55606b;
+    margin-bottom: 4px;
+  }
+  .tt-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .tt-title {
+    font-size: 10.5pt;
+    line-height: 1.24;
+    color: #181c20;
+    margin-bottom: 6px;
+  }
+  .tt-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    font-size: 9.5pt;
+    color: #4a525a;
+    border-top: 1px solid #eef1f4;
+    padding-top: 6px;
+  }
+  .tt-num {
+    text-align: right;
+    color: #181c20;
+    font-variant-numeric: tabular-nums;
+  }
+  .tt-hint {
+    margin-top: 6px;
+    font-size: 8.8pt;
+    color: #6b7680;
+  }
+
+  /* In-card modal popup for Month TOP 25 */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: rgba(24, 28, 32, 0.30);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 620px;
+    max-height: 92%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #d8e0e7;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(24, 28, 32, 0.14), 0 18px 40px rgba(24, 28, 32, 0.16);
+    transform: translateY(8px);
+    transition: transform 0.18s ease;
+    overflow: hidden;
+  }
+  .modal-backdrop.open .modal-card {
+    transform: translateY(0);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #e6ecf0;
+    background: #f9fbfc;
+  }
+  .modal-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .m-nav-btn {
+    padding: 3px 8px;
+    border: 1px solid #d4dde5;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #2f3840;
+    font-family: inherit;
+    font-size: 9.5pt;
+    cursor: pointer;
+  }
+  .m-nav-btn:hover {
+    background: #eef3f6;
+  }
+  .modal-title {
+    font-size: 12.5pt;
+    color: #181c20;
+    margin: 0;
+    text-align: center;
+    flex: 1;
+  }
+  .modal-close {
+    border: 1px solid #d4dde5;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #4a525a;
+    width: 26px;
+    height: 26px;
+    font-size: 14pt;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover {
+    background: #eef3f6;
+    color: #181c20;
+  }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #edf1f4;
+    background: #ffffff;
+  }
+  .m-stat {
+    background: #f6f8fa;
+    border: 1px solid #e7edf2;
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+  .m-stat-lbl {
+    font-size: 8.8pt;
+    color: #636c75;
+    display: block;
+  }
+  .m-stat-val {
+    font-size: 10.5pt;
+    color: #181c20;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    padding: 6px 14px 12px;
+    flex: 1;
+  }
+  .m-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .m-table th {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    text-align: left;
+    font-size: 9pt;
+    color: #636c75;
+    padding: 6px 5px;
+    border-bottom: 1px solid #d8e0e7;
+    z-index: 2;
+  }
+  .m-table td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #eff2f5;
+    font-size: 10pt;
+    line-height: 1.24;
+    vertical-align: middle;
+  }
+  .m-table tbody tr:hover {
+    background: #f5f8fa;
+  }
+  .mc-rank {
+    width: 28px;
+    text-align: right;
+    color: #636c75;
+    font-size: 9.2pt !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-title {
+    width: auto;
+  }
+  .mc-min {
+    width: 96px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-pv {
+    width: 58px;
+    text-align: right;
+    color: #55606b;
+    font-size: 9.2pt !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-avg {
+    width: 44px;
+    text-align: right;
+    color: #55606b;
+    font-size: 9.2pt !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-art-link {
+    color: #181c20;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .m-art-link:hover {
+    color: #1f556e;
+    text-decoration: underline;
+  }
+  .m-art-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.6pt;
+    color: #636c75;
+    margin-top: 2px;
+  }
+  .mini-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .mini-bar-bg {
+    width: 100%;
+    height: 4px;
+    background: #edf1f4;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 520px) {
+    .err-card {
+      padding: 14px 12px 12px;
+    }
+    .t10-row {
+      grid-template-columns: 20px minmax(0, 1.15fr) minmax(0, 1fr) 48px;
+      gap: 6px;
+    }
+    .modal-stats {
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+    .mc-pv {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="err-card" id="errCard">
+  <header class="err-header">
+    <h1 class="err-title">Kus kulus Novaatori lugejate aeg 2026. aastal</h1>
+    <p class="err-subtitle">Aasta 10 suurima aktiivse ajaga lugu ning kuude minutimaht ja 25 tipplugu</p>
+  </header>
+
+  <section aria-label="Aasta esikümme">
+    <div class="section-bar">
+      <span class="section-label">Aasta esikümme</span>
+      <div class="toggle-group" role="group" aria-label="Järjestuse alus">
+        <button type="button" class="toggle-btn active" data-mode="total">Koguminutid</button>
+        <button type="button" class="toggle-btn" data-mode="avg">Keskmine aeg</button>
+      </div>
+    </div>
+    <div class="top10-list" id="top10List"></div>
+  </section>
+
+  <hr class="err-divider">
+
+  <section aria-label="Kuude minutimaht">
+    <div class="section-bar">
+      <span class="section-label">Kuude aktiivsed minutid (esiviiekümne summa)</span>
+      <span class="section-hint">Klõpsa kiirel, et avada kuu 25 tipplugu</span>
+    </div>
+    <div class="sunbeam-wrap">
+      <svg class="sunbeam-svg" id="sunbeamSvg" viewBox="0 0 560 400" role="img" aria-label="Kaheteistkümne kuu aktiivsete minutite kiirtegraafik"></svg>
+      <div class="month-pills" id="monthPills"></div>
+    </div>
+  </section>
+
+  <footer class="err-footer">
+    Allikas: Chartbeat (jaanuar–detsember 2026). Andmed kajastavad iga kuu 50 suurima aktiivse ajaga artiklit; avaleht ja rubriigilehed jäid välja. Mitmes kuus esiviiekümnesse mahtunud lugude minutid liitsime aasta esikümnes kokku.
+  </footer>
+
+  <div class="err-tooltip" id="tooltip" role="tooltip"></div>
+
+  <div class="modal-backdrop" id="monthModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-nav">
+          <button type="button" class="m-nav-btn" id="modalPrev" aria-label="Eelmine kuu">&larr; Eelmine</button>
+          <button type="button" class="m-nav-btn" id="modalNext" aria-label="Järgmine kuu">Järgmine &rarr;</button>
+        </div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Sulge">&times;</button>
+      </div>
+      <div class="modal-stats" id="modalStats"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CB_DATA = {"top10":[{"title":"Taagepera: praeguste suundumuste jätkudes hakkab tulevik meenutama feodaalaega","cat":"Ühiskond","min":18634,"pv":15902,"avgSec":70.3,"avgStr":"1:10","months":"Juuni","date":"2026-06-13","url":"https://novaator.err.ee/1610054092/taagepera-praeguste-suundumuste-jatkudes-hakkab-tulevik-meenutama-feodaalaega"},{"title":"Suur lugu: ATH plahvatuse tagant paistavad päris mured ja kasvavad ootused","cat":"Tervis","min":16590,"pv":27216,"avgSec":36.6,"avgStr":"0:37","months":"November, Detsember","date":"2026-11-14","url":"https://novaator.err.ee/1610195428/suur-lugu-ath-plahvatuse-tagant-paistavad-paris-mured-ja-kasvavad-ootused"},{"title":"Vaikses ookeanis küpseb ajalooline El Niño","cat":"Keskkond","min":11356,"pv":28820,"avgSec":23.6,"avgStr":"0:24","months":"Juuli, August","date":"2026-07-29","url":"https://novaator.err.ee/1610088970/vaikses-ookeanis-kupseb-ajalooline-el-ni-o"},{"title":"USA ajaloolane: lääne müüt vabast maailmast püsib vaid välisohu toel","cat":"Ühiskond","min":11351,"pv":11996,"avgSec":56.8,"avgStr":"0:57","months":"Märts","date":"2026-03-14","url":"https://novaator.err.ee/1609966811/usa-ajaloolane-laane-muut-vabast-maailmast-pusib-vaid-valisohu-toel"},{"title":"Saksamaa parke räsib inimestele ohtlik ööliblikas","cat":"Loodus","min":10512,"pv":24818,"avgSec":25.4,"avgStr":"0:25","months":"Juuli, August","date":"2026-07-27","url":"https://novaator.err.ee/1610087566/saksamaa-parke-rasib-inimestele-ohtlik-ooliblikas"},{"title":"12. augustil näeb Eestis päikesevarjutust","cat":"Universum","min":9456,"pv":39607,"avgSec":14.3,"avgStr":"0:14","months":"Juuli, August","date":"2026-07-27","url":"https://novaator.err.ee/1610087413/12-augustil-naeb-eestis-paikesevarjutust"},{"title":"Eesti püsib PISA tulemustega maailma tipuriikide seas","cat":"Haridus","min":8906,"pv":15811,"avgSec":33.8,"avgStr":"0:34","months":"September","date":"2026-09-08","url":"https://novaator.err.ee/1610131213/eesti-pusib-pisa-tulemustega-maailma-tipuriikide-seas"},{"title":"Naissaare maavärina põhjustas Läänemere miinivälja all peituv rabakivi","cat":"Keskkond","min":8012,"pv":27412,"avgSec":17.5,"avgStr":"0:18","months":"August","date":"2026-08-06","url":"https://novaator.err.ee/1610104024/naissaare-maavarina-pohjustas-laanemere-miinivalja-all-peituv-rabakivi"},{"title":"Juuniküüditamise ohvriks langesid peamiselt arreteeritute lapsed ja pereliikmed","cat":"Ajalugu","min":8005,"pv":7900,"avgSec":60.8,"avgStr":"1:01","months":"Juuni","date":"2026-06-14","url":"https://novaator.err.ee/1610052556/juunikuuditamise-ohvriks-langesid-peamiselt-arreteeritute-lapsed-ja-pereliikmed"},{"title":"Singapuri tehnoloogiavedur: unustage ükssarvikud koos edevusmõõdikutega","cat":"Teaduselu","min":7716,"pv":10677,"avgSec":43.4,"avgStr":"0:43","months":"Veebruar","date":"2026-02-01","url":"https://novaator.err.ee/1609925891/singapuri-tehnoloogiavedur-unustage-ukssarvikud-koos-edevusmoodikutega"}],"months":[{"key":"JAANUAR","label":"Jaanuar","short":"Jaan","totalMin":101389,"totalPv":313991,"artCount":49,"avgMinPerArt":2069,"top1Title":"Vanemteadur: temperatuur võib langeda veebruari alguseks 30 külmakraadini","top1Min":7441,"top1Share":7.3,"top25Sum":76543,"top25":[{"title":"Vanemteadur: temperatuur võib langeda veebruari alguseks 30 külmakraadini","cat":"Keskkond","min":7441,"pv":31433,"avgSec":14.2,"avgStr":"0:14","date":"2026-01-28","url":"https://novaator.err.ee/1609924244/vanemteadur-temperatuur-voib-langeda-veebruari-alguseks-30-kulmakraadini"},{"title":"Teadlased selgitavad: miks jättis haruldane loodusnähtus Tallinna veeta?","cat":"Tehnika","min":5922,"pv":15240,"avgSec":23.3,"avgStr":"0:23","date":"2026-01-02","url":"https://novaator.err.ee/1609899535/teadlased-selgitavad-miks-jattis-haruldane-loodusnahtus-tallinna-veeta"},{"title":"Hea suusailm aitab Hispaania teetigudel talve üle elada","cat":"Loodus","min":4682,"pv":15831,"avgSec":17.7,"avgStr":"0:18","date":"2026-01-12","url":"https://novaator.err.ee/1609908514/hea-suusailm-aitab-hispaania-teetigudel-talve-ule-elada"},{"title":"Eesti ja Läti taevas sähvatas kolmapäeva õhtul haruldane boliid","cat":"Universum","min":4608,"pv":20363,"avgSec":13.6,"avgStr":"0:14","date":"2026-01-15","url":"https://novaator.err.ee/1609911658/eesti-ja-lati-taevas-sahvatas-kolmapaeva-ohtul-haruldane-boliid"},{"title":"Lili Milani: riigi õitsengu tagab vabadus mõelda","cat":"Teaduselu","min":4432,"pv":3916,"avgSec":67.9,"avgStr":"1:08","date":"2026-01-24","url":"https://novaator.err.ee/1609920278/lili-milani-riigi-oitsengu-tagab-vabadus-moelda"},{"title":"Satelliidifoto: Läänemere jääkate on kasvanud 90 000 ruutkilomeetrini","cat":"Keskkond","min":4239,"pv":24420,"avgSec":10.4,"avgStr":"0:10","date":"2026-01-29","url":"https://novaator.err.ee/1609925954/satelliidifoto-laanemere-jaakate-on-kasvanud-90-000-ruutkilomeetrini"},{"title":"Suplejate nuhtlus hoiab Eesti põhjarannikut jäävabana","cat":"Keskkond","min":4049,"pv":11655,"avgSec":20.8,"avgStr":"0:21","date":"2026-01-16","url":"https://novaator.err.ee/1609912885/suplejate-nuhtlus-hoiab-eesti-pohjarannikut-jaavabana"},{"title":"Tänavuse gripiepideemia taga on tugevasti muteerunud viirusvorm","cat":"Tervis","min":3886,"pv":11395,"avgSec":20.5,"avgStr":"0:20","date":"2026-01-16","url":"https://novaator.err.ee/1609912966/tanavuse-gripiepideemia-taga-on-tugevasti-muteerunud-viirusvorm"},{"title":"Pulli luuripats osutus maailmas ainulaadseks tökatist hülgekujuks","cat":"Ajalugu","min":3382,"pv":5830,"avgSec":34.8,"avgStr":"0:35","date":"2026-01-08","url":"https://novaator.err.ee/1609903372/pulli-luuripats-osutus-maailmas-ainulaadseks-tokatist-hulgekujuks"},{"title":"Eesti vanim uks peitis end 640 aastat Toomkiriku kabelis","cat":"Ajalugu","min":3039,"pv":9722,"avgSec":18.8,"avgStr":"0:19","date":"2026-01-15","url":"https://novaator.err.ee/1609911745/eesti-vanim-uks-peitis-end-640-aastat-toomkiriku-kabelis"},{"title":"Zooloog: hiirt ja rotti naljalt samast majast ei leia","cat":"Loodus","min":2886,"pv":6319,"avgSec":27.4,"avgStr":"0:27","date":"2026-01-05","url":"https://novaator.err.ee/1609901245/zooloog-hiirt-ja-rotti-naljalt-samast-majast-ei-leia"},{"title":"Doktoritöö: inimesi meelitavad maale elukeskkond ja kogukond, mitte teenused","cat":"Ühiskond","min":2885,"pv":6324,"avgSec":27.4,"avgStr":"0:27","date":"2026-01-15","url":"https://novaator.err.ee/1609910761/doktoritoo-inimesi-meelitavad-maale-elukeskkond-ja-kogukond-mitte-teenused"},{"title":"Doktoritöö seab kahtluse alla hõbeda viirusvastase toime","cat":"Tehnika","min":2411,"pv":7937,"avgSec":18.2,"avgStr":"0:18","date":"2026-01-10","url":"https://novaator.err.ee/1609906354/doktoritoo-seab-kahtluse-alla-hobeda-viirusvastase-toime"},{"title":"Lugeja küsib: miks veetorud lõhkevad pärast külmaperioodi?","cat":"Tehnika","min":2230,"pv":7905,"avgSec":16.9,"avgStr":"0:17","date":"2026-01-28","url":"https://novaator.err.ee/1609924652/lugeja-kusib-miks-veetorud-lohkevad-parast-kulmaperioodi"},{"title":"Puuduliku taristu ja suurriikide huvita jäävad Gröönimaa rikkused maapõue","cat":"Ühiskond","min":2137,"pv":3063,"avgSec":41.9,"avgStr":"0:42","date":"2026-01-27","url":"https://novaator.err.ee/1609923032/puuduliku-taristu-ja-suurriikide-huvita-jaavad-groonimaa-rikkused-maapoue"},{"title":"Klimatoloog: lühike ilmamälu muudab tavalise talve erakordseks","cat":"Keskkond","min":2136,"pv":6551,"avgSec":19.6,"avgStr":"0:20","date":"2026-01-29","url":"https://novaator.err.ee/1609925909/klimatoloog-luhike-ilmamalu-muudab-tavalise-talve-erakordseks"},{"title":"Uuring: andekas koer teeb pealt kuuldud jutust omi järeldusi","cat":"Loodus","min":1989,"pv":6147,"avgSec":19.4,"avgStr":"0:19","date":"2026-01-09","url":"https://novaator.err.ee/1609906147/uuring-andekas-koer-teeb-pealt-kuuldud-jutust-omi-jareldusi"},{"title":"Teadusartikkel ja muinasjutt – mis neid ühendab?","cat":"Ühiskond","min":1924,"pv":2711,"avgSec":42.6,"avgStr":"0:43","date":"2019-03-14","url":"https://novaator.err.ee/919550/teadusartikkel-ja-muinasjutt-mis-neid-uhendab"},{"title":"Uus mudel vahetaks renoveerimistoetuse ralli sotsiaalse õigluse vastu","cat":"Ühiskond","min":1842,"pv":5060,"avgSec":21.8,"avgStr":"0:22","date":"2026-01-14","url":"https://novaator.err.ee/1609909630/uus-mudel-vahetaks-renoveerimistoetuse-ralli-sotsiaalse-oigluse-vastu"},{"title":"Venemaa sõda jättis polaarteadlased poolpimedaks","cat":"Teaduselu","min":1837,"pv":5663,"avgSec":19.5,"avgStr":"0:19","date":"2026-01-26","url":"https://novaator.err.ee/1609922192/venemaa-soda-jattis-polaarteadlased-poolpimedaks"},{"title":"Vikipedist: vabatahtlikel on raske Vikipeediat Vene propaganda eest kaitsta","cat":"Ühiskond","min":1812,"pv":6776,"avgSec":16.0,"avgStr":"0:16","date":"2026-01-07","url":"https://novaator.err.ee/1609903111/vikipedist-vabatahtlikel-on-raske-vikipeediat-vene-propaganda-eest-kaitsta"},{"title":"Uuring: Arktikas on alanud äärmuslike ilmastikuolude ajastu","cat":"Keskkond","min":1796,"pv":9874,"avgSec":10.9,"avgStr":"0:11","date":"2026-01-27","url":"https://novaator.err.ee/1609923308/uuring-arktikas-on-alanud-aarmuslike-ilmastikuolude-ajastu"},{"title":"Austria lehm õppis tööriistu kasutama","cat":"Loodus","min":1737,"pv":3878,"avgSec":26.9,"avgStr":"0:27","date":"2026-01-20","url":"https://novaator.err.ee/1609915898/austria-lehm-oppis-tooriistu-kasutama"},{"title":"Eesti astronoomid avastasid juhuslikult tähtedevahelise ainejoa","cat":"Universum","min":1716,"pv":6123,"avgSec":16.8,"avgStr":"0:17","date":"2026-01-12","url":"https://novaator.err.ee/1609908457/eesti-astronoomid-avastasid-juhuslikult-tahtedevahelise-ainejoa"},{"title":"Doktoritöö: elukoht määrab sisserändaja saatust tihti töökohast rohkem","cat":"Ühiskond","min":1525,"pv":2346,"avgSec":39.0,"avgStr":"0:39","date":"2026-01-13","url":"https://novaator.err.ee/1609909222/doktoritoo-elukoht-maarab-sisserandaja-saatust-tihti-tookohast-rohkem"}]},{"key":"VEEBRUAR","label":"Veebruar","short":"Veebr","totalMin":96942,"totalPv":242248,"artCount":49,"avgMinPerArt":1978,"top1Title":"Singapuri tehnoloogiavedur: unustage ükssarvikud koos edevusmõõdikutega","top1Min":7716,"top1Share":8.0,"top25Sum":76858,"top25":[{"title":"Singapuri tehnoloogiavedur: unustage ükssarvikud koos edevusmõõdikutega","cat":"Teaduselu","min":7716,"pv":10677,"avgSec":43.4,"avgStr":"0:43","date":"2026-02-01","url":"https://novaator.err.ee/1609925891/singapuri-tehnoloogiavedur-unustage-ukssarvikud-koos-edevusmoodikutega"},{"title":"Mälksoo: Putin kasutab Ukraina ründamisel Ivan Julma argumente","cat":"Ühiskond","min":7418,"pv":6775,"avgSec":65.7,"avgStr":"1:06","date":"2026-02-15","url":"https://novaator.err.ee/1609940825/malksoo-putin-kasutab-ukraina-rundamisel-ivan-julma-argumente"},{"title":"Arhiivileid lükkab ümber legendi keisri hullu eraklikust puhkepaigast","cat":"Ajalugu","min":6682,"pv":7558,"avgSec":53.0,"avgStr":"0:53","date":"2026-02-08","url":"https://novaator.err.ee/1609934186/arhiivileid-lukkab-umber-legendi-keisri-hullu-eraklikust-puhkepaigast"},{"title":"Sünoptik: tõsine talv saab selle nädalaga läbi","cat":"Keskkond","min":4700,"pv":19401,"avgSec":14.5,"avgStr":"0:15","date":"2026-02-26","url":"https://novaator.err.ee/1609951871/sunoptik-tosine-talv-saab-selle-nadalaga-labi"},{"title":"Euroopa regulatsioonid mängivad haruldaste muldmetallide äri Hiina kätte","cat":"Tehnika","min":4493,"pv":3666,"avgSec":73.5,"avgStr":"1:14","date":"2026-02-02","url":"https://novaator.err.ee/1609929311/euroopa-regulatsioonid-mangivad-haruldaste-muldmetallide-ari-hiina-katte"},{"title":"Rauaaja massimõrvarid võtsid sihikule naised ja lapsed","cat":"Ajalugu","min":4264,"pv":10254,"avgSec":25.0,"avgStr":"0:25","date":"2026-02-25","url":"https://novaator.err.ee/1609951070/rauaaja-massimorvarid-votsid-sihikule-naised-ja-lapsed"},{"title":"Professor: pidev valgu liigtarbimine kurnab soolestiku tervist","cat":"Tervis","min":3916,"pv":9146,"avgSec":25.7,"avgStr":"0:26","date":"2026-02-18","url":"https://novaator.err.ee/1609944845/professor-pidev-valgu-liigtarbimine-kurnab-soolestiku-tervist"},{"title":"Olümpiarajale jooksnud huntkoera elab Eestiski paarkümmend isendit","cat":"Loodus","min":3643,"pv":12863,"avgSec":17.0,"avgStr":"0:17","date":"2026-02-20","url":"https://novaator.err.ee/1609947269/olumpiarajale-jooksnud-huntkoera-elab-eestiski-paarkummend-isendit"},{"title":"Sõda teeb Ukraina koertest jälle metsikud karjaloomad","cat":"Loodus","min":3047,"pv":7876,"avgSec":23.2,"avgStr":"0:23","date":"2026-02-10","url":"https://novaator.err.ee/1609937057/soda-teeb-ukraina-koertest-jalle-metsikud-karjaloomad"},{"title":"Arstid: tehisintellekt päästab juba praegu Eestis elusid","cat":"Tervis","min":2996,"pv":5643,"avgSec":31.9,"avgStr":"0:32","date":"2026-02-27","url":"https://novaator.err.ee/1609953599/arstid-tehisintellekt-paastab-juba-praegu-eestis-elusid"},{"title":"ENSV esikommunistid materdasid Semperit võimupositsiooni kindlustamiseks","cat":"Ajalugu","min":2867,"pv":1967,"avgSec":87.5,"avgStr":"1:27","date":"2026-02-08","url":"https://novaator.err.ee/1609934249/ensv-esikommunistid-materdasid-semperit-voimupositsiooni-kindlustamiseks"},{"title":"Eksperiment: milline keelemudel tunneb eesti keelt ja kultuuri","cat":"Tehnika","min":2635,"pv":5117,"avgSec":30.9,"avgStr":"0:31","date":"2026-02-18","url":"https://novaator.err.ee/1609944062/eksperiment-milline-keelemudel-tunneb-eesti-keelt-ja-kultuuri"},{"title":"TTÜ mereteadlane: veebruari esimesel poolel võib jäätuda pool Läänemerest","cat":"Keskkond","min":2625,"pv":10714,"avgSec":14.7,"avgStr":"0:15","date":"2026-02-04","url":"https://novaator.err.ee/1609931693/ttu-mereteadlane-veebruari-esimesel-poolel-voib-jaatuda-pool-laanemerest"},{"title":"Marko Mägi: inimesed teevad loodusele massiliselt karuteeneid","cat":"Loodus","min":2297,"pv":2665,"avgSec":51.7,"avgStr":"0:52","date":"2026-02-28","url":"https://novaator.err.ee/1609953656/marko-magi-inimesed-teevad-loodusele-massiliselt-karuteeneid"},{"title":"Eesti oma viinamari peab trotsima nii kliimat kui ka EL-i regulatsioone","cat":"Loodus","min":2166,"pv":5822,"avgSec":22.3,"avgStr":"0:22","date":"2026-02-13","url":"https://novaator.err.ee/1609939370/eesti-oma-viinamari-peab-trotsima-nii-kliimat-kui-ka-el-i-regulatsioone"},{"title":"Jõusaal ja jooksurada ei aita tõhusalt kaalu langetada","cat":"Tervis","min":2108,"pv":8040,"avgSec":15.7,"avgStr":"0:16","date":"2026-02-11","url":"https://novaator.err.ee/1609937630/jousaal-ja-jooksurada-ei-aita-tohusalt-kaalu-langetada"},{"title":"Navalnõi vastu kasutatud konnamürk on sada korda tugevam kui morfiin","cat":"Ühiskond","min":1806,"pv":4445,"avgSec":24.4,"avgStr":"0:24","date":"2026-02-16","url":"https://novaator.err.ee/1609942835/navalnoi-vastu-kasutatud-konnamurk-on-sada-korda-tugevam-kui-morfiin"},{"title":"Lugeja küsib: kas talisuplus tugevdab immuunsüsteemi?","cat":"Tervis","min":1653,"pv":4762,"avgSec":20.8,"avgStr":"0:21","date":"2026-02-16","url":"https://novaator.err.ee/1609942703/lugeja-kusib-kas-talisuplus-tugevdab-immuunsusteemi"},{"title":"Mahukas uuring kummutas müüdi saarlaste ja hiidlaste erinevusest","cat":"Psüühika","min":1647,"pv":5964,"avgSec":16.6,"avgStr":"0:17","date":"2026-02-02","url":"https://novaator.err.ee/1609929395/mahukas-uuring-kummutas-muudi-saarlaste-ja-hiidlaste-erinevusest"},{"title":"Eesti õpilased ei oska matemaatikaoskusi päriselus rakendada","cat":"Haridus","min":1552,"pv":4189,"avgSec":22.2,"avgStr":"0:22","date":"2026-02-18","url":"https://novaator.err.ee/1609944854/eesti-opilased-ei-oska-matemaatikaoskusi-pariselus-rakendada"},{"title":"Lühinägevus levib maailmas epideemiliselt ja algab sageli juba koolieas","cat":"Tervis","min":1419,"pv":3544,"avgSec":24.0,"avgStr":"0:24","date":"2026-02-17","url":"https://novaator.err.ee/1609943867/luhinagevus-levib-maailmas-epideemiliselt-ja-algab-sageli-juba-koolieas"},{"title":"Karm kalapüügikeeld lõpetas Jangtse jõe 70 aastat kestnud allakäigu","cat":"Keskkond","min":1398,"pv":5921,"avgSec":14.2,"avgStr":"0:14","date":"2026-02-13","url":"https://novaator.err.ee/1609940861/karm-kalapuugikeeld-lopetas-jangtse-joe-70-aastat-kestnud-allakaigu"},{"title":"Eesti noored näevad tehisarus üha enam sõpra","cat":"Ühiskond","min":1348,"pv":4275,"avgSec":18.9,"avgStr":"0:19","date":"2026-02-10","url":"https://novaator.err.ee/1609936523/eesti-noored-naevad-tehisarus-uha-enam-sopra"},{"title":"Kvantfüüsikud astusid suure sammu häkkimiskindla interneti suunas","cat":"Tehnika","min":1258,"pv":3989,"avgSec":18.9,"avgStr":"0:19","date":"2026-02-06","url":"https://novaator.err.ee/1609934147/kvantfuusikud-astusid-suure-sammu-hakkimiskindla-interneti-suunas"},{"title":"Poola soo turbakihid tõid ilmsiks Kesk-Euroopa kliimaajaloo","cat":"Keskkond","min":1204,"pv":5416,"avgSec":13.3,"avgStr":"0:13","date":"2026-02-05","url":"https://novaator.err.ee/1609932443/poola-soo-turbakihid-toid-ilmsiks-kesk-euroopa-kliimaajaloo"}]},{"key":"MÄRTS","label":"Märts","short":"Märts","totalMin":100623,"totalPv":298848,"artCount":48,"avgMinPerArt":2096,"top1Title":"USA ajaloolane: lääne müüt vabast maailmast püsib vaid välisohu toel","top1Min":11351,"top1Share":11.3,"top25Sum":74418,"top25":[{"title":"USA ajaloolane: lääne müüt vabast maailmast püsib vaid välisohu toel","cat":"Ühiskond","min":11351,"pv":11996,"avgSec":56.8,"avgStr":"0:57","date":"2026-03-14","url":"https://novaator.err.ee/1609966811/usa-ajaloolane-laane-muut-vabast-maailmast-pusib-vaid-valisohu-toel"},{"title":"Kambja lähistelt leiti Eestis ainulaadse muinaslinnuse asupaik","cat":"Ajalugu","min":6916,"pv":20229,"avgSec":20.5,"avgStr":"0:21","date":"2026-03-27","url":"https://novaator.err.ee/1609980054/kambja-lahistelt-leiti-eestis-ainulaadse-muinaslinnuse-asupaik"},{"title":"Arstid: veipimine toob noortele kaasa uued ja rasked kopsuhaigused","cat":"Tervis","min":5622,"pv":12604,"avgSec":26.8,"avgStr":"0:27","date":"2026-03-02","url":"https://novaator.err.ee/1609955681/arstid-veipimine-toob-noortele-kaasa-uued-ja-rasked-kopsuhaigused"},{"title":"Keeleviktoriin: kui hästi tunned eesti keele kujundlikke väljendeid?","cat":"Kultuur","min":4376,"pv":31890,"avgSec":8.2,"avgStr":"0:08","date":"2026-03-11","url":"https://novaator.err.ee/1609963469/keeleviktoriin-kui-hasti-tunned-eesti-keele-kujundlikke-valjendeid"},{"title":"Eestikeelne lasteaed jättis muukeelsed lapsed ukrainlastega samale pulgale","cat":"Haridus","min":4366,"pv":11100,"avgSec":23.6,"avgStr":"0:24","date":"2026-03-05","url":"https://novaator.err.ee/1609958561/eestikeelne-lasteaed-jattis-muukeelsed-lapsed-ukrainlastega-samale-pulgale"},{"title":"Antropoloog: Ida-Virumaa on Eesti ebamugavate teemade redupaik","cat":"Ühiskond","min":3839,"pv":3730,"avgSec":61.8,"avgStr":"1:02","date":"2026-03-26","url":"https://novaator.err.ee/1609977372/antropoloog-ida-virumaa-on-eesti-ebamugavate-teemade-redupaik"},{"title":"Hollandi kirikust leitud säilmed võivad kuuluda d&#039;Artagnanile","cat":"Ajalugu","min":3506,"pv":9751,"avgSec":21.6,"avgStr":"0:22","date":"2026-03-26","url":"https://novaator.err.ee/1609978236/hollandi-kirikust-leitud-sailmed-voivad-kuuluda-d-artagnanile"},{"title":"Atlandi hoovuste kollaps tooks Eestisse karmima talve, ent jätaks suvesooja","cat":"Keskkond","min":3464,"pv":16302,"avgSec":12.7,"avgStr":"0:13","date":"2026-03-23","url":"https://novaator.err.ee/1609975371/atlandi-hoovuste-kollaps-tooks-eestisse-karmima-talve-ent-jataks-suvesooja"},{"title":"Professor: suurim oht Euroopale ei tule mitte väljast, vaid seest","cat":"Ühiskond","min":2494,"pv":3491,"avgSec":42.9,"avgStr":"0:43","date":"2026-03-24","url":"https://novaator.err.ee/1609976199/professor-suurim-oht-euroopale-ei-tule-mitte-valjast-vaid-seest"},{"title":"Põhjalikum geenitest paljastas eestlaste arvatust kirjuma vähiriski","cat":"Tervis","min":2434,"pv":7873,"avgSec":18.5,"avgStr":"0:19","date":"2026-03-26","url":"https://novaator.err.ee/1609978041/pohjalikum-geenitest-paljastas-eestlaste-arvatust-kirjuma-vahiriski"},{"title":"Timmis liitiumioonaku talus kümneid tuhandeid laadimistsükleid","cat":"Tehnika","min":2390,"pv":4534,"avgSec":31.6,"avgStr":"0:32","date":"2026-03-27","url":"https://novaator.err.ee/1609979985/timmis-liitiumioonaku-talus-kumneid-tuhandeid-laadimistsukleid"},{"title":"\"Teise mätta otsast\": tänapäeva matused on üha enam lahkunu nägu","cat":"Kultuur","min":2332,"pv":5373,"avgSec":26.0,"avgStr":"0:26","date":"2026-03-16","url":"https://novaator.err.ee/1609968785/teise-matta-otsast-tanapaeva-matused-on-uha-enam-lahkunu-nagu"},{"title":"Hamburg: uus andmekeskus võib mõjuda hästi tarbijate elektriarvele","cat":"Tehnika","min":2088,"pv":6351,"avgSec":19.7,"avgStr":"0:20","date":"2026-03-10","url":"https://novaator.err.ee/1609963376/hamburg-uus-andmekeskus-voib-mojuda-hasti-tarbijate-elektriarvele"},{"title":"Haridusteadlased peavad mõistlikuks kaotada koolides arvuline hindamine","cat":"Haridus","min":1910,"pv":5340,"avgSec":21.5,"avgStr":"0:21","date":"2026-03-06","url":"https://novaator.err.ee/1609958969/haridusteadlased-peavad-moistlikuks-kaotada-koolides-arvuline-hindamine"},{"title":"Taimsete alternatiivtoodete koostis võib peita uurimata toiduohte","cat":"Tervis","min":1899,"pv":2655,"avgSec":42.9,"avgStr":"0:43","date":"2026-03-30","url":"https://novaator.err.ee/1609981548/taimsete-alternatiivtoodete-koostis-voib-peita-uurimata-toiduohte"},{"title":"Iseseisvumisaja noorte sale keha peitis ootamatult kõrget veresuhkru taset","cat":"Psüühika","min":1841,"pv":5291,"avgSec":20.9,"avgStr":"0:21","date":"2026-03-02","url":"https://novaator.err.ee/1609955447/iseseisvumisaja-noorte-sale-keha-peitis-ootamatult-korget-veresuhkru-taset"},{"title":"Doktoritöö: inimkaugem kodukujundus hoiab elaniku vaimu virge","cat":"Tehnika","min":1740,"pv":3777,"avgSec":27.6,"avgStr":"0:28","date":"2026-03-17","url":"https://novaator.err.ee/1609969034/doktoritoo-inimkaugem-kodukujundus-hoiab-elaniku-vaimu-virge"},{"title":"Ülevaateuuring kummutas kanepi vaimu turgutava mõju","cat":"Psüühika","min":1651,"pv":4176,"avgSec":23.7,"avgStr":"0:24","date":"2026-03-17","url":"https://novaator.err.ee/1609969769/ulevaateuuring-kummutas-kanepi-vaimu-turgutava-moju"},{"title":"Tubli tüdruku sündroom sulatab perfektsionismi eksimishirmuga","cat":"Psüühika","min":1628,"pv":3670,"avgSec":26.6,"avgStr":"0:27","date":"2026-03-19","url":"https://novaator.err.ee/1609971779/tubli-tudruku-sundroom-sulatab-perfektsionismi-eksimishirmuga"},{"title":"Maailma suurimas põrgutis tuli välja uus ennenägematult sarmikas osake","cat":"Tehnika","min":1516,"pv":6231,"avgSec":14.6,"avgStr":"0:15","date":"2026-03-18","url":"https://novaator.err.ee/1609970804/maailma-suurimas-porgutis-tuli-valja-uus-ennenagematult-sarmikas-osake"},{"title":"Pärnu Koidula gümnaasium – aasta kool 2026?","cat":"Aasta kool","min":1468,"pv":5617,"avgSec":15.7,"avgStr":"0:16","date":"2026-03-17","url":"https://novaator.err.ee/1609968956/parnu-koidula-gumnaasium-aasta-kool-2026"},{"title":"Vahtramahlasõpradel tasub juba purk valmis panna","cat":"Loodus","min":1458,"pv":3719,"avgSec":23.5,"avgStr":"0:24","date":"2026-03-03","url":"https://novaator.err.ee/1609955792/vahtramahlasopradel-tasub-juba-purk-valmis-panna"},{"title":"Juhtmega kõrvaklappide populaarsus on hakanud hüppeliselt kasvama","cat":"R2 Portaal","min":1432,"pv":7902,"avgSec":10.9,"avgStr":"0:11","date":"2026-03-19","url":"https://novaator.err.ee/1609971782/juhtmega-korvaklappide-populaarsus-on-hakanud-huppeliselt-kasvama"},{"title":"Iga koer kiidab oma kirpu: rahva kaasaegne väljendiloome pulbitseb elujõust","cat":"Kultuur","min":1353,"pv":3391,"avgSec":23.9,"avgStr":"0:24","date":"2026-03-14","url":"https://novaator.err.ee/1609966925/iga-koer-kiidab-oma-kirpu-rahva-kaasaegne-valjendiloome-pulbitseb-elujoust"},{"title":"Pfizer taotleb põrunud uuringu kiuste borrelioosivaktsiinile müügiluba","cat":"Tervis","min":1344,"pv":4084,"avgSec":19.7,"avgStr":"0:20","date":"2026-03-24","url":"https://novaator.err.ee/1609976403/pfizer-taotleb-porunud-uuringu-kiuste-borrelioosivaktsiinile-muugiluba"}]},{"key":"APRILL","label":"Aprill","short":"Apr","totalMin":79686,"totalPv":268450,"artCount":47,"avgMinPerArt":1695,"top1Title":"Ajaloolane: saarlased jäid oma ajaloo peategelasteks ka peale 1227. aastat","top1Min":6989,"top1Share":8.8,"top25Sum":63784,"top25":[{"title":"Ajaloolane: saarlased jäid oma ajaloo peategelasteks ka peale 1227. aastat","cat":"Ajalugu","min":6989,"pv":8757,"avgSec":47.9,"avgStr":"0:48","date":"2026-04-21","url":"https://novaator.err.ee/1610001862/ajaloolane-saarlased-jaid-oma-ajaloo-peategelasteks-ka-peale-1227-aastat"},{"title":"Astronaudid tegid Kuu ümber edukalt tiiru","cat":"Universum","min":5076,"pv":8466,"avgSec":36.0,"avgStr":"0:36","date":"2026-04-07","url":"https://novaator.err.ee/1609988610/astronaudid-tegid-kuu-umber-edukalt-tiiru"},{"title":"\"Pealtnägija\": vähelevinud puugihaigus sunnib loomalihast loobuma","cat":"Tervis","min":4860,"pv":7300,"avgSec":39.9,"avgStr":"0:40","date":"2026-04-08","url":"https://novaator.err.ee/1609989924/pealtnagija-vahelevinud-puugihaigus-sunnib-loomalihast-loobuma"},{"title":"Iidsed vulkaanid koondasid Eesti maapõue hulganisti kriitilisi metalle","cat":"Keskkond","min":4138,"pv":10937,"avgSec":22.7,"avgStr":"0:23","date":"2026-04-06","url":"https://novaator.err.ee/1609987773/iidsed-vulkaanid-koondasid-eesti-maapoue-hulganisti-kriitilisi-metalle"},{"title":"Lihtne pesuvahend teeb puuviljad putukamürgist puhtaks","cat":"Tervis","min":4067,"pv":20045,"avgSec":12.2,"avgStr":"0:12","date":"2026-04-27","url":"https://novaator.err.ee/1610007486/lihtne-pesuvahend-teeb-puuviljad-putukamurgist-puhtaks"},{"title":"NASA mehitatud rakett asus teele Kuu suunas","cat":"Universum","min":4020,"pv":13095,"avgSec":18.4,"avgStr":"0:18","date":"2026-04-01","url":"https://novaator.err.ee/1609983633/nasa-mehitatud-rakett-asus-teele-kuu-suunas"},{"title":"Arheoloog: Eesti 13. sajandi kalmistud on täis kristlikult maetud ülikuid","cat":"Ajalugu","min":3839,"pv":8163,"avgSec":28.2,"avgStr":"0:28","date":"2026-04-23","url":"https://novaator.err.ee/1610004457/arheoloog-eesti-13-sajandi-kalmistud-on-tais-kristlikult-maetud-ulikuid"},{"title":"Iraani füüsikud näevad kosmilise vaikuse taga tsivilisatsiooni kiiret lõppu","cat":"R2 Portaal","min":2893,"pv":16392,"avgSec":10.6,"avgStr":"0:11","date":"2026-04-28","url":"https://novaator.err.ee/1610008420/iraani-fuusikud-naevad-kosmilise-vaikuse-taga-tsivilisatsiooni-kiiret-loppu"},{"title":"Tuhanded naised olid Tartu Ülikooliga seotud juba enne õppimisõigust","cat":"Ajalugu","min":2865,"pv":6297,"avgSec":27.3,"avgStr":"0:27","date":"2026-04-03","url":"https://novaator.err.ee/1609985373/tuhanded-naised-olid-tartu-ulikooliga-seotud-juba-enne-oppimisoigust"},{"title":"Pärnumaal mõõdeti Euroopa kõrgeim haab","cat":"Loodus","min":2846,"pv":13038,"avgSec":13.1,"avgStr":"0:13","date":"2026-04-06","url":"https://novaator.err.ee/1609987917/parnumaal-moodeti-euroopa-korgeim-haab"},{"title":"Eksperdid: Hiina võib Kuule jõuda enne NASA-t","cat":"Tehnika","min":2533,"pv":4799,"avgSec":31.7,"avgStr":"0:32","date":"2026-04-17","url":"https://novaator.err.ee/1609998346/eksperdid-hiina-voib-kuule-jouda-enne-nasa-t"},{"title":"Tartu rahuleping kannustas Poolat Eesti tunnustamisega viivitama","cat":"Ajalugu","min":2065,"pv":1765,"avgSec":70.2,"avgStr":"1:10","date":"2026-04-11","url":"https://novaator.err.ee/1609992505/tartu-rahuleping-kannustas-poolat-eesti-tunnustamisega-viivitama"},{"title":"Galerii: NASA avaldas esimesed fotod Kuu-möödalennust","cat":"Universum","min":1994,"pv":18642,"avgSec":6.4,"avgStr":"0:06","date":"2026-04-08","url":"https://novaator.err.ee/1609989870/galerii-nasa-avaldas-esimesed-fotod-kuu-moodalennust"},{"title":"Eesti inimeste tervist räsib tuulikute asemel endiselt ahiküte ja põlevkivi","cat":"Tervis","min":1826,"pv":12357,"avgSec":8.9,"avgStr":"0:09","date":"2026-04-07","url":"https://novaator.err.ee/1609988691/eesti-inimeste-tervist-rasib-tuulikute-asemel-endiselt-ahikute-ja-polevkivi"},{"title":"Sai võib kehakaalu tõsta ka liigsöömiseta","cat":"Tervis","min":1573,"pv":8282,"avgSec":11.4,"avgStr":"0:11","date":"2026-04-27","url":"https://novaator.err.ee/1610007483/sai-voib-kehakaalu-tosta-ka-liigsoomiseta"},{"title":"Aju vajab rasva","cat":"Tervis","min":1450,"pv":7227,"avgSec":12.0,"avgStr":"0:12","date":"2026-04-15","url":"https://novaator.err.ee/1609995936/aju-vajab-rasva"},{"title":"Esimese kloonvarsa sünd viib Eesti hobusekasvatuse maailmakaardile","cat":"Loodus","min":1419,"pv":2076,"avgSec":41.0,"avgStr":"0:41","date":"2026-04-22","url":"https://novaator.err.ee/1610002231/esimese-kloonvarsa-sund-viib-eesti-hobusekasvatuse-maailmakaardile"},{"title":"Arst: pidev kõrvaklappide kasutamine muudab aju laisaks","cat":"Tervis","min":1336,"pv":11446,"avgSec":7.0,"avgStr":"0:07","date":"2026-04-22","url":"https://novaator.err.ee/1610002975/arst-pidev-korvaklappide-kasutamine-muudab-aju-laisaks"},{"title":"Muistne kaheksajalg kasvas rekasuuruseks","cat":"Loodus","min":1277,"pv":6045,"avgSec":12.7,"avgStr":"0:13","date":"2026-04-24","url":"https://novaator.err.ee/1610005735/muistne-kaheksajalg-kasvas-rekka-suuruseks"},{"title":"Uuring: taevaluuda näeb Eestis üha vähem","cat":"Loodus","min":1269,"pv":6350,"avgSec":12.0,"avgStr":"0:12","date":"2026-03-31","url":"https://novaator.err.ee/1609982727/uuring-taevaluuda-naeb-eestis-uha-vahem"},{"title":"Rootsi asus koolides nutiseadmeid paberõpikutega asendama","cat":"Haridus","min":1257,"pv":4885,"avgSec":15.4,"avgStr":"0:15","date":"2026-04-16","url":"https://novaator.err.ee/1609997836/rootsi-asus-koolides-nutiseadmeid-paberopikutega-asendama"},{"title":"Suhkruasendajate kõrvaltoimed võivad ulatuda järeltulevatesse põlvedesse","cat":"Tervis","min":1178,"pv":6498,"avgSec":10.9,"avgStr":"0:11","date":"2026-04-13","url":"https://novaator.err.ee/1609994278/suhkruasendajate-korvaltoimed-voivad-ulatuda-jareltulevatesse-polvedesse"},{"title":"Eesti vananev ühiskond vajab paremat palliatiivse ravi õpet","cat":"Ühiskond","min":1171,"pv":2668,"avgSec":26.3,"avgStr":"0:26","date":"2026-04-27","url":"https://novaator.err.ee/1610007454/eesti-vananev-uhiskond-vajab-paremat-palliatiivse-ravi-opet"},{"title":"\"Teise mätta otsast\": metsik tühermaapeenar säästab kastiaiast enam loodust","cat":"Keskkond","min":955,"pv":4061,"avgSec":14.1,"avgStr":"0:14","date":"2026-04-13","url":"https://novaator.err.ee/1609994422/teise-matta-otsast-metsik-tuhermaapeenar-saastab-kastiaiast-enam-loodust"},{"title":"Teaduskirjandus seab kahtluse alla toidu käibemaksu langetuse mõttekuse","cat":"Ühiskond","min":888,"pv":2601,"avgSec":20.5,"avgStr":"0:20","date":"2026-04-09","url":"https://novaator.err.ee/1609990902/teaduskirjandus-seab-kahtluse-alla-toidu-kaibemaksu-langetuse-mottekuse"}]},{"key":"MAI","label":"Mai","short":"Mai","totalMin":68521,"totalPv":214927,"artCount":49,"avgMinPerArt":1398,"top1Title":"Maanappus muutis Eesti talupojad tsaari asunduskolonialismi etturiks","top1Min":5948,"top1Share":8.7,"top25Sum":52365,"top25":[{"title":"Maanappus muutis Eesti talupojad tsaari asunduskolonialismi etturiks","cat":"Ajalugu","min":5948,"pv":6561,"avgSec":54.4,"avgStr":"0:54","date":"2026-05-08","url":"https://novaator.err.ee/1610018215/maanappus-muutis-eesti-talupojad-tsaari-asunduskolonialismi-etturiks"},{"title":"Noori ja vanu paeluvad nõukanostalgia erinevad tahud","cat":"Ühiskond","min":4213,"pv":7729,"avgSec":32.7,"avgStr":"0:33","date":"2026-05-07","url":"https://novaator.err.ee/1610016427/noori-ja-vanu-paeluvad-noukanostalgia-erinevad-tahud"},{"title":"Tapeet reedab sõdadevahelise Eesti klassivahed","cat":"Ajalugu","min":3973,"pv":19944,"avgSec":12.0,"avgStr":"0:12","date":"2026-05-05","url":"https://novaator.err.ee/1610013808/tapeet-reedab-sodadevahelise-eesti-klassivahed"},{"title":"Merilin Metsik: elektriautod ja soojuspumbad raputavad Eesti elektrivõrku","cat":"Arvamus","min":3235,"pv":10922,"avgSec":17.8,"avgStr":"0:18","date":"2026-05-19","url":"https://novaator.err.ee/1610027935/merilin-metsik-elektriautod-ja-soojuspumbad-raputavad-eesti-elektrivorku"},{"title":"Iidne juureravi purustab müüdi neandertallaste kohmakusest","cat":"Ajalugu","min":3046,"pv":5761,"avgSec":31.7,"avgStr":"0:32","date":"2026-05-14","url":"https://novaator.err.ee/1610023282/iidne-juureravi-purustab-muudi-neandertallaste-kohmakusest"},{"title":"Hüdroinformaatik: suvi tuleb ilmselt põuane","cat":"Keskkond","min":2920,"pv":8355,"avgSec":21.0,"avgStr":"0:21","date":"2026-05-11","url":"https://novaator.err.ee/1610020150/hudroinformaatik-suvi-tuleb-ilmselt-pouane"},{"title":"Tallinnas väheneb rahvuslik, kuid kasvab sotsiaalne lõhe","cat":"Ühiskond","min":2705,"pv":5249,"avgSec":30.9,"avgStr":"0:31","date":"2026-05-07","url":"https://novaator.err.ee/1610016544/tallinnas-vaheneb-rahvuslik-kuid-kasvab-sotsiaalne-lohe"},{"title":"Külm kevad hoiab maod talvitumispaikade lähedal","cat":"Keskkond","min":2329,"pv":7677,"avgSec":18.2,"avgStr":"0:18","date":"2026-05-09","url":"https://novaator.err.ee/1610018542/kulm-kevad-hoiab-maod-talvitumispaikade-lahedal"},{"title":"Lääne romantiline müüt põrkub Arktikas põlisrahvaste elu karmi reaalsusega","cat":"Kultuur","min":2294,"pv":3768,"avgSec":36.5,"avgStr":"0:37","date":"2026-05-15","url":"https://novaator.err.ee/1610024635/laane-romantiline-muut-porkub-arktikas-polisrahvaste-elu-karmi-reaalsusega"},{"title":"Putukateadlane: ees ootab sääsevaene, kuid puugirohke suvi","cat":"Loodus","min":2035,"pv":6224,"avgSec":19.6,"avgStr":"0:20","date":"2026-05-11","url":"https://novaator.err.ee/1610020078/putukateadlane-ees-ootab-saasevaene-kuid-puugirohke-suvi"},{"title":"Vana DNA nihutab Euroopa tuumikperekonna juured Lääne-Rooma lõppu","cat":"Ajalugu","min":1691,"pv":5044,"avgSec":20.1,"avgStr":"0:20","date":"2026-04-30","url":"https://novaator.err.ee/1610011324/vana-dna-nihutab-euroopa-tuumikperekonna-juured-laane-rooma-loppu"},{"title":"Uuenenud Eesti küla abiellumismustrid jäid Lääne-Euroopast jäigemaks","cat":"Ajalugu","min":1611,"pv":2687,"avgSec":36.0,"avgStr":"0:36","date":"2026-05-21","url":"https://novaator.err.ee/1610029345/uuenenud-eesti-kula-abiellumismustrid-jaid-laane-euroopast-jaigemaks"},{"title":"Korporatsioonid aitasid esimese põlve haritlastel ühiskonnas läbi lüüa","cat":"Ajalugu","min":1604,"pv":2576,"avgSec":37.4,"avgStr":"0:37","date":"2026-05-12","url":"https://novaator.err.ee/1610021020/korporatsioonid-aitasid-esimese-polve-haritlastel-uhiskonnas-labi-luua"},{"title":"Teadlaskonna kriitikatorm tõmbas Euroopa tippgrantide reformile pidurit","cat":"Teaduselu","min":1539,"pv":6711,"avgSec":13.8,"avgStr":"0:14","date":"2026-05-01","url":"https://novaator.err.ee/1610011387/teadlaskonna-kriitikatorm-tombas-euroopa-tippgrantide-reformile-pidurit"},{"title":"Uus kunstmuna teeb teadlased ettevaatlikuks","cat":"Loodus","min":1467,"pv":5445,"avgSec":16.2,"avgStr":"0:16","date":"2026-05-20","url":"https://novaator.err.ee/1610029252/uus-kunstmuna-teeb-teadlased-ettevaatlikuks"},{"title":"Antarktika raud tunnistab, et Maa on läbimas tähtedevahelist pilve","cat":"Universum","min":1439,"pv":10141,"avgSec":8.5,"avgStr":"0:09","date":"2026-05-19","url":"https://novaator.err.ee/1610027614/antarktika-raud-tunnistab-et-maa-on-labimas-tahtedevahelist-pilve"},{"title":"\"Teise mätta otsast\": defitsiidimälestus paneb eestlase ostma","cat":"Ühiskond","min":1304,"pv":2193,"avgSec":35.7,"avgStr":"0:36","date":"2026-05-26","url":"https://novaator.err.ee/1610036866/teise-matta-otsast-defitsiidimalestus-paneb-eestlase-ostma"},{"title":"Meniskioperatsioon võib pikas plaanis sageli kahju teha","cat":"Tervis","min":1245,"pv":2825,"avgSec":26.4,"avgStr":"0:26","date":"2026-05-04","url":"https://novaator.err.ee/1610013646/meniskioperatsioon-voib-pikas-plaanis-sageli-kahju-teha"},{"title":"Teadlased avastasid meeste ja naiste immuunsüsteemis suured erinevused","cat":"Tervis","min":1213,"pv":3640,"avgSec":20.0,"avgStr":"0:20","date":"2026-05-08","url":"https://novaator.err.ee/1610018311/teadlased-avastasid-meeste-ja-naiste-immuunsusteemis-suured-erinevused"},{"title":"Lugeja küsib: mida teha haigestunud koduaia puudega?","cat":"Loodus","min":1211,"pv":2018,"avgSec":36.0,"avgStr":"0:36","date":"2026-05-21","url":"https://novaator.err.ee/1610029906/lugeja-kusib-mida-teha-haigestunud-koduaia-puudega"},{"title":"Aafrika rebeneb ka lõunast","cat":"Loodus","min":1131,"pv":8560,"avgSec":7.9,"avgStr":"0:08","date":"2026-05-18","url":"https://novaator.err.ee/1610026489/aafrika-rebeneb-ka-lounast"},{"title":"Doktoritöö: õppetöö kipub jääma Eestis liiga koolimajakeskseks","cat":"Haridus","min":1110,"pv":4351,"avgSec":15.3,"avgStr":"0:15","date":"2026-05-25","url":"https://novaator.err.ee/1610031901/doktoritoo-oppetoo-kipub-jaama-eestis-liiga-koolimajakeskseks"},{"title":"Tartu teadlased selgitasid välja geenide mõju ainevahetusele","cat":"Tervis","min":1079,"pv":3067,"avgSec":21.1,"avgStr":"0:21","date":"2026-05-25","url":"https://novaator.err.ee/1610035336/tartu-teadlased-selgitasid-valja-geenide-moju-ainevahetusele"},{"title":"Aasta kooliks 2026 sai Pärnu Koidula gümnaasium","cat":"Haridus","min":1036,"pv":5134,"avgSec":12.1,"avgStr":"0:12","date":"2026-05-05","url":"https://novaator.err.ee/1610014330/aasta-kooliks-2026-sai-parnu-koidula-gumnaasium"},{"title":"Eesti soouuringud vajavad üldkäsitlust","cat":"Ühiskond","min":987,"pv":3169,"avgSec":18.7,"avgStr":"0:19","date":"2026-05-13","url":"https://novaator.err.ee/1610022301/eesti-soouuringud-vajavad-uldkasitlust"}]},{"key":"JUUNI","label":"Juuni","short":"Juuni","totalMin":90567,"totalPv":243626,"artCount":49,"avgMinPerArt":1848,"top1Title":"Taagepera: praeguste suundumuste jätkudes hakkab tulevik meenutama feodaalaega","top1Min":18634,"top1Share":20.6,"top25Sum":71891,"top25":[{"title":"Taagepera: praeguste suundumuste jätkudes hakkab tulevik meenutama feodaalaega","cat":"Ühiskond","min":18634,"pv":15902,"avgSec":70.3,"avgStr":"1:10","date":"2026-06-13","url":"https://novaator.err.ee/1610054092/taagepera-praeguste-suundumuste-jatkudes-hakkab-tulevik-meenutama-feodaalaega"},{"title":"Juuniküüditamise ohvriks langesid peamiselt arreteeritute lapsed ja pereliikmed","cat":"Ajalugu","min":8005,"pv":7900,"avgSec":60.8,"avgStr":"1:01","date":"2026-06-14","url":"https://novaator.err.ee/1610052556/juunikuuditamise-ohvriks-langesid-peamiselt-arreteeritute-lapsed-ja-pereliikmed"},{"title":"Toomas Hendrik Ilves: mis on Euroopa suurstrateegia Pax Americana lõpul?","cat":"Arvamus","min":4014,"pv":2895,"avgSec":83.2,"avgStr":"1:23","date":"2026-06-26","url":"https://novaator.err.ee/1610063479/toomas-hendrik-ilves-mis-on-euroopa-suurstrateegia-pax-americana-lopul"},{"title":"Magistritöö: naised muudavad hirmu tõttu oma liikumisharjumusi ka Eestis","cat":"Ühiskond","min":3714,"pv":7600,"avgSec":29.3,"avgStr":"0:29","date":"2026-06-29","url":"https://novaator.err.ee/1610065516/magistritoo-naised-muudavad-hirmu-tottu-oma-liikumisharjumusi-ka-eestis"},{"title":"Jõudu koguv El Niño jätab Eesti suveilma puutumata","cat":"Keskkond","min":3232,"pv":14739,"avgSec":13.2,"avgStr":"0:13","date":"2026-06-05","url":"https://novaator.err.ee/1610047723/joudu-koguv-el-ni-o-jatab-eesti-suveilma-puutumata"},{"title":"Teadlased avastasid jäämees Ötzilt märke mikroobide jätkuvast elutegevusest","cat":"Ajalugu","min":2956,"pv":11671,"avgSec":15.2,"avgStr":"0:15","date":"2026-06-03","url":"https://novaator.err.ee/1610045167/teadlased-avastasid-jaamees-otzilt-marke-mikroobide-jatkuvast-elutegevusest"},{"title":"Matsalus märgati raisakotkast","cat":"Loodus","min":2849,"pv":16865,"avgSec":10.1,"avgStr":"0:10","date":"2026-06-04","url":"https://novaator.err.ee/1610046130/matsalus-margati-raisakotkast"},{"title":"Eesti suurkiskjate levikualad laienevad jõudsalt","cat":"Loodus","min":2721,"pv":6934,"avgSec":23.5,"avgStr":"0:24","date":"2026-06-09","url":"https://novaator.err.ee/1610049748/eesti-suurkiskjate-levikualad-laienevad-joudsalt"},{"title":"TÜ mereinstituudi teadlased: kormoraniuuringu kriitika tulemusi ei kummuta","cat":"Arvamus","min":2253,"pv":5327,"avgSec":25.4,"avgStr":"0:25","date":"2026-06-18","url":"https://novaator.err.ee/1610058028/tu-mereinstituudi-teadlased-kormoraniuuringu-kriitika-tulemusi-ei-kummuta"},{"title":"Teadlased ootavad maailma esimese noorendava süsti tulemust","cat":"Tervis","min":2199,"pv":5220,"avgSec":25.3,"avgStr":"0:25","date":"2026-06-10","url":"https://novaator.err.ee/1610051380/teadlased-ootavad-maailma-esimese-noorendava-susti-tulemust"},{"title":"Ohtlikke parasiite võib saada nii metsamarjadelt kui ka porilombist","cat":"Tervis","min":2136,"pv":4257,"avgSec":30.1,"avgStr":"0:30","date":"2026-06-17","url":"https://novaator.err.ee/1610057407/ohtlikke-parasiite-voib-saada-nii-metsamarjadelt-kui-ka-porilombist"},{"title":"Maailma suurim vaalade surnuaed peidab senitundmatut elu","cat":"Loodus","min":2093,"pv":11014,"avgSec":11.4,"avgStr":"0:11","date":"2026-06-11","url":"https://novaator.err.ee/1610052520/maailma-suurim-vaalade-surnuaed-peidab-senitundmatut-elu"},{"title":"Doktoritöö: laste akadeemilise edu võti seisneb kodu ja lasteaia koostöös","cat":"Haridus","min":2018,"pv":8503,"avgSec":14.2,"avgStr":"0:14","date":"2026-06-08","url":"https://novaator.err.ee/1610048128/doktoritoo-laste-akadeemilise-edu-voti-seisneb-kodu-ja-lasteaia-koostoos"},{"title":"Neuroturundus paljastab ostuotsuste saladused","cat":"Psüühika","min":1625,"pv":4010,"avgSec":24.3,"avgStr":"0:24","date":"2026-06-22","url":"https://novaator.err.ee/1610060869/neuroturundus-paljastab-ostuotsuste-saladused"},{"title":"TÜ terioloogid: karud toob inimese hoovi liigisisene konkurents","cat":"Arvamus","min":1592,"pv":1871,"avgSec":51.1,"avgStr":"0:51","date":"2026-06-05","url":"https://novaator.err.ee/1610047672/tu-terioloogid-karud-toob-inimese-hoovi-liigisisene-konkurents"},{"title":"Väike allveerobot täitis Läänemerel olulise vaatluslünga","cat":"Keskkond","min":1528,"pv":3722,"avgSec":24.6,"avgStr":"0:25","date":"2026-06-11","url":"https://novaator.err.ee/1610051710/vaike-allveerobot-taitis-laanemerel-olulise-vaatluslunga"},{"title":"Tšornobõli keelutsooni loomad muutsid invasiooni peale elurütmi","cat":"Loodus","min":1371,"pv":9816,"avgSec":8.4,"avgStr":"0:08","date":"2026-06-19","url":"https://novaator.err.ee/1610059390/tsornoboli-keelutsooni-loomad-muutsid-invasiooni-peale-elurutmi"},{"title":"Arstid: rasedus toob esile naise tervise nõrgima lüli","cat":"Tervis","min":1247,"pv":4841,"avgSec":15.5,"avgStr":"0:15","date":"2026-06-02","url":"https://novaator.err.ee/1610044324/arstid-rasedus-toob-esile-naise-tervise-norgima-luli"},{"title":"Kevad on Eestis nihkunud selgelt varasemaks","cat":"Loodus","min":1180,"pv":4600,"avgSec":15.4,"avgStr":"0:15","date":"2026-06-11","url":"https://novaator.err.ee/1610051758/kevad-on-eestis-nihkunud-selgelt-varasemaks"},{"title":"Uuring: soojeneva Läänemere rannikul tugevnevad külmalained","cat":"Keskkond","min":1176,"pv":5416,"avgSec":13.0,"avgStr":"0:13","date":"2026-06-30","url":"https://novaator.err.ee/1610065843/uuring-soojeneva-laanemere-rannikul-tugevnevad-kulmalained"},{"title":"Lõhe Eesti vanemaealiste digioskustes käriseb tervisevalda","cat":"Ühiskond","min":1155,"pv":3718,"avgSec":18.6,"avgStr":"0:19","date":"2026-06-16","url":"https://novaator.err.ee/1610056222/lohe-eesti-vanemaealiste-digioskustes-kariseb-tervisevalda"},{"title":"Eesti teadlased otsivad villale väljapääsu jäätmestaatusest","cat":"Tehnika","min":1060,"pv":2184,"avgSec":29.1,"avgStr":"0:29","date":"2026-06-25","url":"https://novaator.err.ee/1610062648/eesti-teadlased-otsivad-villale-valjapaasu-jaatmestaatusest"},{"title":"Eesti fosforiit jääb ootama maailmaturu hindade tõusu","cat":"Keskkond","min":1057,"pv":2589,"avgSec":24.5,"avgStr":"0:24","date":"2026-06-12","url":"https://novaator.err.ee/1610053840/eesti-fosforiit-jaab-ootama-maailmaturu-hindade-tousu"},{"title":"Tugevnev El Niño võib hoida Euroopat soojemana järgmise aasta kevadeni","cat":"Keskkond","min":1049,"pv":8310,"avgSec":7.6,"avgStr":"0:08","date":"2026-06-17","url":"https://novaator.err.ee/1610057533/tugevnev-el-ni-o-voib-hoida-euroopat-soojemana-jargmise-aasta-kevadeni"},{"title":"Haridusekspert: klassiruumi lastud tehisaru muudab kriitikameele elutähtsaks","cat":"Haridus","min":1027,"pv":2779,"avgSec":22.2,"avgStr":"0:22","date":"2026-06-22","url":"https://novaator.err.ee/1610060788/haridusekspert-klassiruumi-lastud-tehisaru-muudab-kriitikameele-elutahtsaks"}]},{"key":"JUULI","label":"Juuli","short":"Juuli","totalMin":116202,"totalPv":377319,"artCount":49,"avgMinPerArt":2371,"top1Title":"Vaikses ookeanis küpseb ajalooline El Niño","top1Min":10642,"top1Share":9.2,"top25Sum":93013,"top25":[{"title":"Vaikses ookeanis küpseb ajalooline El Niño","cat":"Keskkond","min":10642,"pv":26973,"avgSec":23.7,"avgStr":"0:24","date":"2026-07-29","url":"https://novaator.err.ee/1610088970/vaikses-ookeanis-kupseb-ajalooline-el-ni-o"},{"title":"Saksamaa parke räsib inimestele ohtlik ööliblikas","cat":"Loodus","min":10021,"pv":23793,"avgSec":25.3,"avgStr":"0:25","date":"2026-07-27","url":"https://novaator.err.ee/1610087566/saksamaa-parke-rasib-inimestele-ohtlik-ooliblikas"},{"title":"Erik Abner: jäästatud inimesest saab ülessulatamisel supp","cat":"Teaduselu","min":6388,"pv":10119,"avgSec":37.9,"avgStr":"0:38","date":"2026-07-18","url":"https://novaator.err.ee/1610080402/erik-abner-jaastatud-inimesest-saab-ulessulatamisel-supp"},{"title":"Ruhnlased taotlesid pärast Eesti iseseisvumist saare liitmist Rootsiga","cat":"Ajalugu","min":6241,"pv":14034,"avgSec":26.7,"avgStr":"0:27","date":"2026-07-01","url":"https://novaator.err.ee/1610066533/ruhnlased-taotlesid-parast-eesti-iseseisvumist-saare-liitmist-rootsiga"},{"title":"Lugeja küsib: miks poepiim hapnemise asemel halvaks läheb?","cat":"Lugeja küsib","min":5245,"pv":13245,"avgSec":23.8,"avgStr":"0:24","date":"2026-07-24","url":"https://novaator.err.ee/1610084215/lugeja-kusib-miks-poepiim-hapnemise-asemel-halvaks-laheb"},{"title":"Põhjamaades leitud ohtlik võõrliik võib jõuda ka Eestisse","cat":"Loodus","min":4859,"pv":16037,"avgSec":18.2,"avgStr":"0:18","date":"2026-07-06","url":"https://novaator.err.ee/1610071045/pohjamaades-leitud-ohtlik-voorliik-voib-jouda-ka-eestisse"},{"title":"Uute kaalulangetusravimitega käivad kaasas tugevad kõrvalmõjud","cat":"Tervis","min":4596,"pv":21156,"avgSec":13.0,"avgStr":"0:13","date":"2026-07-21","url":"https://novaator.err.ee/1610082136/uute-kaalulangetusravimitega-kaivad-kaasas-tugevad-korvalmojud"},{"title":"Arst lükkab ümber levinud suvemüüdid jäätisest kirsikivideni","cat":"Tervis","min":3950,"pv":11853,"avgSec":20.0,"avgStr":"0:20","date":"2026-07-15","url":"https://novaator.err.ee/1610077936/arst-lukkab-umber-levinud-suvemuudid-jaatisest-kirsikivideni"},{"title":"Ülevaateuuring: neli tassi kohvi päevas teeb südamele head","cat":"Tervis","min":3686,"pv":12943,"avgSec":17.1,"avgStr":"0:17","date":"2026-07-24","url":"https://novaator.err.ee/1610082358/ulevaateuuring-neli-tassi-kohvi-paevas-teeb-sudamele-head"},{"title":"Teadlased avaldasid Maa haruldasest minikuust esimese detailse pildi","cat":"Universum","min":3649,"pv":12171,"avgSec":18.0,"avgStr":"0:18","date":"2026-07-07","url":"https://novaator.err.ee/1610071903/teadlased-avaldasid-maa-haruldasest-minikuust-esimese-detailse-pildi"},{"title":"EMÜ teadlased: Tõrva paisudele sai saatuslikuks kümnendi vihm","cat":"Keskkond","min":3466,"pv":9150,"avgSec":22.7,"avgStr":"0:23","date":"2026-07-13","url":"https://novaator.err.ee/1610076217/emu-teadlased-torva-paisudele-sai-saatuslikuks-kumnendi-vihm"},{"title":"TÜ tudengi loodud süsteem jahib vastase droonijuhte","cat":"Tehnika","min":3229,"pv":7939,"avgSec":24.4,"avgStr":"0:24","date":"2026-07-16","url":"https://novaator.err.ee/1610078728/tu-tudengi-loodud-susteem-jahib-vastase-droonijuhte"},{"title":"12. augustil näeb Eestis päikesevarjutust","cat":"Universum","min":3158,"pv":10757,"avgSec":17.6,"avgStr":"0:18","date":"2026-07-27","url":"https://novaator.err.ee/1610087413/12-augustil-naeb-eestis-paikesevarjutust"},{"title":"Lugeja küsib: kui pikalt säilivad sügavkülmutatud marjad?","cat":"Tervis","min":2902,"pv":12401,"avgSec":14.0,"avgStr":"0:14","date":"2026-07-20","url":"https://novaator.err.ee/1610081488/lugeja-kusib-kui-pikalt-sailivad-sugavkulmutatud-marjad"},{"title":"Ain Kendra: vajadus 2+2 maanteede järele kaob alles teleporteerudes","cat":"Arvamus","min":2872,"pv":3992,"avgSec":43.2,"avgStr":"0:43","date":"2026-07-21","url":"https://novaator.err.ee/1610081767/ain-kendra-vajadus-2-2-maanteede-jarele-kaob-alles-teleporteerudes"},{"title":"Kassi peapesu taga peitub kas suur sõprus või peenelt pakendatud viha","cat":"Loodus","min":2361,"pv":8114,"avgSec":17.5,"avgStr":"0:17","date":"2026-07-14","url":"https://novaator.err.ee/1610077150/kassi-peapesu-taga-peitub-kas-suur-soprus-voi-peenelt-pakendatud-viha"},{"title":"Töötamist lubav vanemapuhkus võib minna algse mõttega vastuollu","cat":"Ühiskond","min":2143,"pv":5883,"avgSec":21.9,"avgStr":"0:22","date":"2026-07-15","url":"https://novaator.err.ee/1610077810/tootamist-lubav-vanemapuhkus-voib-minna-algse-mottega-vastuollu"},{"title":"Haapsalus mõõdeti Eesti kõigi aegade kõrgeim UV-indeks","cat":"Tervis","min":2096,"pv":10623,"avgSec":11.8,"avgStr":"0:12","date":"2026-07-14","url":"https://novaator.err.ee/1610077309/haapsalus-moodeti-eesti-koigi-aegade-korgeim-uv-indeks"},{"title":"Ligi 150 aastat kadunud seenesääsk ilmus taas välja","cat":"Loodus","min":1964,"pv":8657,"avgSec":13.6,"avgStr":"0:14","date":"2026-07-20","url":"https://novaator.err.ee/1610078944/ligi-150-aastat-kadunud-seenesaask-ilmus-taas-valja"},{"title":"Lugeja küsib: miks pärnad suitsevad?","cat":"Loodus","min":1871,"pv":7898,"avgSec":14.2,"avgStr":"0:14","date":"2026-07-13","url":"https://novaator.err.ee/1610076259/lugeja-kusib-miks-parnad-suitsevad"},{"title":"Arheoloogid leidsid Tallinnas projekteerijate maja hoovist paavsti pitseri","cat":"Ajalugu","min":1807,"pv":9471,"avgSec":11.4,"avgStr":"0:11","date":"2026-07-15","url":"https://novaator.err.ee/1610078179/arheoloogid-leidsid-tallinnas-projekteerijate-maja-hoovist-paavsti-pitseri"},{"title":"Kliimaseadmed kütavad linnu nõiaringina hoopis kuumemaks","cat":"Tehnika","min":1707,"pv":6302,"avgSec":16.3,"avgStr":"0:16","date":"2026-07-24","url":"https://novaator.err.ee/1610084635/kliimaseadmed-kutavad-linnu-noiaringina-hoopis-kuumemaks"},{"title":"Meditsiinitöötajad alahindavad vanemate rolli imikute valu leevendamisel","cat":"Tervis","min":1398,"pv":4667,"avgSec":18.0,"avgStr":"0:18","date":"2026-07-10","url":"https://novaator.err.ee/1610073769/meditsiinitootajad-alahindavad-vanemate-rolli-imikute-valu-leevendamisel"},{"title":"Lugeja küsib: miks tänavu linnas nii palju pääsukesi on?","cat":"Lugeja küsib","min":1397,"pv":5306,"avgSec":15.8,"avgStr":"0:16","date":"2026-07-07","url":"https://novaator.err.ee/1610071966/lugeja-kusib-miks-tanavu-linnas-nii-palju-paasukesi-on"},{"title":"Muutlikud väetisehinnad ja kliima panevad põllumehi uusi kultuure kasvatama","cat":"Keskkond","min":1365,"pv":3019,"avgSec":27.1,"avgStr":"0:27","date":"2026-07-23","url":"https://novaator.err.ee/1610084110/muutlikud-vaetisehinnad-ja-kliima-panevad-pollumehi-uusi-kultuure-kasvatama"}]},{"key":"AUGUST","label":"August","short":"Aug","totalMin":66991,"totalPv":300176,"artCount":49,"avgMinPerArt":1367,"top1Title":"Naissaare maavärina põhjustas Läänemere miinivälja all peituv rabakivi","top1Min":8012,"top1Share":12.0,"top25Sum":54056,"top25":[{"title":"Naissaare maavärina põhjustas Läänemere miinivälja all peituv rabakivi","cat":"Keskkond","min":8012,"pv":27412,"avgSec":17.5,"avgStr":"0:18","date":"2026-08-06","url":"https://novaator.err.ee/1610104024/naissaare-maavarina-pohjustas-laanemere-miinivalja-all-peituv-rabakivi"},{"title":"Hirm rahutuste ees muutis Eesti naisluuraja Rootsis kõlvatuks välismaalaseks","cat":"Ajalugu","min":6915,"pv":7291,"avgSec":56.9,"avgStr":"0:57","date":"2026-08-02","url":"https://novaator.err.ee/1610100478/hirm-rahutuste-ees-muutis-eesti-naisluuraja-rootsis-kolvatuks-valismaalaseks"},{"title":"12. augustil näeb Eestis päikesevarjutust","cat":"Universum","min":6298,"pv":28850,"avgSec":13.1,"avgStr":"0:13","date":"2026-07-27","url":"https://novaator.err.ee/1610087413/12-augustil-naeb-eestis-paikesevarjutust"},{"title":"Otse kell 20.15: täielik päikesevarjutus Lääne-Euroopas","cat":"Universum","min":4795,"pv":30609,"avgSec":9.4,"avgStr":"0:09","date":"2026-08-12","url":"https://novaator.err.ee/1610108158/otse-kell-20-15-taielik-paikesevarjutus-laane-euroopas"},{"title":"Doktoritöö: psühhedeelikumid aitavad ajul vanadest mustritest välja murda","cat":"Tervis","min":3509,"pv":11957,"avgSec":17.6,"avgStr":"0:18","date":"2026-08-26","url":"https://novaator.err.ee/1610119567/doktoritoo-psuhhedeelikumid-aitavad-ajul-vanadest-mustritest-valja-murda"},{"title":"Teadlased soovitavad rabalaugaste asemel ujuda teistes veekogudes","cat":"Keskkond","min":1897,"pv":9678,"avgSec":11.8,"avgStr":"0:12","date":"2026-08-18","url":"https://novaator.err.ee/1610111698/teadlased-soovitavad-rabalaugaste-asemel-ujuda-teistes-veekogudes"},{"title":"Läänelik beebibuum jäi sõjajärgses Eestis repressioonide tõttu ära","cat":"Ajalugu","min":1795,"pv":3779,"avgSec":28.5,"avgStr":"0:28","date":"2026-08-12","url":"https://novaator.err.ee/1610108155/laanelik-beebibuum-jai-sojajargses-eestis-repressioonide-tottu-ara"},{"title":"Perseiidide meteoorivool saavutab sel nädalal haripunkti","cat":"Universum","min":1780,"pv":7953,"avgSec":13.4,"avgStr":"0:13","date":"2026-08-10","url":"https://novaator.err.ee/1610106547/perseiidide-meteoorivool-saavutab-sel-nadalal-haripunkti"},{"title":"Päikesevarjutust tasub vaadata läbi spetsiaalsete prillide","cat":"Uudised","min":1718,"pv":9280,"avgSec":11.1,"avgStr":"0:11","date":"2026-08-11","url":"https://novaator.err.ee/1610107822/paikesevarjutust-tasub-vaadata-labi-spetsiaalsete-prillide"},{"title":"Viiendik sõidujagamis- ja kullerteenuse pakkujatest on karjääritupikus","cat":"Ühiskond","min":1590,"pv":7103,"avgSec":13.4,"avgStr":"0:13","date":"2026-08-19","url":"https://novaator.err.ee/1610114416/viiendik-soidujagamis-ja-kullerteenuse-pakkujatest-on-karjaaritupikus"},{"title":"Uuring: koera vanuse valem on seitsmega korrutamisest keerukam","cat":"Loodus","min":1568,"pv":10329,"avgSec":9.1,"avgStr":"0:09","date":"2026-08-17","url":"https://novaator.err.ee/1610112172/uuring-koera-vanuse-valem-on-seitsmega-korrutamisest-keerukam"},{"title":"Denislased vaatasid teistele ürginimestele ülevalt alla","cat":"Ajalugu","min":1464,"pv":6754,"avgSec":13.0,"avgStr":"0:13","date":"2026-08-13","url":"https://novaator.err.ee/1610109133/denislased-vaatasid-teistele-urginimestele-ulevalt-alla"},{"title":"Inkade luud lõpetavad vaidluse Uut Maailma vaevanud rõugete päritolu üle","cat":"Ajalugu","min":1293,"pv":5475,"avgSec":14.2,"avgStr":"0:14","date":"2026-08-03","url":"https://novaator.err.ee/1610101546/inkade-luud-lopetavad-vaidluse-uut-maailma-vaevanud-rougete-paritolu-ule"},{"title":"Uuring: tuulikute müra muudab räimeparved hõredamaks","cat":"Loodus","min":1251,"pv":3498,"avgSec":21.5,"avgStr":"0:21","date":"2026-08-24","url":"https://novaator.err.ee/1610117815/uuring-tuulikute-mura-muudab-raimeparved-horedamaks"},{"title":"Maran: Euroopa metsad on väga suurte muutuste lävel","cat":"Loodus","min":1123,"pv":4443,"avgSec":15.2,"avgStr":"0:15","date":"2026-08-11","url":"https://novaator.err.ee/1610107474/maran-euroopa-metsad-on-vaga-suurte-muutuste-lavel"},{"title":"NASA Curiosity kulgur leidis Marsil salapärase kärgstruktuuriga maastiku","cat":"Universum","min":1076,"pv":5982,"avgSec":10.8,"avgStr":"0:11","date":"2026-08-04","url":"https://novaator.err.ee/1610102380/nasa-curiosity-kulgur-leidis-marsil-salaparase-kargstruktuuriga-maastiku"},{"title":"Bill Gates ennustab ajaloo rahutuima aja saabumist","cat":"R2 Portaal","min":978,"pv":5688,"avgSec":10.3,"avgStr":"0:10","date":"2026-08-31","url":"https://novaator.err.ee/1610124091/bill-gates-ennustab-ajaloo-rahutuima-aja-saabumist"},{"title":"Uuring: elektriboilerid sobivad lühikeste tarbimistippude katmiseks","cat":"Tehnika","min":957,"pv":9772,"avgSec":5.9,"avgStr":"0:06","date":"2026-08-21","url":"https://novaator.err.ee/1610115652/uuring-elektriboilerid-sobivad-luhikeste-tarbimistippude-katmiseks"},{"title":"Ammu keelatud kemikaalid ohustavad siiani eurooplaste tervist","cat":"Keskkond","min":949,"pv":2250,"avgSec":25.3,"avgStr":"0:25","date":"2026-08-27","url":"https://novaator.err.ee/1610120728/ammu-keelatud-kemikaalid-ohustavad-siiani-eurooplaste-tervist"},{"title":"Uuringud näitavad lapsepõlveharjumuste pikaajalist mõju tervisele","cat":"Tervis","min":925,"pv":3864,"avgSec":14.4,"avgStr":"0:14","date":"2026-08-12","url":"https://novaator.err.ee/1610108239/uuringud-naitavad-lapsepolveharjumuste-pikaajalist-moju-tervisele"},{"title":"Kännupess murrab antibiootikumidele allumatute bakterite kaitsekilbi","cat":"Tervis","min":912,"pv":6087,"avgSec":9.0,"avgStr":"0:09","date":"2026-08-14","url":"https://novaator.err.ee/1610110186/kannupess-murrab-antibiootikumidele-allumatute-bakterite-kaitsekilbi"},{"title":"Uuring: laste pikem ekraaniaeg seostub parema kognitiivse võimekusega","cat":"Tervis","min":844,"pv":8029,"avgSec":6.3,"avgStr":"0:06","date":"2026-08-17","url":"https://novaator.err.ee/1610112394/uuring-laste-pikem-ekraaniaeg-seostub-parema-kognitiivse-voimekusega"},{"title":"Sõjaaegne suhkrunappus vähendas terve põlvkonna vähiriski","cat":"Tervis","min":840,"pv":6319,"avgSec":8.0,"avgStr":"0:08","date":"2026-08-25","url":"https://novaator.err.ee/1610118769/sojaaegne-suhkrunappus-vahendas-terve-polvkonna-vahiriski"},{"title":"Ühe minuti loeng: kuidas puugihaigustest hoiduda?","cat":"Ühe Minuti Loeng","min":793,"pv":5160,"avgSec":9.2,"avgStr":"0:09","date":"2026-08-10","url":"https://novaator.err.ee/1610106526/uhe-minuti-loeng-kuidas-puugihaigustest-hoiduda"},{"title":"Kääbuse mõõtu Y-kromosoom vormib meeste tervist ja õpetab ajalugu","cat":"Ajalugu","min":774,"pv":3547,"avgSec":13.1,"avgStr":"0:13","date":"2026-08-28","url":"https://novaator.err.ee/1610120854/kaabuse-mootu-y-kromosoom-vormib-meeste-tervist-ja-opetab-ajalugu"}]},{"key":"SEPTEMBER","label":"September","short":"Sept","totalMin":94202,"totalPv":353663,"artCount":49,"avgMinPerArt":1922,"top1Title":"Eesti püsib PISA tulemustega maailma tipuriikide seas","top1Min":8906,"top1Share":9.5,"top25Sum":71854,"top25":[{"title":"Eesti püsib PISA tulemustega maailma tipuriikide seas","cat":"Haridus","min":8906,"pv":15811,"avgSec":33.8,"avgStr":"0:34","date":"2026-09-08","url":"https://novaator.err.ee/1610131213/eesti-pusib-pisa-tulemustega-maailma-tipuriikide-seas"},{"title":"Tavaliseks peetud varjupaigakass osutus täiesti uueks metsikuks liigiks","cat":"Loodus","min":6155,"pv":22214,"avgSec":16.6,"avgStr":"0:17","date":"2026-09-18","url":"https://novaator.err.ee/1610142094/tavaliseks-peetud-varjupaigakass-osutus-taiesti-uueks-metsikuks-liigiks"},{"title":"Hüdroinformaatik: Pärnut tabas sajandi vihm","cat":"Keskkond","min":5166,"pv":17693,"avgSec":17.5,"avgStr":"0:18","date":"2026-09-04","url":"https://novaator.err.ee/1610128591/hudroinformaatik-parnut-tabas-sajandi-vihm"},{"title":"Herem: 21. sajandi sõda taandub puhtale matemaatikale","cat":"Ühiskond","min":5158,"pv":15759,"avgSec":19.6,"avgStr":"0:20","date":"2026-09-18","url":"https://novaator.err.ee/1610142058/herem-21-sajandi-soda-taandub-puhtale-matemaatikale"},{"title":"Eksperiment: kui lihtne on osta mustalt turult teadusartikli autorlust?","cat":"Teaduselu","min":4526,"pv":9189,"avgSec":29.6,"avgStr":"0:30","date":"2026-09-06","url":"https://novaator.err.ee/1610125417/eksperiment-kui-lihtne-on-osta-mustalt-turult-teadusartikli-autorlust"},{"title":"Ülevaateuuring: vanemas eas tasub teatud valkudega piiri pidada","cat":"Tervis","min":4386,"pv":12170,"avgSec":21.6,"avgStr":"0:22","date":"2026-09-07","url":"https://novaator.err.ee/1610130592/ulevaateuuring-vanemas-eas-tasub-teatud-valkudega-piiri-pidada"},{"title":"Tehisaru leidis Eestist tuhandeid seni kaardistamata põllusaari","cat":"Loodus","min":3873,"pv":20688,"avgSec":11.2,"avgStr":"0:11","date":"2026-09-03","url":"https://novaator.err.ee/1610127031/tehisaru-leidis-eestist-tuhandeid-seni-kaardistamata-pollusaari"},{"title":"Käitumisteadlane: pensionireform suunas ühiskonna eri radadele","cat":"Ühiskond","min":3169,"pv":7243,"avgSec":26.3,"avgStr":"0:26","date":"2026-09-15","url":"https://novaator.err.ee/1610138455/kaitumisteadlane-pensionireform-suunas-uhiskonna-eri-radadele"},{"title":"Eesti soojeneb maailma keskmisest poolteist korda tempokamalt","cat":"Keskkond","min":2721,"pv":9137,"avgSec":17.9,"avgStr":"0:18","date":"2026-09-04","url":"https://novaator.err.ee/1610128558/eesti-soojeneb-maailma-keskmisest-poolteist-korda-tempokamalt"},{"title":"Tutanhamon võidi matta kiiruga kellegi teise vanemasse hauda","cat":"Ajalugu","min":2261,"pv":7210,"avgSec":18.8,"avgStr":"0:19","date":"2026-09-18","url":"https://novaator.err.ee/1610141959/tutanhamon-voidi-matta-kiiruga-kellegi-teise-vanemasse-hauda"},{"title":"Listeeriat leidub enim külmsuitsutatud ja kergelt soolatud kalatoodetes","cat":"Tervis","min":2242,"pv":8412,"avgSec":16.0,"avgStr":"0:16","date":"2026-09-15","url":"https://novaator.err.ee/1610137813/listeeriat-leidub-enim-kulmsuitsutatud-ja-kergelt-soolatud-kalatoodetes"},{"title":"Matemaatikuid tabanud vapustused sarnanevad ärkava Vesuuviga","cat":"R2 Portaal","min":2185,"pv":8228,"avgSec":15.9,"avgStr":"0:16","date":"2026-09-10","url":"https://novaator.err.ee/1610134000/matemaatikuid-tabanud-vapustused-sarnanevad-arkava-vesuuviga"},{"title":"Eesti teadlased leidsid Varna järve ja Musta mere vahel ohtlikud veevõnked","cat":"Keskkond","min":2168,"pv":14493,"avgSec":9.0,"avgStr":"0:09","date":"2026-09-09","url":"https://novaator.err.ee/1610132740/eesti-teadlased-leidsid-varna-jarve-ja-musta-mere-vahel-ohtlikud-veevonked"},{"title":"Uuring: rohke kohvijoomine seostub väiksema rasvaprotsendiga","cat":"Tervis","min":2023,"pv":17172,"avgSec":7.1,"avgStr":"0:07","date":"2026-09-01","url":"https://novaator.err.ee/1610124391/uuring-rohke-kohvijoomine-seostub-vaiksema-rasvaprotsendiga"},{"title":"Eesti teadlaste narkomeetri vastu tuntakse rahvusvahelist huvi","cat":"Tehnika","min":1934,"pv":8063,"avgSec":14.4,"avgStr":"0:14","date":"2026-09-20","url":"https://novaator.err.ee/1610139709/eesti-teadlaste-narkomeetri-vastu-tuntakse-rahvusvahelist-huvi"},{"title":"Tehisaruagendid Eesti isikukoodi siiski ei saa ja vastutus jääb inimestele","cat":"Tehnika","min":1829,"pv":3940,"avgSec":27.9,"avgStr":"0:28","date":"2026-09-08","url":"https://novaator.err.ee/1610131744/tehisaruagendid-eesti-isikukoodi-siiski-ei-saa-ja-vastutus-jaab-inimestele"},{"title":"Geenikäärid võivad halva kolesterooli pooleks lõigata ühe ravikorraga","cat":"Tervis","min":1649,"pv":7495,"avgSec":13.2,"avgStr":"0:13","date":"2026-09-07","url":"https://novaator.err.ee/1610128792/geenikaarid-voivad-halva-kolesterooli-pooleks-loigata-uhe-ravikorraga"},{"title":"Uuring: kuus kuni kaheksa tundi und öösel seostub väiksema haigusriskiga","cat":"Tervis","min":1638,"pv":18510,"avgSec":5.3,"avgStr":"0:05","date":"2026-09-24","url":"https://novaator.err.ee/1610146822/uuring-kuus-kuni-kaheksa-tundi-und-oosel-seostub-vaiksema-haigusriskiga"},{"title":"Soome professor: kalli importsoja asendaks Eestis kohalik põlduba","cat":"Keskkond","min":1513,"pv":2688,"avgSec":33.8,"avgStr":"0:34","date":"2026-09-10","url":"https://novaator.err.ee/1610132944/soome-professor-kalli-importsoja-asendaks-eestis-kohalik-polduba"},{"title":"GPT-6 Astra murdis väidetavalt lahti 80 aastat vana Enigma salasõnumi","cat":"R2 Portaal","min":1468,"pv":5685,"avgSec":15.5,"avgStr":"0:15","date":"2026-09-23","url":"https://novaator.err.ee/1610145763/gpt-6-astra-murdis-vaidetavalt-lahti-80-aastat-vana-enigma-salasonumi"},{"title":"Korduvatele katkulainetele andsid Eestis jõudu sõjad ja põud","cat":"Ajalugu","min":1423,"pv":2857,"avgSec":29.9,"avgStr":"0:30","date":"2026-09-11","url":"https://novaator.err.ee/1610135497/korduvatele-katkulainetele-andsid-eestis-joudu-sojad-ja-poud"},{"title":"Värsked tuumafüüsika doktorid: tuumajaam on julgeolekutagatis","cat":"Tehnika","min":1394,"pv":2801,"avgSec":29.9,"avgStr":"0:30","date":"2026-09-23","url":"https://novaator.err.ee/1610145016/varsked-tuumafuusika-doktorid-tuumajaam-on-julgeolekutagatis"},{"title":"Metsa alla maetud skanner tõi päevavalgele maa-alused elurütmid","cat":"Loodus","min":1363,"pv":14679,"avgSec":5.6,"avgStr":"0:06","date":"2026-09-21","url":"https://novaator.err.ee/1610143894/metsa-alla-maetud-skanner-toi-paevavalgele-maa-alused-elurutmid"},{"title":"Maakera muutub vähem lapikuks","cat":"Loodus","min":1353,"pv":5764,"avgSec":14.1,"avgStr":"0:14","date":"2026-09-21","url":"https://novaator.err.ee/1610143618/maakera-muutub-vahem-lapikuks"},{"title":"Lestade vähese arvukuse taga on Läänemere kehv seis","cat":"Loodus","min":1351,"pv":4750,"avgSec":17.1,"avgStr":"0:17","date":"2026-09-09","url":"https://novaator.err.ee/1610132029/lestade-vahese-arvukuse-taga-on-laanemere-kehv-seis"}]},{"key":"OKTOOBER","label":"Oktoober","short":"Okt","totalMin":55699,"totalPv":249226,"artCount":48,"avgMinPerArt":1160,"top1Title":"Uuring: varasema kogemuse nõiaring jätab Eesti noored töötuks","top1Min":3534,"top1Share":6.3,"top25Sum":39198,"top25":[{"title":"Uuring: varasema kogemuse nõiaring jätab Eesti noored töötuks","cat":"Ühiskond","min":3534,"pv":7543,"avgSec":28.1,"avgStr":"0:28","date":"2026-10-12","url":"https://novaator.err.ee/1610164123/uuring-varasema-kogemuse-noiaring-jatab-eesti-noored-tootuks"},{"title":"Hiiumaa rannikul tiksub sajandivanune keskkonnapomm","cat":"Keskkond","min":2667,"pv":17666,"avgSec":9.1,"avgStr":"0:09","date":"2026-10-20","url":"https://novaator.err.ee/1610171014/hiiumaa-rannikul-tiksub-sajandivanune-keskkonnapomm"},{"title":"Eesti meeste eluiga on juba poolteist sajandit naiste omast märksa lühem","cat":"Ajalugu","min":2628,"pv":7185,"avgSec":21.9,"avgStr":"0:22","date":"2026-10-02","url":"https://novaator.err.ee/1610154298/eesti-meeste-eluiga-on-juba-poolteist-sajandit-naiste-omast-marksa-luhem"},{"title":"Geoökoloog: esimene sügistorm võib tulla juba sel reedel","cat":"Keskkond","min":2392,"pv":7718,"avgSec":18.6,"avgStr":"0:19","date":"2026-10-06","url":"https://novaator.err.ee/1610157787/geookoloog-esimene-sugistorm-voib-tulla-juba-sel-reedel"},{"title":"Vaesus on kalli eluaseme ja puudulike digioskuste nägu","cat":"Ühiskond","min":2066,"pv":9755,"avgSec":12.7,"avgStr":"0:13","date":"2026-10-05","url":"https://novaator.err.ee/1610156542/vaesus-on-kalli-eluaseme-ja-puudulike-digioskuste-nagu"},{"title":"Kõrghariduses valitseb sooline lõhe, ent riik selle muutmiseks lisasamme ei astu","cat":"Haridus","min":2052,"pv":5646,"avgSec":21.8,"avgStr":"0:22","date":"2026-10-22","url":"https://novaator.err.ee/1610172901/korghariduses-valitseb-sooline-lohe-ent-riik-selle-muutmiseks-lisasamme-ei-astu"},{"title":"Levinud vererõhuravim paneb pruuni rasvkoe inimese kasuks tööle","cat":"Tervis","min":1792,"pv":16169,"avgSec":6.6,"avgStr":"0:07","date":"2026-10-15","url":"https://novaator.err.ee/1610166736/levinud-vererohuravim-paneb-pruuni-rasvkoe-inimese-kasuks-toole"},{"title":"Maailma riigid loobusid küberohte tekitavast lisasekundist","cat":"Tehnika","min":1695,"pv":7740,"avgSec":13.1,"avgStr":"0:13","date":"2026-10-16","url":"https://novaator.err.ee/1610168428/maailma-riigid-loobusid-kuberohte-tekitavast-lisasekundist"},{"title":"Prantsusmaa menuki tagant paistavad tehisaru kõrvad","cat":"Kultuur","min":1683,"pv":5711,"avgSec":17.7,"avgStr":"0:18","date":"2026-10-05","url":"https://novaator.err.ee/1610156818/prantsusmaa-menuki-tagant-paistavad-tehisaru-korvad"},{"title":"Arhiiviuuringud aitasid välja selgitada Eesti vetes uppunud kaubaauriku loo","cat":"Ajalugu","min":1514,"pv":3112,"avgSec":29.2,"avgStr":"0:29","date":"2026-10-21","url":"https://novaator.err.ee/1610172025/arhiiviuuringud-aitasid-valja-selgitada-eesti-vetes-uppunud-kaubaauriku-loo"},{"title":"Noorma: Venemaa satelliitide tegevus on tõenäoliselt hirmutamiskampaania","cat":"Ühiskond","min":1379,"pv":6253,"avgSec":13.2,"avgStr":"0:13","date":"2026-10-20","url":"https://novaator.err.ee/1610171392/noorma-venemaa-satelliitide-tegevus-on-toenaoliselt-hirmutamiskampaania"},{"title":"Nobeli meditsiinipreemia pälvisid optogeneetika pioneerid","cat":"Teaduselu","min":1367,"pv":3518,"avgSec":23.3,"avgStr":"0:23","date":"2026-10-05","url":"https://novaator.err.ee/1610156443/nobeli-meditsiinipreemia-palvisid-optogeneetika-pioneerid"},{"title":"Eripedagoog: madala arvutamisoskusega lepitakse liialt sageli","cat":"Haridus","min":1291,"pv":6799,"avgSec":11.4,"avgStr":"0:11","date":"2026-10-25","url":"https://novaator.err.ee/1610172352/eripedagoog-madala-arvutamisoskusega-lepitakse-liialt-sageli"},{"title":"Põlisasukad jõudsid Ameerikasse varem kui pikalt arvatud","cat":"Ajalugu","min":1275,"pv":4591,"avgSec":16.7,"avgStr":"0:17","date":"2026-10-12","url":"https://novaator.err.ee/1610163892/polisasukad-joudsid-ameerikasse-varem-kui-pikalt-arvatud"},{"title":"Prantsusmaa menuki taga kahtlustatakse tehisaru kõrvu","cat":"Kultuur","min":1274,"pv":2902,"avgSec":26.3,"avgStr":"0:26","date":"2026-10-05","url":"https://novaator.err.ee/1610156818/prantsusmaa-menuki-taga-kahtlustatakse-tehisaru-korvu"},{"title":"Uuring: tänapäeva koolitund peab õpetama faktide kõrval nende tagamaid","cat":"Haridus","min":1183,"pv":4602,"avgSec":15.4,"avgStr":"0:15","date":"2026-10-19","url":"https://novaator.err.ee/1610169961/uuring-tanapaeva-koolitund-peab-opetama-faktide-korval-nende-tagamaid"},{"title":"Valgamaal leiti ohtlik taimehaigus viljapuu-bakterpõletik","cat":"Loodus","min":1145,"pv":6214,"avgSec":11.1,"avgStr":"0:11","date":"2026-10-30","url":"https://novaator.err.ee/1610181772/valgamaal-leiti-ohtlik-taimehaigus-viljapuu-bakterpoletik"},{"title":"TÜ teadlased leidsid Eestist 10 000 uut põllusaart","cat":"Loodus","min":1122,"pv":5938,"avgSec":11.3,"avgStr":"0:11","date":"2026-10-07","url":"https://novaator.err.ee/1610159608/tu-teadlased-leidsid-eestist-10-000-uut-pollusaart"},{"title":"Uuring: Natsi-Saksamaa tuumareaktor vajanuks kordades rohkem toorainet","cat":"Ajalugu","min":1091,"pv":6781,"avgSec":9.7,"avgStr":"0:10","date":"2026-10-19","url":"https://novaator.err.ee/1610170423/uuring-natsi-saksamaa-tuumareaktor-vajanuks-kordades-rohkem-toorainet"},{"title":"Taani teadlane leidis nädalaga Eestis 45 uut pahksääsklaste liiki","cat":"Loodus","min":1071,"pv":9816,"avgSec":6.5,"avgStr":"0:07","date":"2026-10-12","url":"https://novaator.err.ee/1610164339/taani-teadlane-leidis-nadalaga-eestis-45-uut-pahksaasklaste-liiki"},{"title":"Eesti õed tunnevad patsiendi ohutust tagades end meeskonnatöös ebakindlalt","cat":"Tervis","min":1022,"pv":5129,"avgSec":12.0,"avgStr":"0:12","date":"2026-10-26","url":"https://novaator.err.ee/1610176939/eesti-oed-tunnevad-patsiendi-ohutust-tagades-end-meeskonnatoos-ebakindlalt"},{"title":"Tehnoloogiahiiud valmistuvad vargsi tehisaru põhjustatud katastroofiks","cat":"R2 Portaal","min":1017,"pv":3893,"avgSec":15.7,"avgStr":"0:16","date":"2026-10-12","url":"https://novaator.err.ee/1610164081/tehnoloogiahiiud-valmistuvad-vargsi-tehisaru-pohjustatud-katastroofiks"},{"title":"EM arst: ketamiin mõjub ajumusklitele esmast tuge pakkuva steroidina","cat":"Psüühika","min":986,"pv":4242,"avgSec":13.9,"avgStr":"0:14","date":"2026-10-17","url":"https://novaator.err.ee/1610166169/em-arst-ketamiin-mojub-ajumusklitele-esmast-tuge-pakkuva-steroidina"},{"title":"Teadlane: ühiskonna rasvumist pidurdaks tervisliku toidu käibemaksuvabastus","cat":"Tervis","min":984,"pv":3025,"avgSec":19.5,"avgStr":"0:20","date":"2026-10-14","url":"https://novaator.err.ee/1610165176/teadlane-uhiskonna-rasvumist-pidurdaks-tervisliku-toidu-kaibemaksuvabastus"},{"title":"Anthropic hoiatas end kodumasinates paljundavate TI-agentide eest","cat":"R2 Portaal","min":968,"pv":5066,"avgSec":11.5,"avgStr":"0:11","date":"2026-10-15","url":"https://novaator.err.ee/1610166817/anthropic-hoiatas-end-kodumasinates-paljundavate-ti-agentide-eest"}]},{"key":"NOVEMBER","label":"November","short":"Nov","totalMin":100574,"totalPv":299097,"artCount":49,"avgMinPerArt":2053,"top1Title":"Suur lugu: ATH plahvatuse tagant paistavad päris mured ja kasvavad ootused","top1Min":16025,"top1Share":15.9,"top25Sum":82068,"top25":[{"title":"Suur lugu: ATH plahvatuse tagant paistavad päris mured ja kasvavad ootused","cat":"Tervis","min":16025,"pv":26379,"avgSec":36.4,"avgStr":"0:36","date":"2026-11-14","url":"https://novaator.err.ee/1610195428/suur-lugu-ath-plahvatuse-tagant-paistavad-paris-mured-ja-kasvavad-ootused"},{"title":"Doktoritöö: maakiviseina seespoolt soojustamiseks napib häid lahendusi","cat":"Tehnika","min":5674,"pv":15183,"avgSec":22.4,"avgStr":"0:22","date":"2026-11-26","url":"https://novaator.err.ee/1610206825/doktoritoo-maakiviseina-seespoolt-soojustamiseks-napib-haid-lahendusi"},{"title":"TI pioneer: avatud koodiga tehisaru annab relva miljardite inimeste kätte","cat":"Tehnika","min":5183,"pv":9716,"avgSec":32.0,"avgStr":"0:32","date":"2026-11-08","url":"https://novaator.err.ee/1610189704/ti-pioneer-avatud-koodiga-tehisaru-annab-relva-miljardite-inimeste-katte"},{"title":"Piusa nahkhiir püstitas oma klassis maailma vanuserekordi","cat":"Loodus","min":5065,"pv":12737,"avgSec":23.9,"avgStr":"0:24","date":"2026-11-04","url":"https://novaator.err.ee/1610184808/piusa-nahkhiir-pustitas-oma-klassis-maailma-vanuserekordi"},{"title":"Kaukaasia eestlasi kimbutasid aastakümneid kohalikud hobusevargad","cat":"Ajalugu","min":4118,"pv":9886,"avgSec":25.0,"avgStr":"0:25","date":"2026-11-22","url":"https://novaator.err.ee/1610203003/kaukaasia-eestlasi-kimbutasid-aastakumneid-kohalikud-hobusevargad"},{"title":"Voyager 1 jõudis esimese tehisobjektina Maast ühe valguspäeva kaugusele","cat":"Universum","min":4115,"pv":8106,"avgSec":30.5,"avgStr":"0:30","date":"2026-11-18","url":"https://novaator.err.ee/1610199385/voyager-1-joudis-esimese-tehisobjektina-maast-uhe-valguspaeva-kaugusele"},{"title":"Balti riikide Venemaa-poliitikat ei saa taandada ajaloolisele traumale","cat":"Ühiskond","min":4059,"pv":6463,"avgSec":37.7,"avgStr":"0:38","date":"2026-11-25","url":"https://novaator.err.ee/1610206231/balti-riikide-venemaa-poliitikat-ei-saa-taandada-ajaloolisele-traumale"},{"title":"Ülo Valk: kolmandik eestlastest on kogenud midagi seletamatut","cat":"Kultuur","min":3426,"pv":6591,"avgSec":31.2,"avgStr":"0:31","date":"2026-11-01","url":"https://novaator.err.ee/1610180278/ulo-valk-kolmandik-eestlastest-on-kogenud-midagi-seletamatut"},{"title":"Vanad valgud kinnitavad muinasaja Eesti laste hauapanuste soolist eripära","cat":"Ajalugu","min":3032,"pv":4463,"avgSec":40.8,"avgStr":"0:41","date":"2026-11-18","url":"https://novaator.err.ee/1610199064/vanad-valgud-kinnitavad-muinasaja-eesti-laste-hauapanuste-soolist-eripara"},{"title":"Droonipilt näitab kätte Pakri panga järgmised varingukohad","cat":"Keskkond","min":2779,"pv":8108,"avgSec":20.6,"avgStr":"0:21","date":"2026-11-03","url":"https://novaator.err.ee/1610184583/droonipilt-naitab-katte-pakri-panga-jargmised-varingukohad"},{"title":"Professor: vandenõuteooriat paneb uskuma halb kogemus süsteemiga","cat":"Ühiskond","min":2708,"pv":9059,"avgSec":17.9,"avgStr":"0:18","date":"2026-11-28","url":"https://novaator.err.ee/1610206891/professor-vandenouteooriat-paneb-uskuma-halb-kogemus-susteemiga"},{"title":"Eesti kanakull talvitus Vene kanatehast rüüstates","cat":"Loodus","min":2636,"pv":9091,"avgSec":17.4,"avgStr":"0:17","date":"2026-11-17","url":"https://novaator.err.ee/1610198419/eesti-kanakull-talvitus-vene-kanatehast-ruustates"},{"title":"Naiste noorus ja viljakus taandusid Euroopa iluideaalides juba ammuilma","cat":"Ajalugu","min":2550,"pv":7290,"avgSec":21.0,"avgStr":"0:21","date":"2026-11-20","url":"https://novaator.err.ee/1610201458/naiste-noorus-ja-viljakus-taandusid-euroopa-iluideaalides-juba-ammuilma"},{"title":"Hundi väljaheide reedab sõraliste põuda Eesti metsas","cat":"Loodus","min":2402,"pv":6558,"avgSec":22.0,"avgStr":"0:22","date":"2026-11-02","url":"https://novaator.err.ee/1610183146/hundi-valjaheide-reedab-soraliste-pouda-eesti-metsas"},{"title":"Päevane uinak viitab peitu jäänud terviseprobleemile","cat":"Tervis","min":2369,"pv":18974,"avgSec":7.5,"avgStr":"0:07","date":"2026-11-19","url":"https://novaator.err.ee/1610199139/paevane-uinak-viitab-peitu-jaanud-terviseprobleemile"},{"title":"Politoloog: eakad poliitikas on nagu eakad liikluses","cat":"Ühiskond","min":2062,"pv":4468,"avgSec":27.7,"avgStr":"0:28","date":"2026-11-03","url":"https://novaator.err.ee/1610183359/politoloog-eakad-poliitikas-on-nagu-eakad-liikluses"},{"title":"Uuring: soolevähi riski suurendab ka aastate eest tarvitatud alkohol","cat":"Tervis","min":1674,"pv":5557,"avgSec":18.1,"avgStr":"0:18","date":"2026-11-03","url":"https://novaator.err.ee/1610184601/uuring-soolevahi-riski-suurendab-ka-aastate-eest-tarvitatud-alkohol"},{"title":"Uuring: lasterikka pere toetus soodustas Eestis kolmandate laste sündi","cat":"Ühiskond","min":1662,"pv":7285,"avgSec":13.7,"avgStr":"0:14","date":"2026-11-19","url":"https://novaator.err.ee/1610199991/uuring-lasterikka-pere-toetus-soodustas-eestis-kolmandate-laste-sundi"},{"title":"Uus uurimismeetod tõotab avada Eesti vanimate teraseleidude päritolu","cat":"Ajalugu","min":1610,"pv":2459,"avgSec":39.3,"avgStr":"0:39","date":"2026-11-17","url":"https://novaator.err.ee/1610198203/uus-uurimismeetod-tootab-avada-eesti-vanimate-teraseleidude-paritolu"},{"title":"Alkoholi tervisemõjud ei sõltu ainult kogusest, vaid ka joogist","cat":"Tervis","min":1521,"pv":9194,"avgSec":9.9,"avgStr":"0:10","date":"2026-11-23","url":"https://novaator.err.ee/1610199136/alkoholi-tervisemojud-ei-soltu-ainult-kogusest-vaid-ka-joogist"},{"title":"Uuring: uus rasvumise diagnoosiviis on KMI-st tõesti täpsem","cat":"Tervis","min":1519,"pv":5417,"avgSec":16.8,"avgStr":"0:17","date":"2026-11-12","url":"https://novaator.err.ee/1610193442/uuring-uus-rasvumise-diagnoosiviis-on-kmi-st-toesti-tapsem"},{"title":"DNA uuringud: germaani ja keldi keeled jõudsid Lääne-Euroopasse ida poolt","cat":"Ajalugu","min":1517,"pv":3985,"avgSec":22.8,"avgStr":"0:23","date":"2026-11-05","url":"https://novaator.err.ee/1610186968/dna-uuringud-germaani-ja-keldi-keeled-joudsid-laane-euroopasse-ida-poolt"},{"title":"Arstid võitlevad laialdase sügeliste puhanguga","cat":"Tervis","min":1509,"pv":8336,"avgSec":10.9,"avgStr":"0:11","date":"2026-11-16","url":"https://novaator.err.ee/1610197684/arstid-voitlevad-laialdase-sugeliste-puhanguga"},{"title":"Analüüs: Maa jahutamiseks võiks rajada hiiglasliku päikesevarju","cat":"Universum","min":1439,"pv":8664,"avgSec":10.0,"avgStr":"0:10","date":"2026-11-02","url":"https://novaator.err.ee/1610181784/analuus-maa-jahutamiseks-voiks-rajada-hiiglasliku-paikesevarju"},{"title":"Tarbimispsühholoog: ostjate ettevaatlikkus ajab kaupmehi üha enam trikitama","cat":"Psüühika","min":1414,"pv":4430,"avgSec":19.2,"avgStr":"0:19","date":"2026-11-27","url":"https://novaator.err.ee/1610208826/tarbimispsuhholoog-ostjate-ettevaatlikkus-ajab-kaupmehi-uha-enam-trikitama"}]},{"key":"DETSEMBER","label":"Detsember","short":"Dets","totalMin":59639,"totalPv":194612,"artCount":49,"avgMinPerArt":1217,"top1Title":"Venemaa võib Balti riikide kohtusse kaebamisest võita ka kohtus kaotades","top1Min":5892,"top1Share":9.9,"top25Sum":46671,"top25":[{"title":"Venemaa võib Balti riikide kohtusse kaebamisest võita ka kohtus kaotades","cat":"Ühiskond","min":5892,"pv":23036,"avgSec":15.3,"avgStr":"0:15","date":"2026-12-14","url":"https://novaator.err.ee/1610223970/venemaa-voib-balti-riikide-kohtusse-kaebamisest-voita-ka-kohtus-kaotades"},{"title":"Doktoritöö: aadli mälestused maalisid Eesti baltisakslastest ühekülgse pildi","cat":"Ajalugu","min":5519,"pv":8299,"avgSec":39.9,"avgStr":"0:40","date":"2026-12-11","url":"https://novaator.err.ee/1610222065/doktoritoo-aadli-malestused-maalisid-eesti-baltisakslastest-uhekulgse-pildi"},{"title":"Saarte uued asulakohad muudavad Henriku kroonika senist tõlgendust","cat":"Ajalugu","min":3113,"pv":9809,"avgSec":19.0,"avgStr":"0:19","date":"2026-12-07","url":"https://novaator.err.ee/1610217424/saarte-uued-asulakohad-muudavad-henriku-kroonika-senist-tolgendust"},{"title":"Teadlased selgitavad: mis teeb jõuluprae tegelikult mahlaseks","cat":"Kultuur","min":2774,"pv":2745,"avgSec":60.6,"avgStr":"1:01","date":"2026-12-18","url":"https://novaator.err.ee/1610228755/teadlased-selgitavad-mis-teeb-jouluprae-tegelikult-mahlaseks"},{"title":"Eesti ettevõte otsib kosmilise kiirguse abil keelatud saadetisi","cat":"Tehnika","min":2732,"pv":8468,"avgSec":19.4,"avgStr":"0:19","date":"2026-12-13","url":"https://novaator.err.ee/1610220328/eesti-ettevote-otsib-kosmilise-kiirguse-abil-keelatud-saadetisi"},{"title":"Hendrik Luuk: tuumanuppu võib nokkida ka teadmisteta kana","cat":"Tehnika","min":2337,"pv":3464,"avgSec":40.5,"avgStr":"0:40","date":"2026-12-14","url":"https://novaator.err.ee/1610223787/hendrik-luuk-tuumanuppu-voib-nokkida-ka-teadmisteta-kana"},{"title":"Siberi geenid kummutavad müüdi Lääne-Euroopa jääaegsest eraldatusest","cat":"Ajalugu","min":2306,"pv":9748,"avgSec":14.2,"avgStr":"0:14","date":"2026-12-03","url":"https://novaator.err.ee/1610214223/siberi-geenid-kummutavad-muudi-laane-euroopa-jaaaegsest-eraldatusest"},{"title":"Doktoritöö: lapsepõlve mängumälestuste tagant kumab läbi karm elutegelikkus","cat":"Ühiskond","min":1869,"pv":4394,"avgSec":25.5,"avgStr":"0:26","date":"2026-12-14","url":"https://novaator.err.ee/1610223685/doktoritoo-lapsepolve-mangumalestuste-tagant-kumab-labi-karm-elutegelikkus"},{"title":"Teaduste Akadeemia sai juurde viis akadeemikut","cat":"Teaduselu","min":1700,"pv":6050,"avgSec":16.9,"avgStr":"0:17","date":"2026-12-09","url":"https://novaator.err.ee/1610219851/teaduste-akadeemia-sai-juurde-viis-akadeemikut"},{"title":"Gaia teleskoop tõi avalikkuse ette ajaloo täpseima Linnutee 3D-kaardi","cat":"Universum","min":1639,"pv":6159,"avgSec":16.0,"avgStr":"0:16","date":"2026-12-02","url":"https://novaator.err.ee/1610213095/gaia-teleskoop-toi-avalikkuse-ette-ajaloo-tapseima-linnutee-3d-kaardi"},{"title":"Suurfirmade leige huvi sundis Eesti arste ise vähiravimit tootma","cat":"Tervis","min":1613,"pv":5586,"avgSec":17.3,"avgStr":"0:17","date":"2026-12-09","url":"https://novaator.err.ee/1610219560/suurfirmade-leige-huvi-sundis-eesti-arste-ise-vahiravimit-tootma"},{"title":"Eesti inimene näeb karnivoorluses pääsu tervisemuredest ja toidutööstusest","cat":"Ühiskond","min":1495,"pv":4386,"avgSec":20.5,"avgStr":"0:20","date":"2026-12-09","url":"https://novaator.err.ee/1610219518/eesti-inimene-naeb-karnivoorluses-paasu-tervisemuredest-ja-toidutoostusest"},{"title":"Nigeeria printsi petukiri ühendab rahvajutu süžee ja teadlikud kirjavead","cat":"Kultuur","min":1426,"pv":2319,"avgSec":36.9,"avgStr":"0:37","date":"2026-12-16","url":"https://novaator.err.ee/1610225773/nigeeria-printsi-petukiri-uhendab-rahvajutu-suzee-ja-teadlikud-kirjavead"},{"title":"Huuleohatise viirus seostub poolteist korda suurema dementsusriskiga","cat":"Tervis","min":1321,"pv":14960,"avgSec":5.3,"avgStr":"0:05","date":"2026-12-07","url":"https://novaator.err.ee/1610215936/huuleohatise-viirus-seostub-poolteist-korda-suurema-dementsusriskiga"},{"title":"Läänemere maade viimane näljahäda kasvatas Eestimaal suremust üle 70 protsendi","cat":"Ajalugu","min":1138,"pv":4639,"avgSec":14.7,"avgStr":"0:15","date":"2026-12-16","url":"https://novaator.err.ee/1610225980/laanemere-maade-viimane-naljahada-kasvatas-eestimaal-suremust-ule-70-protsendi"},{"title":"Anthropicu tehisaru leidis kvantkindlates krüptostandardites võimaliku mõra","cat":"Tehnika","min":1121,"pv":4603,"avgSec":14.6,"avgStr":"0:15","date":"2026-12-01","url":"https://novaator.err.ee/1610212063/anthropicu-tehisaru-leidis-kvantkindlates-kruptostandardites-voimaliku-mora"},{"title":"Jõusaalis treenimisest üksi ei piisa, oluline on ka igapäevane liikumine","cat":"Tervis","min":1116,"pv":5190,"avgSec":12.9,"avgStr":"0:13","date":"2026-12-02","url":"https://novaator.err.ee/1610213032/jousaalis-treenimisest-uksi-ei-piisa-oluline-on-ka-igapaevane-liikumine"},{"title":"Suurtormid võivad kergitada Lääne-Eestis veetaset eeldatust märksa rohkem","cat":"Keskkond","min":1094,"pv":3895,"avgSec":16.9,"avgStr":"0:17","date":"2026-12-10","url":"https://novaator.err.ee/1610220409/suurtormid-voivad-kergitada-laane-eestis-veetaset-eeldatust-marksa-rohkem"},{"title":"Malbena näiv vanaema võib kommentaariumis kaaskodaniku mõnuga p***e saata","cat":"Ühiskond","min":1026,"pv":2322,"avgSec":26.5,"avgStr":"0:27","date":"2026-12-08","url":"https://novaator.err.ee/1610218591/malbena-naiv-vanaema-voib-kommentaariumis-kaaskodaniku-monuga-p-e-saata"},{"title":"Tänavavalgustus ja trollivõrk aitaks lahendada elektriautode laadimismuret","cat":"Tehnika","min":957,"pv":1677,"avgSec":34.2,"avgStr":"0:34","date":"2026-12-07","url":"https://novaator.err.ee/1610217529/tanavavalgustus-ja-trollivork-aitaks-lahendada-elektriautode-laadimismuret"},{"title":"Retseptiravimid jõuavad lähedaste kaudu ka narkotarbijateni","cat":"Ühiskond","min":947,"pv":2352,"avgSec":24.2,"avgStr":"0:24","date":"2026-12-14","url":"https://novaator.err.ee/1610204995/retseptiravimid-jouavad-lahedaste-kaudu-ka-narkotarbijateni"},{"title":"Tammet: suurriikide konkurents teeb tehisaru arengupausi pea võimatuks","cat":"Tehnika","min":939,"pv":1823,"avgSec":30.9,"avgStr":"0:31","date":"2026-12-08","url":"https://novaator.err.ee/1610218528/tammet-suurriikide-konkurents-teeb-tehisaru-arengupausi-pea-voimatuks"},{"title":"Maaülikooli teadlased kasvatavad puhastatud dušiveega kalu ja köögivilju","cat":"Keskkond","min":911,"pv":2301,"avgSec":23.8,"avgStr":"0:24","date":"2026-12-08","url":"https://novaator.err.ee/1610217391/maaulikooli-teadlased-kasvatavad-puhastatud-dusiveega-kalu-ja-koogivilju"},{"title":"Kolm sõltumatut laborit kinnitasid vee külmumispunkti lähedal ülijuhtivust","cat":"Tehnika","min":854,"pv":6340,"avgSec":8.1,"avgStr":"0:08","date":"2026-12-17","url":"https://novaator.err.ee/1610227285/kolm-soltumatut-laborit-kinnitasid-vee-kulmumispunkti-lahedal-ulijuhtivust"},{"title":"Erik Abner: teadlaste järelkasvu ei taga üksnes doktorantide koolitamine","cat":"Teaduselu","min":832,"pv":2556,"avgSec":19.5,"avgStr":"0:20","date":"2026-12-19","url":"https://novaator.err.ee/1610228659/erik-abner-teadlaste-jarelkasvu-ei-taga-uksnes-doktorantide-koolitamine"}]}],"yearTotalMin":1031035};
+
+const CAT_COLORS = {
+  'Tervis': '#c26d68',
+  'Loodus': '#72945d',
+  'Keskkond': '#4b8a7d',
+  'Tehnika': '#4f829e',
+  'R2 Portaal': '#848d75',
+  'Ühiskond': '#8e6c8f',
+  'Ajalugu': '#b38859',
+  'Psüühika': '#9e7a8c',
+  'Universum': '#586d94',
+  'Teaduselu': '#5c8a8c',
+  'Arvamus': '#9c7864',
+  'Kultuur': '#bd7c5e',
+  'Haridus': '#7a84a8',
+  'Novaator': '#668291'
+};
+
+let top10Mode = 'total'; // 'total' | 'avg'
+let activeMonthIdx = null;
+
+const cardEl = document.getElementById('errCard');
+const top10ListEl = document.getElementById('top10List');
+const sunbeamSvgEl = document.getElementById('sunbeamSvg');
+const monthPillsEl = document.getElementById('monthPills');
+const tooltipEl = document.getElementById('tooltip');
+const modalBackdropEl = document.getElementById('monthModal');
+const modalTitleEl = document.getElementById('modalTitle');
+const modalStatsEl = document.getElementById('modalStats');
+const modalBodyEl = document.getElementById('modalBody');
+const modalPrevEl = document.getElementById('modalPrev');
+const modalNextEl = document.getElementById('modalNext');
+const modalCloseEl = document.getElementById('modalClose');
+
+function fmtNum(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+}
+
+function fmtK(n) {
+  return (n / 1000).toFixed(1).replace('.', ',') + ' tuh';
+}
+
+function fmtDate(iso) {
+  if (!iso || iso.length < 10) return '';
+  return iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function catColor(cat) {
+  return CAT_COLORS[cat] || '#6b7e8c';
+}
+
+// Interpolate muted editorial teal-slate based on month intensity [0..1]
+function rayColor(t) {
+  // Soft light slate-teal (#9bbac6) -> deep muted slate-teal (#2d6176)
+  const r = Math.round(155 + (45 - 155) * t);
+  const g = Math.round(186 + (97 - 186) * t);
+  const b = Math.round(198 + (118 - 198) * t);
+  return `rgb(${r},${g},${b})`;
+}
+
+function positionTooltip(evt) {
+  const cardRect = cardEl.getBoundingClientRect();
+  const ttRect = tooltipEl.getBoundingClientRect();
+  let x = evt.clientX - cardRect.left + 14;
+  let y = evt.clientY - cardRect.top - ttRect.height - 10;
+
+  if (x + ttRect.width > cardRect.width - 10) {
+    x = evt.clientX - cardRect.left - ttRect.width - 14;
+  }
+  if (x < 10) x = 10;
+  if (y < 10) {
+    y = evt.clientY - cardRect.top + 16;
+  }
+  if (y + ttRect.height > cardRect.height - 10) {
+    y = Math.max(10, cardRect.height - ttRect.height - 10);
+  }
+  tooltipEl.style.left = x + 'px';
+  tooltipEl.style.top = y + 'px';
+}
+
+function hideTooltip() {
+  tooltipEl.classList.remove('visible');
+}
+
+// ============================================================================
+// PART 1: TOP 10 HORIZONTAL BARS
+// ============================================================================
+function renderTop10() {
+  const items = CB_DATA.top10.slice();
+  if (top10Mode === 'total') {
+    items.sort((a, b) => b.min - a.min);
+  } else {
+    items.sort((a, b) => b.avgSec - a.avgSec);
+  }
+  const maxVal = top10Mode === 'total' ? items[0].min : items[0].avgSec;
+
+  top10ListEl.innerHTML = items.map((item, idx) => {
+    const raw = top10Mode === 'total' ? item.min : item.avgSec;
+    const pct = Math.max(4, (raw / maxVal) * 100);
+    const color = catColor(item.cat);
+    const inside = pct >= 38;
+    const mainLbl = top10Mode === 'total' ? `${fmtNum(item.min)} min` : item.avgStr;
+    const subLbl = top10Mode === 'total' ? item.avgStr : `${fmtK(item.min)}`;
+    const valPosStyle = inside
+      ? `left:auto;right:${(100 - pct + 2).toFixed(2)}%`
+      : `left:${(pct + 2).toFixed(2)}%;right:auto`;
+
+    return `
+      <div class="t10-row" data-idx="${idx}">
+        <span class="t10-rank">${idx + 1}.</span>
+        <a class="t10-title" href="${item.url}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>
+        <div class="t10-track">
+          <div class="t10-fill" style="width:${pct.toFixed(2)}%;background:${color}"></div>
+          <span class="t10-val ${inside ? 'inside' : 'outside'}" style="${valPosStyle}">${mainLbl}</span>
+        </div>
+        <span class="t10-sub" title="${top10Mode === 'total' ? 'Keskmine aeg lugeja kohta' : 'Aktiivsed minutid kokku'}">${subLbl}</span>
+      </div>
+    `;
+  }).join('');
+
+  top10ListEl.querySelectorAll('.t10-row').forEach(rowEl => {
+    const idx = parseInt(rowEl.getAttribute('data-idx'), 10);
+    const item = items[idx];
+    rowEl.addEventListener('mouseenter', (e) => {
+      const color = catColor(item.cat);
+      tooltipEl.innerHTML = `
+        <div class="tt-top">
+          <span class="tt-cat"><span class="cat-dot" style="background:${color}"></span>${escapeHtml(item.cat)}</span>
+          <span>${escapeHtml(item.months)}</span>
+        </div>
+        <div class="tt-title">${escapeHtml(item.title)}</div>
+        <div class="tt-grid">
+          <span>Aktiivsed minutid</span><span class="tt-num">${fmtNum(item.min)} min</span>
+          <span>Lehevaated</span><span class="tt-num">${fmtNum(item.pv)}</span>
+          <span>Keskmine aeg</span><span class="tt-num">${item.avgStr}</span>
+          <span>Ilmus</span><span class="tt-num">${fmtDate(item.date)}</span>
+        </div>
+        <div class="tt-hint">Klõps avab loo Novaatoris</div>
+      `;
+      tooltipEl.classList.add('visible');
+      positionTooltip(e);
+    });
+    rowEl.addEventListener('mousemove', positionTooltip);
+    rowEl.addEventListener('mouseleave', hideTooltip);
+    rowEl.addEventListener('click', (e) => {
+      if (e.target.tagName.toLowerCase() !== 'a') {
+        window.open(item.url, '_blank', 'noopener');
+      }
+    });
+  });
+}
+
+// ============================================================================
+// PART 2: 12-MONTH SUNBEAM (RADIAL BAR) CHART
+// ============================================================================
+function polar(cx, cy, r, deg) {
+  const rad = (deg * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function wedgePath(cx, cy, rIn, rOut, aStart, aEnd) {
+  const p1 = polar(cx, cy, rIn, aStart);
+  const p2 = polar(cx, cy, rOut, aStart);
+  const p3 = polar(cx, cy, rOut, aEnd);
+  const p4 = polar(cx, cy, rIn, aEnd);
+  return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} L ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} A ${rOut.toFixed(2)} ${rOut.toFixed(2)} 0 0 1 ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} L ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} A ${rIn.toFixed(2)} ${rIn.toFixed(2)} 0 0 0 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} Z`;
+}
+
+function renderSunbeam() {
+  const cx = 280;
+  const cy = 200;
+  const rInner = 46;
+  const rMax = 144;
+  const scaleMax = 120000;
+  const months = CB_DATA.months;
+  const minVal = Math.min(...months.map(m => m.totalMin));
+  const maxVal = Math.max(...months.map(m => m.totalMin));
+
+  let svg = '';
+
+  // Reference rings: 40k, 80k, 120k
+  const rings = [40000, 80000, 120000];
+  rings.forEach(val => {
+    const r = rInner + ((val / scaleMax) * (rMax - rInner));
+    svg += `<circle class="ref-ring" cx="${cx}" cy="${cy}" r="${r.toFixed(2)}"></circle>`;
+    // Label quietly at -75 deg (between Jan and Feb)
+    const lp = polar(cx, cy, r, -75);
+    svg += `<text class="ref-lbl" x="${lp.x.toFixed(1)}" y="${(lp.y - 2).toFixed(1)}" text-anchor="middle">${val / 1000} tuh</text>`;
+  });
+
+  // Subtle spoke guides
+  for (let i = 0; i < 12; i++) {
+    const angle = -90 + i * 30;
+    const pStart = polar(cx, cy, rInner, angle);
+    const pEnd = polar(cx, cy, rMax + 4, angle);
+    svg += `<line x1="${pStart.x.toFixed(1)}" y1="${pStart.y.toFixed(1)}" x2="${pEnd.x.toFixed(1)}" y2="${pEnd.y.toFixed(1)}" stroke="#eef2f5" stroke-width="1"></line>`;
+  }
+
+  // 12 Rays (sunbeam tapered/clean rays + full hit wedges)
+  months.forEach((m, i) => {
+    const angle = -90 + i * 30;
+    const rOuter = rInner + (m.totalMin / scaleMax) * (rMax - rInner);
+    const tNorm = maxVal > minVal ? (m.totalMin - minVal) / (maxVal - minVal) : 0.5;
+    const fillCol = rayColor(tNorm);
+
+    // Tapered ray wedge: half-angle 7.5 deg for crisp sunbeam look
+    const beamD = wedgePath(cx, cy, rInner + 2, rOuter, angle - 7.5, angle + 7.5);
+    // Invisible larger hit sector (half-angle 14.5 deg) for effortless clicking
+    const hitD = wedgePath(cx, cy, rInner, rMax + 34, angle - 14.5, angle + 14.5);
+
+    // Label placement outside ray tip
+    const lblR = rOuter + 15;
+    const lp = polar(cx, cy, lblR, angle);
+    const normAng = ((angle % 360) + 360) % 360;
+    let anchor = 'middle';
+    if (normAng > 290 || normAng < 70) anchor = 'start';
+    else if (normAng > 110 && normAng < 250) anchor = 'end';
+    // Top (270 = -90) and Bottom (90) centered
+    if (Math.abs(normAng - 270) < 5 || Math.abs(normAng - 90) < 5) anchor = 'middle';
+
+    // Adjust vertical offset neatly at 12 o'clock and 6 o'clock
+    let dyMonth = 0;
+    let dyVal = 11;
+    if (Math.abs(normAng - 270) < 5) { dyMonth = -10; dyVal = 1; }
+    else if (Math.abs(normAng - 90) < 5) { dyMonth = 8; dyVal = 19; }
+    else { dyMonth = -2; dyVal = 10; }
+
+    const selCls = activeMonthIdx === i ? ' selected' : '';
+    svg += `
+      <g class="ray-group${selCls}" data-month-idx="${i}" tabindex="0" role="button" aria-label="${m.label}: ${fmtNum(m.totalMin)} minutit. Ava 25 tipplugu.">
+        <path d="${hitD}" fill="transparent"></path>
+        <path class="ray-beam" d="${beamD}" fill="${fillCol}"></path>
+        <text class="ray-month-lbl" x="${lp.x.toFixed(1)}" y="${(lp.y + dyMonth).toFixed(1)}" text-anchor="${anchor}">${m.short}</text>
+        <text class="ray-val-lbl" x="${lp.x.toFixed(1)}" y="${(lp.y + dyVal).toFixed(1)}" text-anchor="${anchor}">${fmtK(m.totalMin)}</text>
+      </g>
+    `;
+  });
+
+  // Center hub
+  const yearMln = (CB_DATA.yearTotalMin / 1000000).toFixed(2).replace('.', ',');
+  svg += `
+    <circle class="hub-circle" cx="${cx}" cy="${cy}" r="${rInner}"></circle>
+    <text class="hub-main" id="hubMain" x="${cx}" y="${cy - 2}">${yearMln} mln</text>
+    <text class="hub-sub" id="hubSub" x="${cx}" y="${cy + 14}">min aastas</text>
+  `;
+
+  sunbeamSvgEl.innerHTML = svg;
+
+  const hubMainEl = document.getElementById('hubMain');
+  const hubSubEl = document.getElementById('hubSub');
+
+  function setHubDefault() {
+    hubMainEl.textContent = `${yearMln} mln`;
+    hubSubEl.textContent = 'min aastas';
+  }
+
+  sunbeamSvgEl.querySelectorAll('.ray-group').forEach(g => {
+    const idx = parseInt(g.getAttribute('data-month-idx'), 10);
+    const m = months[idx];
+
+    g.addEventListener('mouseenter', (e) => {
+      hubMainEl.textContent = fmtK(m.totalMin);
+      hubSubEl.textContent = m.label;
+      tooltipEl.innerHTML = `
+        <div class="tt-top">
+          <span>${m.label} 2026</span>
+          <span>${m.artCount} artiklit</span>
+        </div>
+        <div class="tt-grid" style="border-top:none;padding-top:0;margin-bottom:6px;">
+          <span>Esiviiekümne summa</span><span class="tt-num">${fmtNum(m.totalMin)} min</span>
+          <span>Keskmiselt loo kohta</span><span class="tt-num">${fmtNum(m.avgMinPerArt)} min</span>
+          <span>Esiloo osakaal</span><span class="tt-num">${m.top1Share.toFixed(1).replace('.', ',')}%</span>
+        </div>
+        <div style="border-top:1px solid #eef1f4;padding-top:6px;font-size:9.2pt;color:#4a525a;line-height:1.25;">
+          Kuu esilugu: <span style="color:#181c20">${escapeHtml(m.top1Title)}</span>
+        </div>
+        <div class="tt-hint">Klõpsa, et avada 25 tipplugu</div>
+      `;
+      tooltipEl.classList.add('visible');
+      positionTooltip(e);
+    });
+
+    g.addEventListener('mousemove', positionTooltip);
+
+    g.addEventListener('mouseleave', () => {
+      hideTooltip();
+      setHubDefault();
+    });
+
+    g.addEventListener('click', () => {
+      hideTooltip();
+      openMonthModal(idx);
+    });
+
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openMonthModal(idx);
+      }
+    });
+  });
+
+  // Quick month pills below SVG
+  monthPillsEl.innerHTML = months.map((m, i) =>
+    `<button type="button" class="m-pill" data-month-idx="${i}">${m.short}</button>`
+  ).join('');
+
+  monthPillsEl.querySelectorAll('.m-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openMonthModal(parseInt(btn.getAttribute('data-month-idx'), 10));
+    });
+  });
+}
+
+// ============================================================================
+// MONTH TOP 25 MODAL
+// ============================================================================
+function openMonthModal(idx) {
+  activeMonthIdx = (idx + 12) % 12;
+  const m = CB_DATA.months[activeMonthIdx];
+
+  // Update selected visual state on rays and pills
+  sunbeamSvgEl.querySelectorAll('.ray-group').forEach(g => {
+    g.classList.toggle('selected', parseInt(g.getAttribute('data-month-idx'), 10) === activeMonthIdx);
+  });
+  monthPillsEl.querySelectorAll('.m-pill').forEach(b => {
+    b.classList.toggle('active', parseInt(b.getAttribute('data-month-idx'), 10) === activeMonthIdx);
+  });
+
+  modalTitleEl.textContent = `${m.label} 2026 — 25 tipplugu`;
+
+  modalStatsEl.innerHTML = `
+    <div class="m-stat">
+      <span class="m-stat-lbl">Kuu esiviiekümne maht</span>
+      <span class="m-stat-val">${fmtNum(m.totalMin)} min</span>
+    </div>
+    <div class="m-stat">
+      <span class="m-stat-lbl">25 tipploo summa</span>
+      <span class="m-stat-val">${fmtNum(m.top25Sum)} min</span>
+    </div>
+    <div class="m-stat">
+      <span class="m-stat-lbl">Esiloo osakaal kuus</span>
+      <span class="m-stat-val">${m.top1Share.toFixed(1).replace('.', ',')}%</span>
+    </div>
+  `;
+
+  const maxMin = m.top25.length ? m.top25[0].min : 1;
+
+  modalBodyEl.innerHTML = `
+    <table class="m-table">
+      <thead>
+        <tr>
+          <th class="mc-rank">#</th>
+          <th class="mc-title">Lugu</th>
+          <th class="mc-min">Minutid</th>
+          <th class="mc-pv">Vaated</th>
+          <th class="mc-avg">Keskm.</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${m.top25.map((r, i) => {
+          const pct = Math.max(3, (r.min / maxMin) * 100);
+          const col = catColor(r.cat);
+          return `
+            <tr>
+              <td class="mc-rank">${i + 1}.</td>
+              <td class="mc-title">
+                <a class="m-art-link" href="${r.url}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>
+                <span class="m-art-cat"><span class="cat-dot" style="background:${col}"></span>${escapeHtml(r.cat)} &middot; ${fmtDate(r.date)}</span>
+              </td>
+              <td class="mc-min">
+                <div class="mini-bar-wrap">
+                  <span>${fmtNum(r.min)} min</span>
+                  <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+                </div>
+              </td>
+              <td class="mc-pv">${fmtNum(r.pv)}</td>
+              <td class="mc-avg">${r.avgStr}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  modalBodyEl.scrollTop = 0;
+  modalBackdropEl.classList.add('open');
+}
+
+function closeMonthModal() {
+  modalBackdropEl.classList.remove('open');
+  activeMonthIdx = null;
+  sunbeamSvgEl.querySelectorAll('.ray-group').forEach(g => g.classList.remove('selected'));
+  monthPillsEl.querySelectorAll('.m-pill').forEach(b => b.classList.remove('active'));
+}
+
+// Toggle buttons for TOP 10
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    top10Mode = btn.getAttribute('data-mode');
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderTop10();
+  });
+});
+
+modalPrevEl.addEventListener('click', () => {
+  if (activeMonthIdx !== null) openMonthModal(activeMonthIdx - 1);
+});
+modalNextEl.addEventListener('click', () => {
+  if (activeMonthIdx !== null) openMonthModal(activeMonthIdx + 1);
+});
+modalCloseEl.addEventListener('click', closeMonthModal);
+modalBackdropEl.addEventListener('click', (e) => {
+  if (e.target === modalBackdropEl) closeMonthModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!modalBackdropEl.classList.contains('open')) return;
+  if (e.key === 'Escape') closeMonthModal();
+  else if (e.key === 'ArrowLeft') openMonthModal(activeMonthIdx - 1);
+  else if (e.key === 'ArrowRight') openMonthModal(activeMonthIdx + 1);
+});
+
+function notifyHeight() {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'err-chart-height', height: document.documentElement.scrollHeight }, '*');
+  }
+}
+window.addEventListener('resize', notifyHeight);
+
+// Init
+renderTop10();
+renderSunbeam();
+notifyHeight();
+</script>
+</body>
+</html>

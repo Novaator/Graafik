@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riike, kes on tehisaru haridusse toonud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR Novaator static reset: Fira Sans Condensed 400 everywhere, no bold, default cursor */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      cursor: default;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      cursor: default;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main compact white card container for iframe embedding */
+    .card {
+      max-width: 670px;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      padding: 20px 22px 16px;
+    }
+
+    /* Header typography */
+    h1 {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin: 0 0 4px 0;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+      margin: 0 0 18px 0;
+      font-weight: 400;
+    }
+
+    /* Shared plot wrapper holding continuous vertical gridlines behind rows */
+    .chart-plot {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Grid overlay aligned strictly with the left column of the 2-column grid */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      column-gap: 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-track {
+      grid-column: 1;
+      position: relative;
+      height: 100%;
+      border-bottom: 1px solid #cfd6dd;
+    }
+
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: #e6ebf0;
+    }
+
+    /* Stacked bar rows sitting above the grid overlay */
+    .rows {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-bottom: 10px;
+    }
+
+    .row {
+      width: 100%;
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      column-gap: 12px;
+      align-items: center;
+    }
+
+    .row-label {
+      grid-column: 1;
+      font-size: 11pt;
+      line-height: 1.2;
+      color: #181c20;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 16px;
+      background-color: #f2f4f7;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    /* Subtle gridlines repeated inside each track so unfilled areas remain crisp */
+    .track-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bar-fill {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .value-label {
+      font-size: 10.5pt;
+      line-height: 1;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* X-axis scale matching the exact 2-column grid geometry */
+    .axis-row {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      column-gap: 12px;
+      margin-top: 0;
+    }
+
+    .axis-track {
+      grid-column: 1;
+      position: relative;
+      height: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tick {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateX(-50%);
+    }
+
+    .tick-first {
+      left: 0%;
+      align-items: flex-start;
+      transform: none;
+    }
+
+    .tick-last {
+      left: 100%;
+      align-items: flex-end;
+      transform: translateX(-100%);
+    }
+
+    .tick-mark {
+      width: 1px;
+      height: 4px;
+      background-color: #cfd6dd;
+    }
+
+    .tick-num {
+      margin-top: 2px;
+      font-size: 9.5pt;
+      line-height: 1.1;
+      color: #636c75;
+      white-space: nowrap;
+    }
+
+    .axis-unit-row {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      column-gap: 12px;
+      margin-top: 2px;
+    }
+
+    .axis-unit {
+      grid-column: 1;
+      text-align: right;
+      font-size: 9.5pt;
+      line-height: 1.2;
+      color: #636c75;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e6ebf0;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+    }
+
+    /* Responsive adjustments for narrow screens */
+    @media (max-width: 480px) {
+      .card {
+        padding: 16px 14px 14px;
+      }
+
+      .grid-overlay,
+      .row-grid,
+      .axis-row,
+      .axis-unit-row {
+        grid-template-columns: 1fr 70px;
+        column-gap: 8px;
+      }
+
+      .value-label {
+        font-size: 9.8pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="card" role="region" aria-label="Riike, kes on tehisaru haridusse toonud">
+    <h1>Riike, kes on tehisaru haridusse toonud</h1>
+    <p class="subtitle">Hinnanguline riikide arv meetmete ulatuse järgi</p>
+
+    <div class="chart-plot">
+      <!-- Continuous vertical gridlines (0–60) and horizontal baseline -->
+      <div class="grid-overlay" aria-hidden="true">
+        <div class="grid-track">
+          <div class="grid-line" style="left: 0%;"></div>
+          <div class="grid-line" style="left: 16.6667%;"></div>
+          <div class="grid-line" style="left: 33.3333%;"></div>
+          <div class="grid-line" style="left: 50%;"></div>
+          <div class="grid-line" style="left: 66.6667%;"></div>
+          <div class="grid-line" style="left: 83.3333%;"></div>
+          <div class="grid-line" style="left: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="rows">
+        <!-- Row 1: On astunud samme (umbes 60) -->
+        <div class="row">
+          <div class="row-grid">
+            <span class="row-label">On astunud samme</span>
+          </div>
+          <div class="row-grid">
+            <div class="bar-track">
+              <div class="track-grid" aria-hidden="true">
+                <div class="grid-line" style="left: 0%;"></div>
+                <div class="grid-line" style="left: 16.6667%;"></div>
+                <div class="grid-line" style="left: 33.3333%;"></div>
+                <div class="grid-line" style="left: 50%;"></div>
+                <div class="grid-line" style="left: 66.6667%;"></div>
+                <div class="grid-line" style="left: 83.3333%;"></div>
+                <div class="grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="bar-fill" style="width: 100%; background-color: #7FA0BC;"></div>
+            </div>
+            <span class="value-label" style="color: #3E5F7E;">umbes 60</span>
+          </div>
+        </div>
+
+        <!-- Row 2: Eraldi poliitikadokumendid (50) -->
+        <div class="row">
+          <div class="row-grid">
+            <span class="row-label">Eraldi poliitikadokumendid</span>
+          </div>
+          <div class="row-grid">
+            <div class="bar-track">
+              <div class="track-grid" aria-hidden="true">
+                <div class="grid-line" style="left: 0%;"></div>
+                <div class="grid-line" style="left: 16.6667%;"></div>
+                <div class="grid-line" style="left: 33.3333%;"></div>
+                <div class="grid-line" style="left: 50%;"></div>
+                <div class="grid-line" style="left: 66.6667%;"></div>
+                <div class="grid-line" style="left: 83.3333%;"></div>
+                <div class="grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="bar-fill" style="width: 83.3333%; background-color: #5B82A6;"></div>
+            </div>
+            <span class="value-label" style="color: #335370;">50</span>
+          </div>
+        </div>
+
+        <!-- Row 3: Riiklik strateegia (15) -->
+        <div class="row">
+          <div class="row-grid">
+            <span class="row-label">Riiklik strateegia</span>
+          </div>
+          <div class="row-grid">
+            <div class="bar-track">
+              <div class="track-grid" aria-hidden="true">
+                <div class="grid-line" style="left: 0%;"></div>
+                <div class="grid-line" style="left: 16.6667%;"></div>
+                <div class="grid-line" style="left: 33.3333%;"></div>
+                <div class="grid-line" style="left: 50%;"></div>
+                <div class="grid-line" style="left: 66.6667%;"></div>
+                <div class="grid-line" style="left: 83.3333%;"></div>
+                <div class="grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="bar-fill" style="width: 25%; background-color: #B86B82;"></div>
+            </div>
+            <span class="value-label" style="color: #8C445B;">15</span>
+          </div>
+        </div>
+
+        <!-- Row 4: TI-Hüppega võrreldav terviklik programm (umbes 10) -->
+        <div class="row">
+          <div class="row-grid">
+            <span class="row-label">TI-Hüppega võrreldav terviklik programm</span>
+          </div>
+          <div class="row-grid">
+            <div class="bar-track">
+              <div class="track-grid" aria-hidden="true">
+                <div class="grid-line" style="left: 0%;"></div>
+                <div class="grid-line" style="left: 16.6667%;"></div>
+                <div class="grid-line" style="left: 33.3333%;"></div>
+                <div class="grid-line" style="left: 50%;"></div>
+                <div class="grid-line" style="left: 66.6667%;"></div>
+                <div class="grid-line" style="left: 83.3333%;"></div>
+                <div class="grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="bar-fill" style="width: 16.6667%; background-color: #C96A50;"></div>
+            </div>
+            <span class="value-label" style="color: #9E4A33;">umbes 10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- X-axis ticks (0 to 60) -->
+    <div class="axis-row" aria-hidden="true">
+      <div class="axis-track">
+        <div class="tick tick-first">
+          <span class="tick-mark"></span>
+          <span class="tick-num">0</span>
+        </div>
+        <div class="tick" style="left: 16.6667%;">
+          <span class="tick-mark"></span>
+          <span class="tick-num">10</span>
+        </div>
+        <div class="tick" style="left: 33.3333%;">
+          <span class="tick-mark"></span>
+          <span class="tick-num">20</span>
+        </div>
+        <div class="tick" style="left: 50%;">
+          <span class="tick-mark"></span>
+          <span class="tick-num">30</span>
+        </div>
+        <div class="tick" style="left: 66.6667%;">
+          <span class="tick-mark"></span>
+          <span class="tick-num">40</span>
+        </div>
+        <div class="tick" style="left: 83.3333%;">
+          <span class="tick-mark"></span>
+          <span class="tick-num">50</span>
+        </div>
+        <div class="tick tick-last">
+          <span class="tick-mark"></span>
+          <span class="tick-num">60</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="axis-unit-row" aria-hidden="true">
+      <div class="axis-unit">riiki</div>
+    </div>
+
+    <footer class="footer">Üle kolmandiku maailma umbes 1,4 miljardist kooliealisest noorest kasutab tehisaru õppimiseks.</footer>
+  </section>
+</body>
+</html>

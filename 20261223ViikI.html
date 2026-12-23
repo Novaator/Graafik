@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panuse suurusjärk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset and strict ERR typography rules (weight 400 everywhere, no bold) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-weight: 400;
+    }
+
+    html, body {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      cursor: default;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main centered white card container */
+    .err-chart-card {
+      width: 100%;
+      max-width: 670px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      padding: 18px 20px 14px 20px;
+      box-sizing: border-box;
+      cursor: default;
+    }
+
+    /* Header block */
+    .err-header {
+      margin-bottom: 14px;
+    }
+
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      font-weight: 400;
+      margin-bottom: 3px;
+    }
+
+    .err-subtitle {
+      font-size: 12pt;
+      line-height: 1.25;
+      color: #4a525a;
+      font-weight: 400;
+    }
+
+    /* Plot area: reserves 40px on the right so the "50" label never clips */
+    .err-plot-wrapper {
+      position: relative;
+      padding-right: 40px;
+      margin-bottom: 8px;
+    }
+
+    /* Vertical gridlines aligned strictly with the 0–100% track coordinate system */
+    .err-grid-layer {
+      position: absolute;
+      top: 4px;
+      bottom: 38px;
+      left: 0;
+      right: 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .err-grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: #e6eaee;
+    }
+
+    .err-grid-line.is-baseline {
+      background-color: #bcc4cc;
+    }
+
+    /* Lollipop rows container */
+    .err-rows {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-bottom: 6px;
+    }
+
+    .err-row {
+      position: relative;
+      cursor: default;
+    }
+
+    .err-row-label {
+      font-size: 11pt;
+      line-height: 1.22;
+      color: #22272c;
+      margin-bottom: 5px;
+    }
+
+    /* Horizontal lollipop track (0 to 50) */
+    .err-track {
+      position: relative;
+      width: 100%;
+      height: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Lollipop stem */
+    .err-stem {
+      position: absolute;
+      left: 0;
+      height: 3px;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    /* Dot + value anchor wrapper moving smoothly along track */
+    .err-dot-anchor {
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      transition: left 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .err-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Value label placed 8px to the right of the dot */
+    .err-value {
+      position: absolute;
+      left: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10.5pt;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Bottom X-axis ticks (0, 10, 20, 30, 40, 50) */
+    .err-axis {
+      position: relative;
+      height: 19px;
+      font-size: 9.5pt;
+      color: #555e67;
+      font-variant-numeric: tabular-nums;
+      z-index: 1;
+    }
+
+    .err-tick {
+      position: absolute;
+      top: 3px;
+      transform: translateX(-50%);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .err-tick:first-child {
+      transform: translateX(0);
+    }
+
+    /* Clear unit label directly under the x-axis ticks */
+    .err-axis-unit {
+      font-size: 9.5pt;
+      line-height: 1.2;
+      color: #555e67;
+      text-align: right;
+      margin-top: 2px;
+      padding-right: 0;
+    }
+
+    /* Footer */
+    .err-footer {
+      border-top: 1px solid #eceff2;
+      padding-top: 9px;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+    }
+
+    /* Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      .err-stem,
+      .err-dot-anchor {
+        transition: none !important;
+      }
+    }
+
+    /* Responsive padding adjustment on narrow mobile screens */
+    @media (max-width: 480px) {
+      .err-chart-card {
+        padding: 15px 14px 12px 14px;
+      }
+      .err-plot-wrapper {
+        padding-right: 36px;
+      }
+      .err-grid-layer {
+        right: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="err-chart-card" role="region" aria-label="Panuse suurusjärk">
+    <!-- Title & Subtitle -->
+    <header class="err-header">
+      <h1 class="err-title">Panuse suurusjärk</h1>
+      <p class="err-subtitle">Andmekeskuste prognoosid, ökosüsteemi mõtteeksperiment ja viiekordse tootluse siht</p>
+    </header>
+
+    <!-- Main plot area -->
+    <div class="err-plot-wrapper">
+      <!-- Vertical gridlines (0 to 50) -->
+      <div class="err-grid-layer" aria-hidden="true">
+        <div class="err-grid-line is-baseline" style="left: 0%;"></div>
+        <div class="err-grid-line" style="left: 20%;"></div>
+        <div class="err-grid-line" style="left: 40%;"></div>
+        <div class="err-grid-line" style="left: 60%;"></div>
+        <div class="err-grid-line" style="left: 80%;"></div>
+        <div class="err-grid-line" style="left: 100%;"></div>
+      </div>
+
+      <!-- Lollipop rows populated by JS -->
+      <div class="err-rows" id="errRows"></div>
+
+      <!-- X-axis ticks -->
+      <div class="err-axis" aria-hidden="true">
+        <span class="err-tick" style="left: 0%;">0</span>
+        <span class="err-tick" style="left: 20%;">10</span>
+        <span class="err-tick" style="left: 40%;">20</span>
+        <span class="err-tick" style="left: 60%;">30</span>
+        <span class="err-tick" style="left: 80%;">40</span>
+        <span class="err-tick" style="left: 100%;">50</span>
+      </div>
+
+      <!-- Explicit x-axis unit -->
+      <div class="err-axis-unit">triljonit $</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="err-footer">
+      <p>Viiekordne tootlus kümne aastaga tähendab umbes 17,5% aastas. Allikas: McKinsey (andmekeskuste prognoosid).</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var MAX_VALUE = 50;
+
+      var DATA = [
+        {
+          label: 'Tehisaruga seotud andmekeskused aastaks 2030 (McKinsey)',
+          value: 5.2,
+          display: '5,2',
+          color: '#5B82A6',
+          valueColor: '#365678'
+        },
+        {
+          label: 'Kõik andmekeskused aastaks 2030 (McKinsey)',
+          value: 6.7,
+          display: '6,7',
+          color: '#3E5F7E',
+          valueColor: '#264360'
+        },
+        {
+          label: 'Kogu ökosüsteem, mõtteeksperiment',
+          value: 10,
+          display: '10',
+          color: '#C96A50',
+          valueColor: '#9E442F'
+        },
+        {
+          label: 'Oodatav lõppväärtus viiekordse tootluse korral',
+          value: 50,
+          display: '50',
+          color: '#C99A3B',
+          valueColor: '#8f6a16'
+        }
+      ];
+
+      var rowsContainer = document.getElementById('errRows');
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var animatedNodes = [];
+
+      DATA.forEach(function (item) {
+        var pct = (item.value / MAX_VALUE) * 100;
+
+        var row = document.createElement('div');
+        row.className = 'err-row';
+
+        var label = document.createElement('div');
+        label.className = 'err-row-label';
+        label.textContent = item.label;
+
+        var track = document.createElement('div');
+        track.className = 'err-track';
+
+        var stem = document.createElement('div');
+        stem.className = 'err-stem';
+        stem.style.backgroundColor = item.color;
+        stem.style.width = prefersReducedMotion ? pct + '%' : '0%';
+
+        var dotAnchor = document.createElement('div');
+        dotAnchor.className = 'err-dot-anchor';
+        dotAnchor.style.left = prefersReducedMotion ? pct + '%' : '0%';
+
+        var dot = document.createElement('div');
+        dot.className = 'err-dot';
+        dot.style.backgroundColor = item.color;
+
+        var value = document.createElement('span');
+        value.className = 'err-value';
+        value.style.color = item.valueColor;
+        value.textContent = item.display;
+
+        dotAnchor.appendChild(dot);
+        dotAnchor.appendChild(value);
+
+        track.appendChild(stem);
+        track.appendChild(dotAnchor);
+
+        row.appendChild(label);
+        row.appendChild(track);
+        rowsContainer.appendChild(row);
+
+        animatedNodes.push({ stem: stem, anchor: dotAnchor, target: pct + '%' });
+      });
+
+      if (!prefersReducedMotion) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            animatedNodes.forEach(function (node) {
+              node.stem.style.width = node.target;
+              node.anchor.style.left = node.target;
+            });
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

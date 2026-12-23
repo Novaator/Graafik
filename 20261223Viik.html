@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sari arvudes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR typography rules: weight 400 across all elements, no bold */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-weight: 400;
+    }
+
+    html, body {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Thematic color variables (Muted ERR Palette, 5 Groups, NO legend) */
+    [data-group="cost"] {
+      --accent: #B85A42;
+      --num-color: #96402B;
+      --tint: #FBF2EF;
+      --sibling-tint: #FDF8F6;
+      --active-border: #C97D6A;
+      --sibling-border: #DEC0B8;
+    }
+
+    [data-group="infra"] {
+      --accent: #C09234;
+      --num-color: #876216;
+      --tint: #FBF6E8;
+      --sibling-tint: #FDFBF4;
+      --active-border: #D4AE60;
+      --sibling-border: #E5CFA2;
+    }
+
+    [data-group="labor"] {
+      --accent: #446E96;
+      --num-color: #2E5274;
+      --tint: #F0F5F9;
+      --sibling-tint: #F7FAFC;
+      --active-border: #7699BA;
+      --sibling-border: #B3C8DC;
+    }
+
+    [data-group="policy"] {
+      --accent: #A0526E;
+      --num-color: #7E3B53;
+      --tint: #F9F1F4;
+      --sibling-tint: #FCF8FA;
+      --active-border: #C28299;
+      --sibling-border: #DFBCC8;
+    }
+
+    [data-group="edu"] {
+      --accent: #318272;
+      --num-color: #216053;
+      --tint: #EDF6F4;
+      --sibling-tint: #F6FBFA;
+      --active-border: #6DA99D;
+      --sibling-border: #B2D4CD;
+    }
+
+    /* Main compact white card container for iframe embedding */
+    .err-card {
+      max-width: 670px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      border-radius: 0;
+      padding: 14px 16px 12px;
+      box-sizing: border-box;
+    }
+
+    /* Minimal header */
+    .err-header {
+      margin-bottom: 10px;
+    }
+
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin: 0 0 2px;
+      font-weight: 400;
+    }
+
+    .err-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+      margin: 0 0 10px;
+      font-weight: 400;
+    }
+
+    /* 4 columns x 3 rows grid on desktop */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    /* 2 columns on narrow screens */
+    @media (max-width: 520px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .err-card {
+        padding: 12px 12px 10px;
+      }
+    }
+
+    /* Individual metric card */
+    .stat-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #fafbfc;
+      border: 1px solid #e5eaee;
+      border-top: 3px solid var(--accent);
+      padding: 9px 9px 8px;
+      cursor: pointer;
+      outline: none;
+      overflow-wrap: break-word;
+      hyphens: none;
+      transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        opacity 220ms ease,
+        filter 220ms ease,
+        box-shadow 220ms ease,
+        transform 220ms ease;
+    }
+
+    .stat-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .stat-value {
+      font-size: 18pt;
+      line-height: 1.05;
+      color: var(--num-color);
+      margin-bottom: 4px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: break-word;
+    }
+
+    .stat-value.is-long {
+      font-size: 16.5pt;
+    }
+
+    .stat-desc {
+      font-size: 9.2pt;
+      line-height: 1.22;
+      color: #2b3137;
+      margin: 0 0 6px;
+      font-weight: 400;
+    }
+
+    .stat-source {
+      font-size: 8.3pt;
+      line-height: 1.18;
+      color: #636c75;
+      font-weight: 400;
+    }
+
+    /* Focus-mode states */
+    .stat-card.is-active {
+      background-color: var(--tint);
+      border-color: var(--active-border);
+      border-top-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(24, 28, 32, 0.08);
+      opacity: 1;
+      filter: none;
+      transform: translateY(-1px);
+      z-index: 2;
+    }
+
+    .stat-card.is-sibling {
+      background-color: var(--sibling-tint);
+      border-color: var(--sibling-border);
+      border-top-color: var(--accent);
+      box-shadow: none;
+      opacity: 0.92;
+      filter: none;
+      transform: none;
+      z-index: 1;
+    }
+
+    .stat-card.is-dimmed {
+      opacity: 0.30;
+      filter: grayscale(70%);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Compact footer */
+    .err-footer {
+      margin-top: 9px;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      border-top: 1px solid #eef1f4;
+      padding-top: 6px;
+      font-weight: 400;
+    }
+
+    /* Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      .stat-card {
+        transition: none !important;
+      }
+      .stat-card.is-active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="err-card" id="errCard" aria-label="Sari arvudes">
+    <header class="err-header">
+      <h1 class="err-title">Sari arvudes</h1>
+      <p class="err-subtitle">Eesti (tehis)intellekti külluse ajastul</p>
+    </header>
+
+    <div class="cards-grid" id="cardsGrid">
+      <!-- 1 -->
+      <article class="stat-card" data-group="cost" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">280×</p>
+          <p class="stat-desc">odavnes GPT-3.5 tasemega tehisaru kasutamine aastatel 2022–2024</p>
+        </div>
+        <p class="stat-source">Stanford AI Index</p>
+      </article>
+
+      <!-- 2 -->
+      <article class="stat-card" data-group="infra" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">10&nbsp;trln&nbsp;$</p>
+          <p class="stat-desc">kumulatiivne panus tehisarule; viiekordne tootlus nõuaks 17,5% aastas</p>
+        </div>
+        <p class="stat-source">paberi ja pliiatsiga arvutatud</p>
+      </article>
+
+      <!-- 3 -->
+      <article class="stat-card" data-group="policy" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">20&nbsp;aastat</p>
+          <p class="stat-desc">on Eesti välispoliitika mänginud digiedu „parimate hittide plaati“</p>
+        </div>
+        <p class="stat-source">tehnoloogiadiplomaatia</p>
+      </article>
+
+      <!-- 4 -->
+      <article class="stat-card" data-group="labor" tabindex="0" role="group">
+        <div>
+          <p class="stat-value is-long">40–55&nbsp;tuh</p>
+          <p class="stat-desc">täistöökohta võib Eestis 2030. aastaks vähem vaja minna, 6–8% hõivest</p>
+        </div>
+        <p class="stat-source">illustratiivne stsenaarium</p>
+      </article>
+
+      <!-- 5 -->
+      <article class="stat-card" data-group="labor" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">445&nbsp;mln&nbsp;€</p>
+          <p class="stat-desc">vähem sotsiaalmaksu aastas, kui 45 000 töökohta kaob palgafondist</p>
+        </div>
+        <p class="stat-source">tundlikkusarvutus</p>
+      </article>
+
+      <!-- 6 -->
+      <article class="stat-card" data-group="policy" tabindex="0" role="group">
+        <div>
+          <p class="stat-value is-long">5&nbsp;või&nbsp;1000</p>
+          <p class="stat-desc">viis miljardäri või tuhat miljonäri — kaks viisi sama rikkust jaotada</p>
+        </div>
+        <p class="stat-source">Eesti.ai valik</p>
+      </article>
+
+      <!-- 7 -->
+      <article class="stat-card" data-group="infra" tabindex="0" role="group">
+        <div>
+          <p class="stat-value is-long">100–150&nbsp;MW</p>
+          <p class="stat-desc">etapiviisiline arvutustaristu, 0,8–1,2 TWh elektrit aastas</p>
+        </div>
+        <p class="stat-source">ettepanek</p>
+      </article>
+
+      <!-- 8 -->
+      <article class="stat-card" data-group="policy" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">33&nbsp;mln</p>
+          <p class="stat-desc">inimest oleks Põhja-Balti ühine koduturg, Eesti üksi 1,4 miljonit</p>
+        </div>
+        <p class="stat-source">NB8 kiirenduspiirkond</p>
+      </article>
+
+      <!-- 9 -->
+      <article class="stat-card" data-group="edu" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">1/3+</p>
+          <p class="stat-desc">üle kolmandiku maailma umbes 1,4 miljardist kooliealisest noorest kasutab tehisaru õppimiseks</p>
+        </div>
+        <p class="stat-source">haridus maailmas</p>
+      </article>
+
+      <!-- 10 -->
+      <article class="stat-card" data-group="edu" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">500&nbsp;kooli</p>
+          <p class="stat-desc">on pooleteise aastaga TI-Hüppega liitunud; 95% osalevatest õpetajatest kasutab tehisaru</p>
+        </div>
+        <p class="stat-source">TI-Hüpe, detsember 2026</p>
+      </article>
+
+      <!-- 11 -->
+      <article class="stat-card" data-group="cost" tabindex="0" role="group">
+        <div>
+          <p class="stat-value">65&nbsp;€</p>
+          <p class="stat-desc">ja 9 tundi masinatööd vs 14 350 € ja 833 tundi inimtööd ühe magistritöölaadse uurimuse kohta</p>
+        </div>
+        <p class="stat-source">mudelarvutus</p>
+      </article>
+
+      <!-- 12 -->
+      <article class="stat-card" data-group="edu" tabindex="0" role="group">
+        <div>
+          <p class="stat-value is-long">10&nbsp;lubadust</p>
+          <p class="stat-desc">iseendale aastaks 2027 — alates ühest hästi selgeks õpitud tehisarulahendusest</p>
+        </div>
+        <p class="stat-source">epiloog</p>
+      </article>
+    </div>
+
+    <footer class="err-footer">Allikas: ERR, artiklisari „Eesti (tehis)intellekti külluse ajastul“</footer>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var container = document.getElementById('errCard');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.stat-card'));
+
+      var pinnedCard = null;
+      var activeHoverCard = null;
+
+      function clearStates() {
+        cards.forEach(function (card) {
+          card.classList.remove('is-active', 'is-sibling', 'is-dimmed');
+        });
+      }
+
+      function applyFocus(targetCard) {
+        clearStates();
+        if (!targetCard) return;
+
+        var activeGroup = targetCard.getAttribute('data-group');
+
+        cards.forEach(function (card) {
+          if (card === targetCard) {
+            card.classList.add('is-active');
+          } else if (card.getAttribute('data-group') === activeGroup) {
+            card.classList.add('is-sibling');
+          } else {
+            card.classList.add('is-dimmed');
+          }
+        });
+      }
+
+      function render() {
+        applyFocus(activeHoverCard || pinnedCard);
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+          activeHoverCard = card;
+          render();
+        });
+
+        card.addEventListener('mouseleave', function () {
+          if (activeHoverCard === card) {
+            activeHoverCard = null;
+            render();
+          }
+        });
+
+        card.addEventListener('focusin', function () {
+          activeHoverCard = card;
+          render();
+        });
+
+        card.addEventListener('focusout', function () {
+          if (activeHoverCard === card) {
+            activeHoverCard = null;
+            render();
+          }
+        });
+
+        card.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (pinnedCard === card) {
+            pinnedCard = null;
+            activeHoverCard = null;
+          } else {
+            pinnedCard = card;
+          }
+          render();
+        });
+      });
+
+      /* Clicking empty space outside cards clears pinned focus */
+      container.addEventListener('click', function (e) {
+        if (pinnedCard && !e.target.closest('.stat-card')) {
+          pinnedCard = null;
+          activeHoverCard = null;
+          render();
+        }
+      });
+
+      /* Pressing Escape clears pinned focus and blurs active element */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          pinnedCard = null;
+          activeHoverCard = null;
+          if (document.activeElement && container.contains(document.activeElement)) {
+            document.activeElement.blur();
+          }
+          clearStates();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

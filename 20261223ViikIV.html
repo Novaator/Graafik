@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kümne töötajaga ettevõte, mis jätkab viie inimesega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR Novaator typography and static reset: weight 400 everywhere, no bold, default cursor */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      cursor: default;
+    }
+
+    html, body {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Outer card container for iframe embedding */
+    .err-card {
+      max-width: 670px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      padding: 18px 20px 16px;
+      box-sizing: border-box;
+    }
+
+    /* Header block */
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin-bottom: 3px;
+      font-weight: 400;
+    }
+
+    .err-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+      margin-bottom: 16px;
+      font-weight: 400;
+    }
+
+    /* Shared plot wrapper: right padding reserves exact space for the 92px value column */
+    .err-plot {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Vertical gridline overlay spanning all tracks and aligning strictly to 0–200 000 */
+    .err-grid-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 36px;
+      left: 0;
+      right: 92px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .err-grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: #e6ebef;
+    }
+
+    .err-grid-line.is-zero {
+      background-color: #cfd6dc;
+    }
+
+    /* Bar rows container */
+    .err-rows {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .err-row {
+      width: 100%;
+    }
+
+    .err-row-label {
+      font-size: 11pt;
+      line-height: 1.2;
+      color: #24292e;
+      margin-bottom: 4px;
+      display: inline-block;
+      background: #ffffff;
+      padding-right: 4px;
+      font-weight: 400;
+    }
+
+    /* Shared horizontal row geometry: flexible track + fixed 92px value column */
+    .err-bar-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .err-track {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      background-color: #f1f4f6;
+      overflow: hidden;
+    }
+
+    /* Subtle gridlines repeated inside the track so they stay visible on unfilled portions */
+    .err-track-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .err-track-grid .err-grid-line {
+      background-color: #e6ebef;
+    }
+
+    .err-track-grid .err-grid-line.is-zero {
+      background-color: #cfd6dc;
+    }
+
+    .err-fill {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .err-value {
+      text-align: right;
+      font-size: 10.5pt;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-left: 8px;
+      font-weight: 400;
+    }
+
+    /* X-axis aligned strictly with the track column */
+    .err-axis-wrap {
+      padding-right: 92px;
+      margin-top: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .err-axis {
+      position: relative;
+      height: 15px;
+      font-size: 9.5pt;
+      line-height: 1;
+      color: #636c75;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .err-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .err-tick.is-first {
+      transform: translateX(0);
+    }
+
+    .err-tick.is-last {
+      transform: translateX(-100%);
+    }
+
+    .err-axis-unit {
+      font-size: 9.5pt;
+      line-height: 1.2;
+      color: #636c75;
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Footer note */
+    .err-footer {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid #e8edf1;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      font-weight: 400;
+    }
+
+    /* Mobile readability adjustments under 460px */
+    @media (max-width: 459px) {
+      .err-card {
+        padding: 15px 14px 13px;
+      }
+
+      .err-grid-overlay {
+        right: 78px;
+      }
+
+      .err-bar-line {
+        grid-template-columns: minmax(0, 1fr) 78px;
+      }
+
+      .err-value {
+        font-size: 9.5pt;
+        padding-left: 6px;
+      }
+
+      .err-axis-wrap {
+        padding-right: 78px;
+      }
+
+      .err-axis {
+        font-size: 8.5pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="err-card" role="region" aria-label="Kümne töötajaga ettevõte, mis jätkab viie inimesega">
+    <h1 class="err-title">Kümne töötajaga ettevõte, mis jätkab viie inimesega</h1>
+    <p class="err-subtitle">Aastane mõju võrreldes varasema koosseisuga, eurot aastas</p>
+
+    <div class="err-plot">
+      <!-- Vertical gridlines from 0 to 200 000 -->
+      <div class="err-grid-overlay" aria-hidden="true">
+        <div class="err-grid-line is-zero" style="left: 0%;"></div>
+        <div class="err-grid-line" style="left: 25%;"></div>
+        <div class="err-grid-line" style="left: 50%;"></div>
+        <div class="err-grid-line" style="left: 75%;"></div>
+        <div class="err-grid-line" style="left: 100%;"></div>
+      </div>
+
+      <div class="err-rows">
+        <!-- Row 1: Maksueelse kasumi kasv (+189 000 €) -->
+        <div class="err-row">
+          <div class="err-row-label">Maksueelse kasumi kasv</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line is-zero" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 25%;"></div>
+                <div class="err-grid-line" style="left: 50%;"></div>
+                <div class="err-grid-line" style="left: 75%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 94.5%; background-color: #4E8C75;"></div>
+            </div>
+            <div class="err-value" style="color: #2F6350;">+189 000 €</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Riigile makstav sotsiaalmaks (−49 500 €) -->
+        <div class="err-row">
+          <div class="err-row-label">Riigile makstav sotsiaalmaks</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line is-zero" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 25%;"></div>
+                <div class="err-grid-line" style="left: 50%;"></div>
+                <div class="err-grid-line" style="left: 75%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 24.75%; background-color: #C96A50;"></div>
+            </div>
+            <div class="err-value" style="color: #9B442E;">−49 500 €</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Kulu tehisaruteenustele (12 000 €) -->
+        <div class="err-row">
+          <div class="err-row-label">Kulu tehisaruteenustele</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line is-zero" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 25%;"></div>
+                <div class="err-grid-line" style="left: 50%;"></div>
+                <div class="err-grid-line" style="left: 75%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 6%; background-color: #5B82A6;"></div>
+            </div>
+            <div class="err-value" style="color: #365572;">12 000 €</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- X-axis ticks (0 to 200 000) -->
+      <div class="err-axis-wrap" aria-hidden="true">
+        <div class="err-axis">
+          <span class="err-tick is-first" style="left: 0%;">0</span>
+          <span class="err-tick" style="left: 25%;">50 000</span>
+          <span class="err-tick" style="left: 50%;">100 000</span>
+          <span class="err-tick" style="left: 75%;">150 000</span>
+          <span class="err-tick is-last" style="left: 100%;">200 000</span>
+        </div>
+        <div class="err-axis-unit">eurot aastas</div>
+      </div>
+    </div>
+
+    <footer class="err-footer">Tulpade pikkus näitab summa suurust absoluutväärtusena; miinusmärk tähistab väiksemat sotsiaalmaksutulu. Allikas: ERR-i sari „Eesti (tehis)intellekti külluse ajastul“.</footer>
+  </section>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etapiviisiline arvutusvõimsus, kokku 100–150 MW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR reset: weight 400 everywhere, no bold, default cursor */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-weight: 400;
+      cursor: default;
+    }
+
+    html, body {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main white card container for iframe embedding */
+    .err-chart-card {
+      max-width: 670px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      border-radius: 4px;
+      padding: 20px 22px 16px;
+      box-sizing: border-box;
+    }
+
+    /* Header title */
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin-bottom: 16px;
+      font-weight: 400;
+    }
+
+    /* Shared plot wrapper holding grid overlay and rows */
+    .err-plot-area {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Subtle vertical gridlines aligned strictly to the track area (excluding 78px value column) */
+    .err-grid-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 78px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .err-grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: #e4e8ec;
+    }
+
+    /* Stacked bar rows */
+    .err-rows {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .err-row {
+      width: 100%;
+    }
+
+    .err-row-label {
+      font-size: 11pt;
+      line-height: 1.2;
+      color: #2b3036;
+      margin-bottom: 5px;
+      display: inline-block;
+      background: #ffffff;
+      padding-right: 4px;
+    }
+
+    .err-bar-line {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .err-track {
+      flex: 1;
+      height: 18px;
+      background-color: #f2f4f6;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .err-fill {
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    /* Grid lines repeated inside track so they show subtly over unfilled areas */
+    .err-track-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .err-track-grid .err-grid-line {
+      background-color: #e4e8ec;
+    }
+
+    .err-value {
+      width: 78px;
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 10.5pt;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-left: 8px;
+    }
+
+    /* X-axis scale aligned strictly with the bar track area */
+    .err-axis-wrap {
+      padding-right: 78px;
+      margin-top: 8px;
+    }
+
+    .err-axis {
+      position: relative;
+      height: 16px;
+      font-size: 9.5pt;
+      line-height: 1;
+      color: #636c75;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .err-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .err-tick.is-first {
+      transform: translateX(0);
+    }
+
+    .err-tick.is-last {
+      transform: translateX(-100%);
+    }
+
+    .err-axis-unit {
+      font-size: 9.5pt;
+      line-height: 1.2;
+      color: #636c75;
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Footer note */
+    .err-footer {
+      margin-top: 12px;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+    }
+
+    /* Narrow mobile responsiveness (<460px) */
+    @media (max-width: 459px) {
+      .err-chart-card {
+        padding: 15px 14px 13px;
+      }
+
+      .err-grid-overlay {
+        right: 68px;
+      }
+
+      .err-value {
+        width: 68px;
+        font-size: 9.8pt;
+      }
+
+      .err-axis-wrap {
+        padding-right: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="err-chart-card" role="region" aria-label="Etapiviisiline arvutusvõimsus, kokku 100–150 MW">
+    <!-- Title -->
+    <h1 class="err-title">Etapiviisiline arvutusvõimsus, kokku 100–150 MW</h1>
+
+    <!-- Plot area with shared 0–100 MW vertical gridlines -->
+    <div class="err-plot-area">
+      <div class="err-grid-overlay" aria-hidden="true">
+        <div class="err-grid-line" style="left: 0%;"></div>
+        <div class="err-grid-line" style="left: 20%;"></div>
+        <div class="err-grid-line" style="left: 40%;"></div>
+        <div class="err-grid-line" style="left: 60%;"></div>
+        <div class="err-grid-line" style="left: 80%;"></div>
+        <div class="err-grid-line" style="left: 100%;"></div>
+      </div>
+
+      <div class="err-rows">
+        <!-- Row 1: 10 MW -->
+        <div class="err-row">
+          <div class="err-row-label">Riigi kriitilised ja tundlikud andmed</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 20%;"></div>
+                <div class="err-grid-line" style="left: 40%;"></div>
+                <div class="err-grid-line" style="left: 60%;"></div>
+                <div class="err-grid-line" style="left: 80%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 10%; background-color: #C96A50; position: relative; z-index: 1;"></div>
+            </div>
+            <div class="err-value" style="color: #a34d36;">10 MW</div>
+          </div>
+        </div>
+
+        <!-- Row 2: 10 MW -->
+        <div class="err-row">
+          <div class="err-row-label">Teadus ja ülikoolid</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 20%;"></div>
+                <div class="err-grid-line" style="left: 40%;"></div>
+                <div class="err-grid-line" style="left: 60%;"></div>
+                <div class="err-grid-line" style="left: 80%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 10%; background-color: #5B82A6; position: relative; z-index: 1;"></div>
+            </div>
+            <div class="err-value" style="color: #3E5F7E;">10 MW</div>
+          </div>
+        </div>
+
+        <!-- Row 3: 30 MW -->
+        <div class="err-row">
+          <div class="err-row-label">Eesti ettevõtted ja tööstus</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-track-grid" aria-hidden="true">
+                <div class="err-grid-line" style="left: 0%;"></div>
+                <div class="err-grid-line" style="left: 20%;"></div>
+                <div class="err-grid-line" style="left: 40%;"></div>
+                <div class="err-grid-line" style="left: 60%;"></div>
+                <div class="err-grid-line" style="left: 80%;"></div>
+                <div class="err-grid-line" style="left: 100%;"></div>
+              </div>
+              <div class="err-fill" style="width: 30%; background-color: #B86B82; position: relative; z-index: 1;"></div>
+            </div>
+            <div class="err-value" style="color: #8f485e;">30 MW</div>
+          </div>
+        </div>
+
+        <!-- Row 4: 50–100 MW (two adjacent teal segments) -->
+        <div class="err-row">
+          <div class="err-row-label">Rahvusvaheliste arvutusteenuste eksport</div>
+          <div class="err-bar-line">
+            <div class="err-track">
+              <div class="err-fill" style="width: 50%; background-color: #3E7F79;"></div>
+              <div class="err-fill" style="width: 50%; background-color: #9FCAC5;"></div>
+            </div>
+            <div class="err-value" style="color: #2c625d;">50–100 MW</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- X-axis scale (0 to 100 MW) aligned with track area -->
+    <div class="err-axis-wrap" aria-hidden="true">
+      <div class="err-axis">
+        <span class="err-tick is-first" style="left: 0%;">0</span>
+        <span class="err-tick" style="left: 20%;">20</span>
+        <span class="err-tick" style="left: 40%;">40</span>
+        <span class="err-tick" style="left: 60%;">60</span>
+        <span class="err-tick" style="left: 80%;">80</span>
+        <span class="err-tick is-last" style="left: 100%;">100</span>
+      </div>
+      <div class="err-axis-unit">MW</div>
+    </div>
+
+    <!-- Footer note -->
+    <footer class="err-footer">Ekspordi osa on vahemik: tumedam osa näitab 50 MW, heledam ülemist piiri 100 MW.</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sama uus rikkus, kaks jaotust</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR Novaator typography and static reset: weight 400 everywhere, no bold, default cursor */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400 !important;
+      cursor: default;
+    }
+
+    html {
+      background: transparent;
+    }
+
+    body {
+      background: transparent;
+      margin: 0;
+      padding: 8px;
+      box-sizing: border-box;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400 !important;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main white card container for iframe embedding */
+    .err-card {
+      max-width: 670px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      padding: 20px 22px 16px;
+      box-sizing: border-box;
+    }
+
+    /* Header typography */
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      font-weight: 400 !important;
+      margin: 0 0 4px;
+    }
+
+    .err-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+      font-weight: 400 !important;
+      margin: 0 0 18px;
+    }
+
+    /* Equal-scale side-by-side grid (strictly preserved across all widths) */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 236fr 350fr;
+      gap: clamp(10px, 3.8vw, 24px);
+      align-items: start;
+      width: 100%;
+    }
+
+    .comparison-col {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .comparison-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Column labels */
+    .col-label {
+      font-size: 11pt;
+      font-weight: 400 !important;
+      line-height: 1.2;
+      margin-top: 10px;
+    }
+
+    .col-label--billionaires {
+      color: #9E4831;
+    }
+
+    .col-label--millionaires {
+      color: #3E5F7E;
+    }
+
+    /* Footer */
+    .err-footer {
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #eceff2;
+      font-weight: 400 !important;
+    }
+  </style>
+</head>
+<body>
+  <section class="err-card" role="region" aria-label="Sama uus rikkus, kaks jaotust">
+    <h1 class="err-title">Sama uus rikkus, kaks jaotust</h1>
+    <p class="err-subtitle">Võrdne kogurikkus viie miljardäri või tuhande miljonäri vahel</p>
+
+    <div class="comparison-grid">
+      <!-- Left column: 5 billionaires (5 large terracotta circles) -->
+      <div class="comparison-col">
+        <svg class="comparison-svg" viewBox="0 0 236 154" width="100%" style="display:block; height:auto;" role="img" aria-label="Viis suurt ringi, mille kogupindala võrdub parempoolse 1000 väikese ringi kogupindalaga">
+          <!-- Top row (3 circles) -->
+          <circle cx="39" cy="37.5" r="36.06" fill="#C96A50" />
+          <circle cx="118" cy="37.5" r="36.06" fill="#C96A50" />
+          <circle cx="197" cy="37.5" r="36.06" fill="#C96A50" />
+          <!-- Bottom row (2 circles, left-aligned) -->
+          <circle cx="39" cy="116.5" r="36.06" fill="#C96A50" />
+          <circle cx="118" cy="116.5" r="36.06" fill="#C96A50" />
+        </svg>
+        <p class="col-label col-label--billionaires">5 miljardäri</p>
+      </div>
+
+      <!-- Right column: 1000 millionaires (50x20 grid of small blue circles) -->
+      <div class="comparison-col">
+        <svg class="comparison-svg" viewBox="0 0 350 154" width="100%" style="display:block; height:auto;" role="img" aria-label="Tuhat väikest ringi 50x20 ruudustikus">
+          <defs>
+            <pattern id="dotGrid" x="0" y="0" width="7" height="7" patternUnits="userSpaceOnUse">
+              <circle cx="3.5" cy="3.5" r="2.55" fill="#5B82A6" />
+            </pattern>
+          </defs>
+          <g transform="translate(0, 7)">
+            <rect x="0" y="0" width="349.9" height="139.9" fill="url(#dotGrid)" />
+          </g>
+        </svg>
+        <p class="col-label col-label--millionaires">1000 miljonäri</p>
+      </div>
+    </div>
+
+    <footer class="err-footer">Illustratsioon, mitte prognoos. Ringide kogupindala on mõlemal poolel võrdne (ühe miljardäri ring võrdub 200 miljonäri ringiga). Allikas: sari „Eesti (tehis)intellekti külluse ajastul“.</footer>
+  </section>
+</body>
+</html>

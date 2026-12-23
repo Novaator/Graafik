@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="et" class="dark scroll-smooth">
+<html lang="et" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,12 +8,12 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Newsreader (toimetuslik seriif), Inter (põhitekst), JetBrains Mono (ajatemplid ja meta) -->
+  <!-- Tüpograafia: Instrument Serif (toimetuslik pealkiri), Newsreader (essee tekst), Inter (UI), IBM Plex Mono (kataloogiandmed) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
 
-  <!-- Tone.js sünteesitud eelkuulamiste jaoks (väliseid helifaile ei kasutata) -->
+  <!-- Tone.js sünteesitud heliillustratsioonide jaoks (väliseid helifaile ei kasutata) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
   <script>
@@ -22,24 +22,10 @@
       theme: {
         extend: {
           fontFamily: {
+            display: ['"Instrument Serif"', 'Georgia', 'serif'],
             serif: ['"Newsreader"', 'Georgia', 'serif'],
             sans: ['"Inter"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            studio: {
-              bg: '#0C0D10',
-              panel: '#14161B',
-              card: '#181A20',
-              hover: '#1F222A',
-              line: 'rgba(255,255,255,0.09)',
-            },
-            accent: {
-              amber: '#E5A93C',   // Teadus imbub laulu
-              coral: '#E05A47',   // Labor vs lava / punk
-              sage: '#53A888',    // Kultuur, identiteet, filosoofia
-              steel: '#6E94C2',   // Varjupaik, eeter, kadunud salvestis
-            }
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
           }
         }
       }
@@ -47,499 +33,727 @@
   </script>
 
   <style>
-    /* Peen paber/vinüül-tera taustale */
+    /* =========================================================================
+     * KUJUNDUSSÜSTEEM: Arhiivipaber (vaikimisi) & Ööstuudio (.dark)
+     * Kõik pinnad, jooned ja aktsendid lähtuvad ühtsest värviskaalast.
+     * ========================================================================= */
+    :root {
+      --bg: #F3F0E8;           /* Soe muuseumipaber */
+      --bg-elev: #FAF8F3;      /* Tõstetud leht */
+      --bg-subtle: #E8E4DA;    /* Kerge toonipind */
+      --ink: #141413;          /* Sügav trükimust */
+      --ink-muted: #585650;    /* Sekundaarne tekst */
+      --ink-faint: #848179;    /* Katalooginumbrid ja metainfo */
+      --rule: rgba(20, 20, 19, 0.14);
+      --rule-strong: rgba(20, 20, 19, 0.34);
+      --accent: #CC3A21;       /* Raadiotäpp / kinaverpunane */
+      --accent-soft: rgba(204, 58, 33, 0.09);
+      --invert-bg: #141413;
+      --invert-fg: #F3F0E8;
+      --grid-dot: rgba(20, 20, 19, 0.06);
+      --grain-opacity: 0.035;
+    }
+
+    html.dark {
+      --bg: #111110;           /* Matt stuudio-grafiit */
+      --bg-elev: #181816;      /* Kõrgendatud paneel */
+      --bg-subtle: #21201D;    /* Sekundaarne pind */
+      --ink: #F2EFE7;          /* Arhiivikriit */
+      --ink-muted: #A6A399;
+      --ink-faint: #6F6C64;
+      --rule: rgba(242, 239, 231, 0.13);
+      --rule-strong: rgba(242, 239, 231, 0.32);
+      --accent: #E65137;
+      --accent-soft: rgba(230, 81, 55, 0.14);
+      --invert-bg: #F2EFE7;
+      --invert-fg: #111110;
+      --grid-dot: rgba(242, 239, 231, 0.055);
+      --grain-opacity: 0.045;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background-color: #0C0D10;
-      color: #F2F1EC;
+      background-color: var(--bg);
+      color: var(--ink);
       font-family: 'Inter', system-ui, sans-serif;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(229, 169, 60, 0.06), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(110, 148, 194, 0.06), transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(224, 90, 71, 0.045), transparent 45%);
       min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 280ms ease, color 280ms ease;
     }
 
-    /* Kohandatud diskreetne kerimisriba */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0C0D10; }
-    ::-webkit-scrollbar-thumb { background: #2A2E38; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3E4352; }
-
-    /* Peen vinüüli pöörlemise animatsioon */
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    /* Ülipeen analoogpaberi tekstuur (ei sega loetavust) */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
-    .spin-slow { animation: spinSlow 7s linear infinite; }
-    .spin-paused { animation: spinSlow 7s linear infinite; animation-play-state: paused; }
 
-    /* Ekvalaiseri ribad aktiivsel eksponaadil */
+    /* Peened 1px raamjooned */
+    .rule-b { border-bottom: 1px solid var(--rule); }
+    .rule-t { border-top: 1px solid var(--rule); }
+    .rule-r { border-right: 1px solid var(--rule); }
+    .rule-l { border-left: 1px solid var(--rule); }
+    .rule-all { border: 1px solid var(--rule); }
+
+    /* Kataloogi ruudustiku 1px vahejooned ilma ümarate kastideta */
+    .gallery-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    @media (min-width: 640px) {
+      .gallery-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .gallery-matrix-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1400px) {
+      .gallery-matrix-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .exhibit-tile {
+      background-color: var(--bg);
+      transition: background-color 220ms ease;
+    }
+    .exhibit-tile:hover {
+      background-color: var(--bg-elev);
+    }
+    .exhibit-tile .sleeve-svg {
+      transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .exhibit-tile:hover .sleeve-svg {
+      transform: scale(1.032);
+    }
+    .exhibit-tile .tile-play {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 240ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+    }
+    .exhibit-tile:hover .tile-play,
+    .exhibit-tile[data-playing="true"] .tile-play,
+    .exhibit-tile:focus-within .tile-play {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (hover: none) {
+      .exhibit-tile .tile-play {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Albumiümbrise kerge trükiserva vari */
+    .sleeve-frame {
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    html.dark .sleeve-frame {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Navigatsioonilinkide täpne allajoon */
+    .nav-tab {
+      position: relative;
+      color: var(--ink-muted);
+      transition: color 180ms ease;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab[data-active="true"] {
+      color: var(--ink);
+    }
+    .nav-tab[data-active="true"]::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background-color: var(--accent);
+    }
+
+    /* Teemafiltri nupp */
+    .filter-tab {
+      color: var(--ink-muted);
+      border-bottom: 1.5px solid transparent;
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+    .filter-tab:hover { color: var(--ink); }
+    .filter-tab[data-active="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* Vaatevahetus (Ruudustik / Indeks) */
+    .mode-btn {
+      color: var(--ink-faint);
+      transition: color 160ms ease, background-color 160ms ease;
+    }
+    .mode-btn[data-active="true"] {
+      color: var(--ink);
+      background-color: var(--bg-subtle);
+    }
+
+    /* Ekvalaiseri peened ribad */
     @keyframes eqPulse {
-      0%, 100% { transform: scaleY(0.28); }
+      0%, 100% { transform: scaleY(0.22); }
       50% { transform: scaleY(1); }
     }
     .eq-bar {
       transform-origin: bottom;
-      animation: eqPulse 0.9s ease-in-out infinite;
+      animation: eqPulse 0.85s ease-in-out infinite;
     }
 
-    /* 1982. aasta voolukatkestuse efekt Ajutise Valitsuse jaoks */
+    /* 1982. aasta voolukatkestuse efekt (tagasihoidlik, autentne) */
     @keyframes powerCutFlicker {
       0% { filter: brightness(1); }
-      18% { filter: brightness(0.25); }
-      32% { filter: brightness(1.3); }
-      48% { filter: brightness(0.15); }
-      72% { filter: brightness(0.75); }
+      15% { filter: brightness(0.35); }
+      30% { filter: brightness(1.08); }
+      50% { filter: brightness(0.2); }
+      72% { filter: brightness(0.85); }
       100% { filter: brightness(1); }
     }
-    .power-cut { animation: powerCutFlicker 0.65s ease-in-out; }
+    .power-cut { animation: powerCutFlicker 0.6s steps(2, end); }
 
-    /* Libisev detailpaneel */
-    .drawer-enter {
-      transform: translateX(0);
-      opacity: 1;
+    /* Sujuv sisenemine */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .drawer-exit {
+    .reveal-up { animation: revealUp 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Monograafia detailpaneel */
+    #detail-drawer {
       transform: translateX(100%);
-      opacity: 0;
+      transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #detail-drawer[data-open="true"] {
+      transform: translateX(0);
     }
 
-    /* Kaardi hover peen tõus */
-    .exhibit-card {
-      transition: transform 280ms cubic-bezier(.22,1,.36,1), border-color 260ms ease, background-color 260ms ease, box-shadow 280ms ease;
+    /* Maatriksi (Pingevälja) fookusefekt */
+    #matrix-svg.has-hover .matrix-node:not(.is-hovered) {
+      opacity: 0.22;
     }
-    .exhibit-card:hover {
-      transform: translateY(-4px);
+    .matrix-node {
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+    .matrix-node .node-ring {
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    .matrix-node:hover .node-ring {
+      transform: scale(1.28);
     }
 
-    /* Spektri punkti peen helk */
-    .matrix-dot {
-      transition: transform 220ms cubic-bezier(.22,1,.36,1), filter 220ms ease;
+    /* Kohandatud diskreetne helitugevuse liugur */
+    input[type="range"].hairline-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 1px;
+      background: var(--rule-strong);
+      outline: none;
       cursor: pointer;
     }
-    .matrix-dot:hover {
-      transform: scale(1.32);
+    input[type="range"].hairline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 9px;
+      height: 9px;
+      background: var(--ink);
+      border: none;
+      border-radius: 50%;
+    }
+    input[type="range"].hairline-range::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      background: var(--ink);
+      border: none;
+      border-radius: 50%;
     }
 
-    /* Peen fookus ligipääsetavuse jaoks */
+    /* Diskreetne kerimisriba */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--rule-strong); }
+
+    /* Fookusraam ligipääsetavuse jaoks */
     button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 2px solid #E5A93C;
+      outline: 1.5px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* Vaate sujuv ilmumine */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Indeksi tabeli rea üleminek */
+    .index-row {
+      transition: background-color 160ms ease;
     }
-    .fade-up { animation: fadeUp 320ms cubic-bezier(.22,1,.36,1); }
+    .index-row:hover {
+      background-color: var(--bg-elev);
+    }
+    .index-row:hover .row-title {
+      color: var(--accent);
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-400/25 selection:text-amber-200 pb-32 sm:pb-28">
+<body class="antialiased pb-20 sm:pb-[68px]">
 
-  <!-- Ülemine kleepuv navigatsiooniriba -->
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#0C0D10]/85 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- Minimalistlik logo: vinüül + orbiit -->
-        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#232630] to-[#12141A] border border-white/15 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-[#E5A93C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="12" cy="12" r="9" opacity="0.5" />
-            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-            <ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-28 12 12)" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-zinc-400 truncate">
-            Novaator · Teadussaade Atlas
-          </p>
-          <p class="font-serif text-base sm:text-lg leading-tight text-white truncate">
-            Teadlased muusikas
-          </p>
-        </div>
-      </div>
+  <!-- =====================================================================
+       1. ÜLEMINE MASTHEAD (52px arhitektuurne riba)
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md rule-b" style="background-color: color-mix(in srgb, var(--bg) 90%, transparent);">
+    <div class="w-full px-4 sm:px-6 lg:px-10 h-[52px] flex items-center justify-between gap-4">
 
-      <!-- Vaadete vahetus desktopis -->
-      <nav aria-label="Vaated" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/10">
-        <button data-view="gallery" class="view-tab px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white text-black">
-          Galerii
+      <!-- Vasak: ERR Novaator / Atlas signatuur -->
+      <a href="#top" onclick="event.preventDefault(); switchView('gallery'); window.scrollTo({top:0, behavior:'smooth'});" class="flex items-center gap-2.5 min-w-0 shrink-0 group">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+        <span class="font-mono text-[11px] uppercase tracking-[0.16em] whitespace-nowrap">
+          <strong class="font-medium">Atlas</strong>
+          <span class="hidden sm:inline" style="color: var(--ink-faint);"> · Novaator</span>
+        </span>
+      </a>
+
+      <!-- Kesk: põhinavigatsioon (desktop) -->
+      <nav aria-label="Põhinavigatsioon" class="hidden md:flex items-center gap-7 h-full">
+        <button data-view="gallery" data-active="true" class="view-tab nav-tab h-full font-mono text-[11px] uppercase tracking-[0.14em] px-0.5">
+          Kataloog <sup class="ml-0.5 opacity-55">13</sup>
         </button>
-        <button data-view="matrix" class="view-tab px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">
+        <button data-view="matrix" data-active="false" class="view-tab nav-tab h-full font-mono text-[11px] uppercase tracking-[0.14em] px-0.5">
           Pingeväli
         </button>
-        <button data-view="timeline" class="view-tab px-4 py-1.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">
+        <button data-view="timeline" data-active="false" class="view-tab nav-tab h-full font-mono text-[11px] uppercase tracking-[0.14em] px-0.5">
           Ajajoon
         </button>
       </nav>
 
-      <!-- Kuraatori giidituuri nupp -->
-      <div class="flex items-center gap-2">
-        <button id="btn-start-tour" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#E5A93C] hover:bg-[#f0b752] text-[#0C0D10] text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-amber-500/15 shrink-0">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
+      <!-- Parem: teema lüliti + giidituur -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <button id="btn-theme-toggle" title="Vaheta paberi- ja öörežiimi" aria-label="Vaheta heleda ja tumeda režiimi vahel"
+                class="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-1 flex items-center gap-1.5 transition"
+                style="color: var(--ink-muted);">
+          <svg id="theme-icon-moon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
           </svg>
-          <span class="hidden sm:inline">Alusta giidituuri</span>
-          <span class="sm:hidden">Tuur</span>
+          <svg id="theme-icon-sun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <span class="hidden sm:inline" id="theme-label">Öö</span>
+        </button>
+
+        <button id="btn-start-tour"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition"
+                style="background-color: var(--invert-bg); color: var(--invert-fg);">
+          <span>Giidituur</span>
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Põhisisu konteiner -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- =====================================================================
+       2. KAAS / TOIMETUSLIK AVASEKTSIOON (Šveitsi poster + kolofoon)
+       ===================================================================== -->
+  <main id="top" class="w-full">
+    <section class="rule-b">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
 
-    <!-- Avasektsioon (Hero) -->
-    <section class="pt-10 sm:pt-14 pb-8 sm:pb-10 border-b border-white/10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-        <div class="lg:col-span-8">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-mono text-zinc-300 mb-5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#E5A93C] animate-pulse"></span>
-            INTERAKTIIVNE AUDIOGALERII · 13 EKSPONAATI · PROTOTÜÜP
-          </div>
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.06] tracking-tight text-[#F6F4EE]">
-            Kas range metoodika tekitab vahel <em class="italic text-[#E5A93C] font-normal">talumatu isu</em> teha midagi, mis võib ka valesti minna?
+        <!-- Vasak 8 veergu: pealkiri & essee sissejuhatus -->
+        <div class="lg:col-span-8 px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 lg:pt-16 pb-9 sm:pb-12 lg:pb-14 lg:border-r" style="border-color: var(--rule);">
+          <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] mb-5 sm:mb-6" style="color: var(--ink-faint);">
+            Eriprojekt · Heli- ja teadusessee · 01/2026
+          </p>
+
+          <h1 class="font-display font-normal text-[2.9rem] sm:text-[4.4rem] lg:text-[5.5rem] leading-[0.94] tracking-[-0.025em] max-w-4xl">
+            Kui range metoodika tekitab <em class="italic" style="color: var(--accent);">talumatu isu</em> teha midagi, mis võib ka valesti minna
           </h1>
-          <p class="mt-5 text-sm sm:text-base lg:text-lg text-zinc-400 max-w-2xl leading-relaxed">
-            Aastakümneid sahtlis oodanud doktoritööd, keset tuuri pooleli jäänud laborid ja salaja klaveri taha pugevad astronoomid. Sirvi <span class="text-zinc-200">Atlase erisaate</span> kangelasi teemade, sisemise pinge või ajajoone kaudu ja kuula iga loo meeleolust lähtuvat sünteesitud helisketši.
+
+          <p class="font-serif text-[1.05rem] sm:text-[1.22rem] leading-[1.52] mt-6 sm:mt-8 max-w-2xl" style="color: var(--ink-muted);">
+            Aastakümneid sahtlis oodanud doktoritööd, keset tuuri pooleli jäänud laborid ja öises tähetornis klaveri taha pugevad astronoomid. Atlase audiogalerii järjestab kolmteist teadlas-muusikut mitte riigi, vaid sisemise pinge järgi.
           </p>
         </div>
 
-        <!-- Kuraatori statistika / meta -->
-        <div class="lg:col-span-4 grid grid-cols-3 gap-3 lg:gap-4">
-          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <p class="font-serif text-2xl sm:text-3xl text-white">13</p>
-            <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mt-1">lugu ja portreed</p>
+        <!-- Parem 4 veergu: näituse kolofoon (puhtad tabeliread) -->
+        <aside class="lg:col-span-4 px-4 sm:px-6 lg:px-9 py-7 lg:py-16 flex flex-col justify-between rule-t lg:border-t-0" style="border-color: var(--rule);">
+          <div class="space-y-0">
+            <div class="py-2.5 flex items-baseline justify-between gap-4 rule-b">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">Kataloog</span>
+              <span class="font-mono text-[12px]">13 eksponaati · 7 servamärkust</span>
+            </div>
+            <div class="py-2.5 flex items-baseline justify-between gap-4 rule-b">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">Ajavahemik</span>
+              <span class="font-mono text-[12px]">1922 — 2026</span>
+            </div>
+            <div class="py-2.5 flex items-baseline justify-between gap-4 rule-b">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">Pikim doktorantuur</span>
+              <span class="font-mono text-[12px]" style="color: var(--accent);">37 aastat (B. May)</span>
+            </div>
+            <div class="py-2.5 flex items-baseline justify-between gap-4 rule-b">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">Puuduv arhiivilint</span>
+              <span class="font-mono text-[12px]">E. Öpik (1937)</span>
+            </div>
+            <div class="py-2.5 flex items-baseline justify-between gap-4 rule-b">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">Algmaterjal</span>
+              <span class="font-mono text-[12px]">ERR Novaator · J. Peetsalu</span>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <p class="font-serif text-2xl sm:text-3xl text-[#E5A93C]">37 a</p>
-            <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mt-1">pikim doktorantuur</p>
-          </div>
-          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <p class="font-serif text-2xl sm:text-3xl text-[#E05A47]">1</p>
-            <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mt-1">kadunud lint</p>
-          </div>
-          <div class="col-span-3 rounded-2xl bg-white/[0.025] border border-white/10 px-4 py-3 flex items-start gap-3">
-            <svg class="w-4 h-4 text-[#6E94C2] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M12 8v4m0 4h.01"/>
-            </svg>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-              Autoriõiguste tõttu kõlavad prototüübis <span class="text-zinc-200">brauseris sünteesitud heliillustratsioonid</span> (Tone.js), mis peegeldavad iga pala stiili ja rütmi. Päris avaldamisel asenduvad need ERR-i arhiivi või litsentsitud eelkuulamistega.
-            </p>
-          </div>
-        </div>
+
+          <p class="mt-6 lg:mt-10 font-sans text-[11.5px] leading-relaxed" style="color: var(--ink-faint);">
+            Märkus heli kohta: autoriõiguste tõttu mängib brauseris igale palale iseloomulik <span style="color: var(--ink-muted);">sünteesitud helisketš</span> (Tone.js). Avaldamisel asenduvad need litsentsitud eelkuulamiste või ERR-i arhiivifailidega.
+          </p>
+        </aside>
       </div>
 
-      <!-- Mobiili vaadete vahetus -->
-      <div class="flex md:hidden items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/10 mt-6">
-        <button data-view="gallery" class="view-tab flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all bg-white text-black">
-          Galerii
+      <!-- Mobiili navigatsiooniriba -->
+      <div class="flex md:hidden items-center justify-around rule-t h-11 px-2">
+        <button data-view="gallery" data-active="true" class="view-tab nav-tab h-full flex-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+          Kataloog
         </button>
-        <button data-view="matrix" class="view-tab flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all text-zinc-300">
+        <button data-view="matrix" data-active="false" class="view-tab nav-tab h-full flex-1 font-mono text-[10px] uppercase tracking-[0.14em]">
           Pingeväli
         </button>
-        <button data-view="timeline" class="view-tab flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all text-zinc-300">
+        <button data-view="timeline" data-active="false" class="view-tab nav-tab h-full flex-1 font-mono text-[10px] uppercase tracking-[0.14em]">
           Ajajoon
         </button>
       </div>
     </section>
 
-    <!-- Kuraatori giidituuri edenemiseriba (nähtav ainult tuuri ajal) -->
-    <div id="tour-banner" class="hidden mt-6 rounded-2xl bg-gradient-to-r from-[#E5A93C]/15 via-[#E5A93C]/5 to-transparent border border-[#E5A93C]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 fade-up">
-      <div class="min-w-0">
-        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E5A93C]" id="tour-step-label">
-          Kuraatori rännak · Peatus 1 / 5
-        </p>
-        <p class="font-serif text-lg sm:text-xl text-white mt-0.5" id="tour-step-title">
-          Kui tähetornist saab varjupaik
-        </p>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="tour-prev" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">
-          Eelmine
-        </button>
-        <button id="tour-next" class="px-4 py-2 rounded-full bg-[#E5A93C] hover:bg-[#f0b752] text-xs font-semibold text-[#0C0D10] transition">
-          Järgmine peatus →
-        </button>
-        <button id="tour-exit" class="p-2 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition" title="Lõpeta giidituur" aria-label="Lõpeta giidituur">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
+    <!-- Kuraatori giidituuri riba (nähtav ainult aktiivsel tuuril) -->
+    <div id="tour-banner" class="hidden rule-b px-4 sm:px-6 lg:px-10 py-3.5 reveal-up" style="background-color: var(--accent-soft);">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 min-w-0">
+          <span id="tour-step-label" class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--accent);">
+            Rännak · Peatus 01 / 05
+          </span>
+          <span id="tour-step-title" class="font-display text-2xl leading-none">
+            Kui tähetornist saab varjupaik
+          </span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 font-mono text-[11px] uppercase tracking-[0.1em]">
+          <button id="tour-prev" class="px-2 py-1 hover:underline" style="color: var(--ink-muted);">← Eelmine</button>
+          <button id="tour-next" class="px-3.5 py-1.5 transition" style="background-color: var(--invert-bg); color: var(--invert-fg);">Järgmine →</button>
+          <button id="tour-exit" class="px-1.5 py-1 opacity-60 hover:opacity-100" aria-label="Lõpeta giidituur">✕</button>
+        </div>
       </div>
     </div>
 
-    <!-- Filtririba (nähtav Galeriis ja Pingeväljal) -->
-    <section id="filter-bar" class="pt-6 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <!-- Teemafiltrid -->
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Teemafiltrid">
-        <button data-theme="all" class="theme-chip px-3.5 py-2 rounded-full text-xs font-medium transition border border-white/25 bg-white text-[#0C0D10]">
-          Kõik <span class="opacity-65 ml-1">13</span>
-        </button>
-        <button data-theme="bleed" class="theme-chip px-3.5 py-2 rounded-full text-xs font-medium transition border border-white/10 bg-white/[0.04] text-zinc-300 hover:border-[#E5A93C]/50 hover:text-white inline-flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#E5A93C]"></span>
-          Teadus imbub laulu
-        </button>
-        <button data-theme="tension" class="theme-chip px-3.5 py-2 rounded-full text-xs font-medium transition border border-white/10 bg-white/[0.04] text-zinc-300 hover:border-[#E05A47]/50 hover:text-white inline-flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#E05A47]"></span>
-          Labor vs lava
-        </button>
-        <button data-theme="punk" class="theme-chip px-3.5 py-2 rounded-full text-xs font-medium transition border border-white/10 bg-white/[0.04] text-zinc-300 hover:border-[#E05A47]/50 hover:text-white inline-flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#d9777f]"></span>
-          Punk ja vastuhakk
-        </button>
-        <button data-theme="refuge" class="theme-chip px-3.5 py-2 rounded-full text-xs font-medium transition border border-white/10 bg-white/[0.04] text-zinc-300 hover:border-[#6E94C2]/50 hover:text-white inline-flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#6E94C2]"></span>
-          Varjupaik ja identiteet
-        </button>
-      </div>
+    <!-- =====================================================================
+         3. FILTRI- JA JUHTRIBA (õhuke, ilma kirevate kapsliteta)
+         ===================================================================== -->
+    <section id="filter-bar" class="rule-b px-4 sm:px-6 lg:px-10">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 xl:gap-6">
 
-      <!-- Piirkonna filter + otsing -->
-      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-        <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-white/10">
-          <button data-region="all" class="region-chip px-3 py-1 rounded-full text-xs font-medium transition bg-white/15 text-white">Kõik</button>
-          <button data-region="world" class="region-chip px-3 py-1 rounded-full text-xs font-medium transition text-zinc-400 hover:text-white">Maailm</button>
-          <button data-region="estonia" class="region-chip px-3 py-1 rounded-full text-xs font-medium transition text-zinc-400 hover:text-white">Eesti</button>
+        <!-- Teemafiltrid -->
+        <div class="flex items-center gap-5 sm:gap-7 overflow-x-auto h-12 shrink-0 no-scrollbar" role="group" aria-label="Teemafiltrid">
+          <button data-theme="all" data-active="true" class="theme-chip filter-tab h-full font-mono text-[11px] uppercase tracking-[0.12em] whitespace-nowrap">
+            Kõik <span class="opacity-50 ml-0.5">13</span>
+          </button>
+          <button data-theme="bleed" data-active="false" class="theme-chip filter-tab h-full font-mono text-[11px] uppercase tracking-[0.12em] whitespace-nowrap">
+            Teadus laulus
+          </button>
+          <button data-theme="tension" data-active="false" class="theme-chip filter-tab h-full font-mono text-[11px] uppercase tracking-[0.12em] whitespace-nowrap">
+            Labor vs lava
+          </button>
+          <button data-theme="punk" data-active="false" class="theme-chip filter-tab h-full font-mono text-[11px] uppercase tracking-[0.12em] whitespace-nowrap">
+            Punk ja vastuhakk
+          </button>
+          <button data-theme="refuge" data-active="false" class="theme-chip filter-tab h-full font-mono text-[11px] uppercase tracking-[0.12em] whitespace-nowrap">
+            Varjupaik
+          </button>
         </div>
 
-        <div class="relative flex-1 sm:w-52">
-          <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="M21 21l-4.3-4.3"/>
-          </svg>
-          <input id="search-input" type="text" placeholder="Otsi nime, bändi või ala…" class="w-full pl-9 pr-3 py-2 rounded-full bg-white/[0.04] border border-white/10 text-xs text-white placeholder-zinc-500 focus:border-[#E5A93C]/60 focus:bg-white/[0.06] transition" />
+        <!-- Parem pool: piirkond + otsing + vaate lüliti (Ruudustik / Indeks) -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-end gap-4 py-2.5 xl:py-0 rule-t xl:border-t-0" style="border-color: var(--rule);">
+          <!-- Piirkond -->
+          <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em]" role="group" aria-label="Piirkond">
+            <button data-region="all" data-active="true" class="region-chip filter-tab py-1">Kõik</button>
+            <button data-region="world" data-active="false" class="region-chip filter-tab py-1">Maailm</button>
+            <button data-region="estonia" data-active="false" class="region-chip filter-tab py-1">Eesti</button>
+          </div>
+
+          <span class="hidden sm:inline h-4 w-px" style="background-color: var(--rule);"></span>
+
+          <!-- Minimalistlik otsinguväli -->
+          <div class="relative flex-1 sm:w-44 min-w-[140px]">
+            <input id="search-input" type="text" placeholder="Otsi kataloogist…"
+                   class="w-full bg-transparent py-1 pr-5 font-mono text-[11px] placeholder:opacity-50 border-b focus:border-b"
+                   style="border-color: var(--rule); color: var(--ink);" />
+            <svg class="w-3 h-3 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none opacity-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+            </svg>
+          </div>
+
+          <!-- Ruudustik / Indeks lüliti (ainult kataloogi vaates) -->
+          <div id="layout-toggle" class="inline-flex items-center rule-all shrink-0" role="group" aria-label="Kuvarežiim">
+            <button data-mode="grid" data-active="true" class="mode-btn p-1.5" title="Plaadikaaned" aria-label="Ruudustikuvaade">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/>
+                <rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/>
+              </svg>
+            </button>
+            <button data-mode="index" data-active="false" class="mode-btn p-1.5 rule-l" title="Indekstabel" aria-label="Indeksivaade">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="1" y="2" width="14" height="1.6"/><rect x="1" y="7.2" width="14" height="1.6"/>
+                <rect x="1" y="12.4" width="14" height="1.6"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- VAADE 1: EKSPONAATIDE GALERII -->
-    <section id="view-gallery" class="pt-4 pb-12 fade-up">
-      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        <!-- Kaardid genereeritakse JavaScriptiga -->
+    <!-- =====================================================================
+         4. VAADE 1: KATALOOG (Ruudustik või Indekstabel)
+         ===================================================================== -->
+    <section id="view-gallery" class="reveal-up">
+      <!-- Ruudustik: täislaiuses 1px raamjoontega albumikaaned -->
+      <div id="gallery-grid" class="gallery-matrix-grid"></div>
+
+      <!-- Indekstabel: ajakirjalik loend -->
+      <div id="gallery-index" class="hidden w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="rule-b font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">
+              <th class="py-3 pl-4 sm:pl-6 lg:pl-10 pr-3 font-normal w-16">Nr</th>
+              <th class="py-3 px-3 font-normal">Teadlane / Kollektiiv</th>
+              <th class="py-3 px-3 font-normal">Pala</th>
+              <th class="py-3 px-3 font-normal">Distsipliin</th>
+              <th class="py-3 px-3 font-normal w-24">Piirkond</th>
+              <th class="py-3 px-3 font-normal w-20 text-right">Aasta</th>
+              <th class="py-3 pr-4 sm:pr-6 lg:pr-10 pl-3 font-normal w-20 text-right">Kuula</th>
+            </tr>
+          </thead>
+          <tbody id="gallery-index-body"></tbody>
+        </table>
       </div>
-      <div id="empty-state" class="hidden rounded-3xl border border-dashed border-white/15 p-12 text-center mt-4">
-        <p class="font-serif text-xl text-zinc-300">Sellise filtriga eksponaate ei leitud.</p>
-        <button id="reset-filters" class="mt-4 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
-          Tühjenda filtrid
+
+      <!-- Tühi tulemus -->
+      <div id="empty-state" class="hidden px-6 py-24 text-center rule-b">
+        <p class="font-display italic text-3xl">Ühtegi vastavat eksponaati ei leitud.</p>
+        <button id="reset-filters" class="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 hover:opacity-70">
+          Taasta kogu kataloog
         </button>
       </div>
     </section>
 
-    <!-- VAADE 2: TEADUSE JA MUUSIKA PINGEVÄLI (Interaktiivne 2D maatriks) -->
-    <section id="view-matrix" class="hidden pt-4 pb-14 fade-up">
-      <div class="rounded-3xl bg-[#12141A] border border-white/10 p-5 sm:p-8 overflow-hidden">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+    <!-- =====================================================================
+         5. VAADE 2: PINGEVÄLI (Šveitsi teadusdiagramm, 0% kattuvusi)
+         ===================================================================== -->
+    <section id="view-matrix" class="hidden rule-b reveal-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-3 px-4 sm:px-6 lg:px-10 py-8 lg:py-10 lg:border-r flex flex-col justify-between" style="border-color: var(--rule);">
           <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E5A93C]">Visuaalne essee</p>
-            <h2 class="font-serif text-2xl sm:text-3xl text-white mt-1">Kuidas teadus ja muusika omavahel läbi saavad?</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-2xl">
-              Klõpsa või liigu hiirega mis tahes täpil, et avada lugu ja käivitada heliillustratsioon. Horisontaaltelg mõõdab, kui otseselt uurimistöö laulu imbub; vertikaaltelg näitab pinget akadeemia ja lava vahel.
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">Diagramm 01</p>
+            <h2 class="font-display text-3xl sm:text-4xl leading-[1.02] mt-2">
+              Kaks jõujoont: uurimistöö ja lava
+            </h2>
+            <p class="font-serif text-[15px] leading-relaxed mt-4" style="color: var(--ink-muted);">
+              Horisontaaltelg paigutab lood selle järgi, kas teadus jääb eraeluliseks varjupaigaks või valgub otse laulusõnadesse. Vertikaaltelg näitab, kui valuliselt labor ja kontserdilava sama inimese aja pärast konkureerivad.
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 font-mono">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#E5A93C]"></span>Maailm</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#6E94C2] ring-2 ring-[#6E94C2]/35"></span>Eesti</span>
+
+          <div class="mt-8 pt-6 rule-t space-y-2.5 font-mono text-[11px]" style="color: var(--ink-muted);">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: var(--ink);"></span>
+              <span>Maailma teadlased</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: var(--accent);"></span>
+              <span>Eesti teadlased</span>
+            </div>
+            <p class="text-[10.5px] pt-2 leading-relaxed" style="color: var(--ink-faint);">
+              Puuduta punkti, et avada monograafia ja käivitada heliillustratsioon.
+            </p>
           </div>
         </div>
 
-        <!-- Responsiivne SVG pingeväli -->
-        <div class="relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[2/1] min-h-[340px] rounded-2xl bg-[#0C0D10] border border-white/10 overflow-hidden">
-          <svg id="matrix-svg" viewBox="0 0 1000 520" class="w-full h-full select-none" aria-label="Teaduse ja muusika suhte maatriks"></svg>
+        <div class="lg:col-span-9 p-4 sm:p-6 lg:p-10 relative">
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] min-h-[340px]" style="background-color: var(--bg-elev); border: 1px solid var(--rule);">
+            <svg id="matrix-svg" viewBox="0 0 1000 560" class="w-full h-full block select-none" aria-label="Teaduse ja muusika suhte diagramm"></svg>
 
-          <!-- Hõljuv eelvaatekaart punkti kohal -->
-          <div id="matrix-tooltip" class="hidden pointer-events-none absolute z-20 max-w-[240px] rounded-xl bg-[#181A20]/95 backdrop-blur-md border border-white/20 p-3 shadow-2xl">
-            <p id="mt-name" class="font-serif text-base text-white leading-tight"></p>
-            <p id="mt-meta" class="font-mono text-[10px] text-[#E5A93C] mt-0.5"></p>
-            <p id="mt-note" class="text-[11px] text-zinc-300 mt-1.5 leading-snug"></p>
+            <!-- Elegantne ujuv kaart -->
+            <div id="matrix-tooltip" class="hidden pointer-events-none absolute z-20 w-[236px] p-3 shadow-lg" style="background-color: var(--bg); border: 1px solid var(--rule-strong);">
+              <div class="flex gap-3 items-start">
+                <div id="mt-thumb" class="w-12 h-12 shrink-0 overflow-hidden sleeve-frame"></div>
+                <div class="min-w-0">
+                  <p id="mt-code" class="font-mono text-[9.5px] uppercase tracking-[0.14em]" style="color: var(--accent);"></p>
+                  <p id="mt-name" class="font-display text-lg leading-tight truncate"></p>
+                  <p id="mt-meta" class="font-mono text-[10px] truncate mt-0.5" style="color: var(--ink-muted);"></p>
+                </div>
+              </div>
+              <p id="mt-note" class="font-serif text-[12px] leading-snug mt-2.5 pt-2 rule-t" style="color: var(--ink-muted);"></p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VAADE 3: AJAJOON (1922–2026) -->
-    <section id="view-timeline" class="hidden pt-4 pb-14 fade-up">
-      <div class="rounded-3xl bg-[#12141A] border border-white/10 p-5 sm:p-8">
-        <div class="mb-8">
-          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6E94C2]">Kronoloogiline kaar</p>
-          <h2 class="font-serif text-2xl sm:text-3xl text-white mt-1">Andromeeda arvutamisest müüonite ja kummipuruni</h2>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-2xl">
-            Teadlaste ja muusikute ajajoon näitab, kui tihti on labori- ja lavaaastad omavahel põimunud, pausile pandud või ootamatult suunda muutnud.
+    <!-- =====================================================================
+         6. VAADE 3: AJAJOON (Toimetuslik kronoloogia 1922–2026)
+         ===================================================================== -->
+    <section id="view-timeline" class="hidden rule-b reveal-up">
+      <div class="px-4 sm:px-6 lg:px-10 py-10 rule-b flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">Kronoloogia · 1922 — 2026</p>
+          <h2 class="font-display text-4xl sm:text-5xl leading-[0.98] mt-2">
+            Andromeedast müüonite ja kummipuruni
+          </h2>
+        </div>
+        <p class="font-serif text-[15px] max-w-md leading-relaxed" style="color: var(--ink-muted);">
+          Üle sajandi teadus- ja muusikaelu ühel teljel: katkestatud doktoritööd, kooliaula voolukatkestus ja ootamatud tagasipöördumised.
+        </p>
+      </div>
+      <div id="timeline-list"></div>
+    </section>
+
+    <!-- =====================================================================
+         7. SERVAMÄRKUSED (Kataloogilisa põgusalt mainitud nimedega)
+         ===================================================================== -->
+    <section class="px-4 sm:px-6 lg:px-10 py-14 sm:py-16 rule-b">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        <div class="lg:col-span-4">
+          <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--ink-faint);">Lisa · Servamärkused</p>
+          <h2 class="font-display text-3xl sm:text-4xl leading-[1.02] mt-2">
+            Nimed, mis ei mahtunud peasaali
+          </h2>
+          <p class="font-serif text-[15px] mt-3 leading-relaxed" style="color: var(--ink-muted);">
+            Saate vältel põgusalt mainitud teadlased, kelle loomingust saaks hõlpsalt kokku panna terve teise hooaja. Vali nimi lühimärkuse lugemiseks.
           </p>
         </div>
 
-        <div id="timeline-list" class="relative border-l border-white/15 ml-3 sm:ml-24 space-y-6 sm:space-y-7 pl-6 sm:pl-10">
-          <!-- Ajajoone sündmused luuakse JS-iga -->
+        <div class="lg:col-span-8">
+          <div id="mentions-grid" class="grid grid-cols-1 sm:grid-cols-2 rule-t" style="border-color: var(--rule);"></div>
         </div>
       </div>
     </section>
 
-    <!-- Kataloogilisa: põgusalt mainitud nimed -->
-    <section class="pt-6 pb-10 border-t border-white/10">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-        <div>
-          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">Kataloogilisa · Servamärkused</p>
-          <h2 class="font-serif text-2xl text-white mt-1">Teised, kes ei mahtunud peasaali</h2>
-        </div>
-        <p class="text-xs text-zinc-400 max-w-sm">
-          Puuduta nime, et näha lühikest muuseumikaarti saates põgusalt mainitud teadlas-muusikutest.
-        </p>
-      </div>
-
-      <div id="mentions-grid" class="flex flex-wrap gap-2.5">
-        <!-- Pill-nupud luuakse JS-iga -->
-      </div>
-
-      <!-- Avatav servamärkuse kaart -->
-      <div id="mention-card" class="hidden mt-4 rounded-2xl bg-[#15171D] border border-white/15 p-5 max-w-2xl fade-up">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <p id="mc-tag" class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#E5A93C]"></p>
-            <h3 id="mc-name" class="font-serif text-xl text-white mt-0.5"></h3>
-            <p id="mc-text" class="text-sm text-zinc-300 mt-2 leading-relaxed"></p>
-          </div>
-          <button id="mc-close" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition" aria-label="Sulge servamärkus">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Jalus -->
-    <footer class="pt-6 pb-8 border-t border-white/10 text-xs text-zinc-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <p>
-        Allikmaterjal: <span class="text-zinc-300">ERR Novaatori teadussaade „Atlas“</span> (toimetaja Johannes Peetsalu).
-      </p>
-      <p class="font-mono text-[11px] text-zinc-500">
-        Tühik: mängi/paus · Nooled: eelmine/järgmine eksponaat
-      </p>
+    <!-- =====================================================================
+         8. JALUS
+         ===================================================================== -->
+    <footer class="px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.12em]" style="color: var(--ink-faint);">
+      <p>ERR Novaator · Teadussaade „Atlas“ (Johannes Peetsalu) · Interaktiivne kontseptsioon</p>
+      <p class="hidden sm:block">Tühik: mängi/paus · ← →: eelmine/järgmine · Esc: sulge</p>
     </footer>
   </main>
 
-  <!-- EKSPONAADI DETAILPANEEL (Slide-over Drawer) -->
-  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm transition-opacity"></div>
+  <!-- =====================================================================
+       9. EKSPONAADI MONOGRAAFIA (Slide-over lugemispaan)
+       ===================================================================== -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 transition-opacity duration-200" style="background-color: rgba(14, 14, 13, 0.5);"></div>
   <aside id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
-         class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#111318] border-l border-white/15 shadow-2xl overflow-y-auto transition-all duration-300 drawer-exit pointer-events-none">
-    <div id="drawer-content" class="p-5 sm:p-8 pb-32 sm:pb-28">
-      <!-- Sisu täidetakse dünaamiliselt JS-iga -->
-    </div>
+         class="fixed top-0 right-0 z-50 h-full w-full max-w-[640px] rule-l overflow-y-auto shadow-2xl"
+         style="background-color: var(--bg);">
+    <div id="drawer-content" class="pb-28"></div>
   </aside>
 
-  <!-- PÜSIV ALUMINE HELIMÄNGIJA -->
-  <div id="audio-player" class="fixed bottom-0 inset-x-0 z-40 bg-[#101216]/95 backdrop-blur-xl border-t border-white/15 px-3 sm:px-6 py-2.5 sm:py-3 shadow-2xl">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-5">
+  <!-- =====================================================================
+       10. ALUMINE HELIPULT (Brauni / Teenage Engineeringu laadis riba)
+       ===================================================================== -->
+  <div id="audio-player" class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-lg rule-t"
+       style="background-color: color-mix(in srgb, var(--bg-elev) 94%, transparent);">
+    <div class="w-full px-3 sm:px-6 lg:px-10 h-[62px] flex items-center gap-3 sm:gap-5">
 
-      <!-- Vasak: vinüül + lugu + mobiilsed nupud -->
-      <div class="flex items-center justify-between gap-3 sm:w-[270px] shrink-0">
-        <button id="player-open-card" class="flex items-center gap-3 min-w-0 text-left group">
-          <div id="player-disc" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#2b2e3a] via-[#12141a] to-[#23252f] border border-white/20 flex items-center justify-center shrink-0 relative spin-paused">
-            <div class="w-3.5 h-3.5 rounded-full bg-[#E5A93C] flex items-center justify-center" id="player-disc-center">
-              <div class="w-1 h-1 rounded-full bg-[#0C0D10]"></div>
-            </div>
-          </div>
-          <div class="min-w-0">
-            <p id="player-track" class="text-sm font-medium text-white truncate group-hover:text-[#E5A93C] transition">
-              Vali eksponaat kuulamiseks
-            </p>
-            <p id="player-artist" class="text-[11px] text-zinc-400 truncate font-mono">
-              Atlas · Sünteesitud eelkuulamine
-            </p>
-          </div>
+      <!-- Vasak: pisike ruudukujuline albumikaas + info -->
+      <button id="player-open-card" class="flex items-center gap-3 min-w-0 w-[180px] sm:w-[250px] lg:w-[280px] shrink-0 text-left group">
+        <div id="player-thumb" class="w-10 h-10 shrink-0 overflow-hidden sleeve-frame" style="background-color: var(--bg-subtle);">
+          <div class="w-full h-full flex items-center justify-center font-mono text-[9px]" style="color: var(--ink-faint);">—</div>
+        </div>
+        <div class="min-w-0">
+          <p id="player-track" class="font-display text-[19px] leading-none truncate group-hover:underline">
+            Vali eksponaat
+          </p>
+          <p id="player-artist" class="font-mono text-[9.5px] uppercase tracking-[0.12em] truncate mt-1" style="color: var(--ink-faint);">
+            Helisketš · Ootel
+          </p>
+        </div>
+      </button>
+
+      <!-- Transpordinupud -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btn-prev" class="p-1.5 hover:opacity-65 transition" aria-label="Eelmine eksponaat">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zm3.5 7l9 6.5v-13z"/></svg>
         </button>
-
-        <!-- Mobiili mängi/paus -->
-        <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-          <button id="m-btn-prev" class="p-2 rounded-full text-zinc-400 hover:text-white" aria-label="Eelmine lugu">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-          </button>
-          <button id="m-btn-play" class="w-9 h-9 rounded-full bg-white text-[#0C0D10] flex items-center justify-center" aria-label="Esita või peata">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          <button id="m-btn-next" class="p-2 rounded-full text-zinc-400 hover:text-white" aria-label="Järgmine lugu">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-          </button>
-        </div>
+        <button id="btn-play" class="w-8 h-8 flex items-center justify-center transition"
+                style="background-color: var(--invert-bg); color: var(--invert-fg);" aria-label="Esita või peata">
+          <svg id="play-icon" class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button id="btn-next" class="p-1.5 hover:opacity-65 transition" aria-label="Järgmine eksponaat">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM5.5 5.5v13l9-6.5z"/></svg>
+        </button>
       </div>
 
-      <!-- Kesk: juhtnupud + reaalajas lainekuju canvas + edenemisriba -->
-      <div class="flex-1 flex flex-col gap-1 min-w-0">
-        <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-1 shrink-0">
-            <button id="btn-prev" class="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition" aria-label="Eelmine lugu">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-            </button>
-            <button id="btn-play" class="w-9 h-9 rounded-full bg-white hover:bg-[#E5A93C] text-[#0C0D10] flex items-center justify-center transition shadow" aria-label="Esita või peata">
-              <svg id="play-icon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <button id="btn-next" class="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition" aria-label="Järgmine lugu">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            </button>
-          </div>
-
-          <span id="time-current" class="font-mono text-[10px] text-zinc-400 w-8 text-right shrink-0">0:00</span>
-
-          <!-- Responsiivne lainekuju canvas -->
-          <div class="relative flex-1 h-8 rounded-lg bg-white/[0.03] border border-white/10 overflow-hidden cursor-pointer" id="waveform-container">
-            <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
-            <div id="progress-overlay" class="absolute inset-y-0 left-0 bg-gradient-to-r from-[#E5A93C]/20 to-[#E5A93C]/5 pointer-events-none" style="width: 0%;"></div>
-          </div>
-
-          <span id="time-total" class="font-mono text-[10px] text-zinc-400 w-8 shrink-0">0:16</span>
+      <!-- Kesk: täpne ostsilloskoop / lainekuju -->
+      <div class="hidden sm:flex items-center gap-3 flex-1 min-w-0">
+        <span id="time-current" class="font-mono text-[10px] w-8 text-right shrink-0" style="color: var(--ink-muted);">0:00</span>
+        <div id="waveform-container" class="relative flex-1 h-8 cursor-pointer" title="Klõpsa aja muutmiseks">
+          <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+          <div id="progress-line" class="absolute inset-y-0 left-0 pointer-events-none" style="width: 0%; border-right: 1.5px solid var(--accent);"></div>
         </div>
+        <span id="time-total" class="font-mono text-[10px] w-8 shrink-0" style="color: var(--ink-faint);">0:16</span>
       </div>
 
-      <!-- Parem: helitugevus + märgis -->
-      <div class="hidden lg:flex items-center gap-3 shrink-0 w-[180px] justify-end">
-        <button id="btn-mute" class="p-1.5 rounded-full text-zinc-400 hover:text-white transition" aria-label="Vaigista">
-          <svg id="vol-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <!-- Parem: helitugevus -->
+      <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+        <button id="btn-mute" class="p-1 hover:opacity-65 transition" aria-label="Vaigista heli" style="color: var(--ink-muted);">
+          <svg id="vol-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M11 5L6 9H2v6h4l5 4V5z"/>
             <path d="M15.5 8.5a5 5 0 010 7"/>
             <path d="M19 5a10 10 0 010 14"/>
           </svg>
         </button>
         <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.7"
-               class="w-20 accent-[#E5A93C] cursor-pointer" aria-label="Helitugevus" />
+               class="hairline-range w-20" aria-label="Helitugevus" />
+      </div>
+
+      <!-- Mobiilne kerge edenemisriba helipuldi servas -->
+      <div class="sm:hidden absolute top-0 left-0 right-0 h-[2px] pointer-events-none" style="background-color: transparent;">
+        <div id="m-progress-line" class="h-full" style="width: 0%; background-color: var(--accent);"></div>
       </div>
     </div>
   </div>
 
-  <!-- Teavituspill (asendab alert()/confirm()-i) -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] max-w-md px-4 py-2.5 rounded-full bg-[#1C1F27] border border-white/20 shadow-2xl text-xs sm:text-sm text-white flex items-center gap-2.5 fade-up">
-    <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#E5A93C] shrink-0"></span>
+  <!-- Minimalistlik olekuteade (asendab alert()/confirm()-i) -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[65] max-w-md px-4 py-2.5 shadow-xl reveal-up flex items-center gap-3 font-mono text-[11px]"
+       style="background-color: var(--invert-bg); color: var(--invert-fg);">
+    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
     <span id="toast-msg"></span>
   </div>
 
   <script>
     /* =========================================================================
-     * 1. ANDMESTIK: Atlase erisaate „Teadlased muusikas“ eksponaadid
-     *    Kõik faktid pärinevad kasutaja algtekstist (Teadlased muusikas.docx).
+     * 1. ANDMESTIK: Atlase erisaate eksponaadid (13 lugu)
+     *    labelPos määrab pingevälja teksti suuna, et nimed ei kattuks.
      * ========================================================================= */
     const EXHIBITS = [
       {
         id: 'brian-may',
-        catalogNo: 'AT-01',
+        catalogNo: '01',
         name: 'Brian May',
+        shortLabel: 'May',
         band: 'Queen',
         track: '’39',
         year: 1975,
         timelineYear: 1975,
-        timelineLabel: '1970–2007',
+        timelineLabel: '1970—2007',
         fullDuration: '3:31',
-        radioDuration: '3:31',
         field: 'Astrofüüsika',
         degree: 'PhD (2007 · 37 a)',
         region: 'world',
         themes: ['bleed', 'tension'],
         primaryTheme: 'bleed',
-        accent: '#E5A93C',
-        // Pingevälja koordinaadid (0..100)
-        // x: Teaduse jälg muusikas (vasakul varjupaik, paremal otsene seos)
-        // y: Pinge akadeemia ja lava vahel (all sujuv, üleval terav valik/paus)
         matrixX: 84,
-        matrixY: 66,
+        matrixY: 67,
+        labelPos: 'left',
         tagline: '37 aastat tolmu uurimisest doktorikraadini',
         sciencePath: 'Alustas doktoritööd 1970. aastal Londoni Imperial College’is, uurides Päikesesüsteemi planeetidevahelise tolmu liikumist. Naasis teema juurde 2006. aastal ja kaitses kraadi aasta hiljem.',
         musicPath: '1968. aastal asutas ansambli Smile, millest kaks aastat hiljem kasvas välja Queen. 1974. aastaks neelas bändi edu kogu aja ja doktoritöö jäi aastakümneteks ootele.',
-        essayNote: '„See võiks olla lohutuseks kõigile doktorantidele, kelle nominaalaeg on lõhki. Saaks ka hullemini.“ Relatiivsusteooria pääses aga pausist hoolimata otse muusikasse: meremeheballaadina kõlav „’39“ räägib peaaegu valguse kiirusel reisivatest astronautidest, kelle aasta tähendab Maal tervet sajandit.',
+        essayNote: '„See võiks olla lohutuseks kõigile doktorantidele, kelle nominaalaeg on lõhki. Saaks ka hullemini.“ Relatiivsusteooria pääses pausist hoolimata otse muusikasse: meremeheballaadina kõlav „’39“ räägib peaaegu valguse kiirusel reisivatest astronautidest, kelle aasta tähendab Maal tervet sajandit.',
         quote: null,
         synthStyle: 'cosmic-folk',
         demoDuration: 16,
@@ -547,23 +761,23 @@
       },
       {
         id: 'johnny-clegg',
-        catalogNo: 'AT-02',
+        catalogNo: '02',
         name: 'Johnny Clegg',
+        shortLabel: 'Clegg',
         band: 'Savuka',
         track: 'Asimbonanga',
         year: 1987,
         timelineYear: 1987,
         timelineLabel: '1987',
         fullDuration: '4:35',
-        radioDuration: '2:00',
         field: 'Sotsiaalantropoloogia',
         degree: 'Õppejõud ja uurija',
         region: 'world',
         themes: ['bleed', 'punk'],
         primaryTheme: 'bleed',
-        accent: '#53A888',
-        matrixX: 93,
-        matrixY: 36,
+        matrixX: 92,
+        matrixY: 38,
+        labelPos: 'left',
         tagline: 'Uurimistöö ja poliitiline vastupanu samas rütmis',
         sciencePath: 'Juudi päritolu Lõuna-Aafrika sotsiaalantropoloog, kes õpetas ülikoolis ja kirjutas uurimusi suulude muusikast ning tantsust.',
         musicPath: 'Õppis suulu keele, kitarrimängu ja tantsu juba noorukina. Ühendas suulu muusikalised struktuurid ingliskeelsete tekstide ja lääne popiga, esinedes apartheidi kiuste eri rassidest bändikaaslastega.',
@@ -575,30 +789,30 @@
       },
       {
         id: 'dexter-holland',
-        catalogNo: 'AT-03',
+        catalogNo: '03',
         name: 'Dexter Holland',
+        shortLabel: 'Holland',
         band: 'The Offspring',
         track: 'Come Out and Play',
         year: 1994,
         timelineYear: 1994,
         timelineLabel: '1994 / 2017',
         fullDuration: '3:17',
-        radioDuration: '3:17',
         field: 'Molekulaarbioloogia',
         degree: 'PhD (2017)',
         region: 'world',
         themes: ['bleed', 'tension', 'punk'],
         primaryTheme: 'bleed',
-        accent: '#E05A47',
-        matrixX: 73,
-        matrixY: 72,
-        tagline: 'Kuidas kuumadest laborikolbidest sai 90ndate punkhitt',
+        matrixX: 71,
+        matrixY: 74,
+        labelPos: 'top',
+        tagline: 'Kuumadest laborikolbidest 90ndate punkhitini',
         sciencePath: 'Lõpetas Lõuna-California ülikoolis magistriõppe 1990. aastal ning uuris hiljem doktoritöös HIV-i geneetilisi järjestusi, mis sarnanevad inimese geenide tööd reguleerivate mikroRNA-dega.',
         musicPath: '1994. aastal ilmunud album „Smash“ tegi The Offspringist rahvusvahelise fenomeni ning kontsertreisid lükkasid doktoritöö pikaks ajaks sahtlisse.',
         essayNote: 'Kuulus hüüe „Keep ’em separated“ ei sündinud tänavakaklusest, vaid vajadusest tõsta kuuma vedelikuga laborikolvid kiiremaks jahtumiseks üksteisest eemale. Punkrokk ja pipetid jagavad samas üht head omadust: kumbki ei salli liigset tseremoonitsemist.',
         quote: {
           text: 'Hüüe „Keep ’em separated“ sai alguse vajadusest kuuma vedelikuga laborikolvid kiiremaks jahtumiseks üksteisest eemale tõsta.',
-          author: 'Dexter Hollandi meenutuse põhjal'
+          author: 'Dexter Hollandi meenutus'
         },
         synthStyle: 'punk-riff',
         demoDuration: 15,
@@ -606,23 +820,23 @@
       },
       {
         id: 'greg-graffin',
-        catalogNo: 'AT-04',
+        catalogNo: '04',
         name: 'Greg Graffin',
+        shortLabel: 'Graffin',
         band: 'Bad Religion',
         track: 'Punk Rock Song',
         year: 1996,
         timelineYear: 2003,
         timelineLabel: '1980 / 2003',
         fullDuration: '2:27',
-        radioDuration: '2:27',
         field: 'Zooloogia ja evolutsioon',
         degree: 'PhD (2003, Cornell)',
         region: 'world',
         themes: ['bleed', 'tension', 'punk'],
         primaryTheme: 'tension',
-        accent: '#E05A47',
-        matrixX: 79,
-        matrixY: 60,
+        matrixX: 78,
+        matrixY: 56,
+        labelPos: 'bottom',
         tagline: 'Evolutsiooniuurijad, religioon ja punkbändi nimi',
         sciencePath: 'UCLA-st saadud geoloogia magistrikraadi järel suundus Cornelli ülikooli. Doktoritöös (2003) küsitles 149 silmapaistvat evolutsioonibioloogi nende suhtumise kohta religiooni.',
         musicPath: 'Asutas 1980. aastal Los Angeleses Bad Religioni. Kuigi muusikukarjäär sundis õpinguid katkestama, ei loobunud ta kummastki maailmast.',
@@ -634,30 +848,30 @@
       },
       {
         id: 'mira-aroyo',
-        catalogNo: 'AT-05',
+        catalogNo: '05',
         name: 'Mira Aroyo',
+        shortLabel: 'Aroyo',
         band: 'Ladytron',
         track: 'Playgirl',
         year: 2000,
         timelineYear: 2000,
-        timelineLabel: '1999–2000',
+        timelineLabel: '1999—2000',
         fullDuration: '3:49',
-        radioDuration: '2:00',
         field: 'Molekulaargeneetika',
-        degree: 'Katkestatud doktorantuur',
+        degree: 'Katkestatud PhD',
         region: 'world',
         themes: ['tension'],
         primaryTheme: 'tension',
-        accent: '#E05A47',
-        matrixX: 28,
-        matrixY: 89,
+        matrixX: 25,
+        matrixY: 86,
+        labelPos: 'right',
         tagline: 'Kui süntesaator trumpab üle Oxfordi labori',
         sciencePath: 'Uuris Oxfordi ülikooli doktorandina bakterite geneetikat: kuidas tagatakse, et raku jagunemisel saaksid uued rakud vajaliku pärilikkusmaterjali.',
         musicPath: 'Bulgaaria päritolu muusik liitus 1999. aastal Liverpoolis sündinud elektroonilise muusika bändiga Ladytron laulja, klahvpillimängija ja autorina.',
         essayNote: 'Kõige ausam näide sellest, et teadus ja muusika ei pruugi alati sõbralikult ühte tuppa mahtuda. Aroyo tunnistas intervjuudes, et ühel hetkel ei pakkunud laboritöö enam nii palju rõõmu kui helilooming — ja ta astus laborist välja.',
         quote: {
           text: 'Ühel hetkel ei pakkunud laboritöö enam nii palju rõõmu kui heliloominguga tegelemine.',
-          author: 'Mira Aroyo otsusest doktorantuur pooleli jätta'
+          author: 'Mira Aroyo doktorantuuri poolelijätmisest'
         },
         synthStyle: 'coldwave',
         demoDuration: 16,
@@ -665,55 +879,55 @@
       },
       {
         id: 'ernst-opik',
-        catalogNo: 'AT-06',
+        catalogNo: '06',
         name: 'Ernst Öpik',
+        shortLabel: 'Öpik',
         band: 'Tartu Tähetorn',
-        track: 'Kuus klaveripala (1937)',
+        track: 'Kuus klaveripala',
         year: 1937,
         timelineYear: 1937,
         timelineLabel: '1922 / 1937',
-        fullDuration: 'Salvestis puudub',
-        radioDuration: '—',
+        fullDuration: 'Puudub',
         field: 'Astronoomia',
-        degree: 'Akadeemik ja suurkuju',
+        degree: 'Akadeemik',
         region: 'estonia',
         themes: ['refuge'],
         primaryTheme: 'refuge',
-        accent: '#6E94C2',
-        matrixX: 16,
+        matrixX: 14,
         matrixY: 42,
+        labelPos: 'right',
         tagline: 'Kui galaktikate arvutaja avab öises tähetornis klaveri',
-        sciencePath: '1922. aastal arvutas Andromeeda udukogu kauguse, näidates, et Linnutee on vaid üks galaktika paljude seas. Juba tudengina leidis valge kääbuse tiheduseks ligikaudu 25 000 korda Päikese keskmise tiheduse.',
+        sciencePath: '1922. aastal arvutas Andromeeda udukogu kauguse, näidates, et Linnutee on vaid üks galaktika paljude seas. Juba tudengina leidis valge kääbuse tiheduseks umbes 25 000 korda Päikese keskmise tiheduse.',
         musicPath: 'Pianist ja helilooja, kellelt ilmus 1937. aastal trükis kuus enda kirjutatud klaveripala.',
         essayNote: 'Terve kogumiku kõige mõtlemapanevam vastukaal „andekad kõiges“ loosungile. Öpiku jaoks ei olnud klaver teaduse pikendus, vaid koht, kuhu pääseda ligi millegi isiklikumale ja tõelisemale.',
         quote: {
           text: 'Jah, muusikas ehk elab tõelisemat osa minust rohkem kui teaduses.',
-          author: 'Ernst Öpik Tartu Tähetornis (Roopi Hallimäe mälestus)'
+          author: 'Ernst Öpik, Roopi Hallimäe mälestus'
         },
         synthStyle: 'missing-piano',
         demoDuration: 15,
         isMissing: true,
-        radioNote: 'Originaalsalvestist pole leitud — kuuleme sümboolset mälestusvisandit.'
+        radioNote: 'Originaalsalvestist pole leitud — kõlab sümboolne klaverivisand.'
       },
       {
         id: 'rajacas',
-        catalogNo: 'AT-07',
+        catalogNo: '07',
         name: 'Rajacas',
-        band: 'Zilmer, Kallis, Laanetu jt',
+        shortLabel: 'Rajacas',
+        band: 'Zilmer, Kallis, Laanetu',
         track: 'Armsas Tartus vana ülikool',
         year: 1970,
         timelineYear: 1970,
-        timelineLabel: '1960ndad–1970',
+        timelineLabel: '1960ndad—70',
         fullDuration: '3:30',
-        radioDuration: '2:00',
-        field: 'Biokeemia, meteoroloogia, zooloogia',
-        degree: 'Tudengitest teadlaskond',
+        field: 'Biokeemia · Zooloogia',
+        degree: 'Üliõpilasühendus',
         region: 'estonia',
         themes: ['refuge'],
         primaryTheme: 'refuge',
-        accent: '#6E94C2',
-        matrixX: 38,
+        matrixX: 35,
         matrixY: 16,
+        labelPos: 'right',
         tagline: 'Ülikoolihuumor, sketšid ja bioloogide vennaskond',
         sciencePath: '1960. aastate Tartus tegutsenud seltskonnast kasvasid välja biokeemik Mihkel Zilmer, meteoroloog Ain Kallis ja zooloog Nikolai Laanetu.',
         musicPath: 'Nende esinemistes põimusid laulud, sketšid ja ühiskonnakriitika. 1970. aastal kõlas lõpuaktusel „Armsas Tartus vana ülikool“ (viis: Zilmer; sõnad: Zilmer, Jüri Kask, Rein Tenson).',
@@ -725,30 +939,30 @@
       },
       {
         id: 'peep-mannil',
-        catalogNo: 'AT-08',
+        catalogNo: '08',
         name: 'Peep Männil',
+        shortLabel: 'Männil',
         band: 'Ajutine Valitsus',
         track: 'Laul huntidest',
         year: 1982,
         timelineYear: 1982,
-        timelineLabel: '1980–1982',
+        timelineLabel: '1980—1982',
         fullDuration: '3:55',
-        radioDuration: '2:00',
-        field: 'Zooloogia ja ulukiuurimine',
+        field: 'Zooloogia',
         degree: 'Ulukiuurija',
         region: 'estonia',
         themes: ['tension', 'punk', 'bleed'],
         primaryTheme: 'tension',
-        accent: '#E05A47',
         matrixX: 56,
-        matrixY: 84,
+        matrixY: 83,
+        labelPos: 'bottom',
         tagline: 'Pungibänd, kes jäi vooluta — ja sünnitas bioloogi',
         sciencePath: 'Visati kümnendas klassis punkarluse pärast Tallinna 10. keskkoolist välja. Uus kool (Lilleküla 3. keskkool) andis tugeva bioloogiapõhja ja viis Männili Tartu ülikooli bioloogiasse.',
         musicPath: 'Laulis 1980. aastal moodustunud punkbändis Ajutine Valitsus. Esimene täispikk kontsert õnnestus anda alles aastakümneid hiljem.',
-        essayNote: 'Vaid harva saab näidata nii otsest juhuslikku põhjuslikkust: kui kooli pedagoogid poleks 1982. aastal „õudust“ vaigistanud ja noort punkarit välja visanud, võiks Eesti ulukiuurimine täna teistsugune olla. PS! Proovi demo kuulata — 4. sekundi järel läheb vool ära.',
+        essayNote: 'Vaid harva saab näidata nii otsest juhuslikku põhjuslikkust: kui kooli pedagoogid poleks 1982. aastal „õudust“ vaigistanud, võiks Eesti ulukiuurimine täna teistsugune olla. Helisketš katkeb 4. sekundi järel.',
         quote: {
-          text: 'Lavadebüüt piirdus… poole looga, sest kooli pedagoogid, nähes laval alanud „õudust“, reageerisid koheselt ning lülitasid bändil lihtsalt voolu välja.',
-          author: 'Kaasaegsete meenutus 1982. aasta kevadest Tallinna 22. Keskkoolis'
+          text: 'Lavadebüüt piirdus… poole looga, sest kooli pedagoogid lülitasid bändil lihtsalt voolu välja.',
+          author: 'Tallinna 22. Keskkool, kevad 1982'
         },
         synthStyle: 'power-cut-punk',
         demoDuration: 12,
@@ -757,23 +971,23 @@
       },
       {
         id: 'neeme-lopp',
-        catalogNo: 'AT-09',
+        catalogNo: '09',
         name: 'Neeme Lopp',
+        shortLabel: 'Lopp',
         band: 'Id Rev',
         track: 'Billie Holiday',
         year: 2009,
         timelineYear: 2009,
-        timelineLabel: '1995–2014',
+        timelineLabel: '1995—2014',
         fullDuration: '3:52',
-        radioDuration: '3:00',
-        field: 'Kirjandusteadus ja esteetika',
+        field: 'Kirjandusteadus',
         degree: 'Külalisteadur (EKA)',
         region: 'estonia',
         themes: ['punk', 'refuge'],
         primaryTheme: 'refuge',
-        accent: '#53A888',
-        matrixX: 63,
-        matrixY: 28,
+        matrixX: 62,
+        matrixY: 29,
+        labelPos: 'bottom',
         tagline: 'Idiootsuse Revolutsioonist Viidingu ja shoegaze’ini',
         sciencePath: 'Kirjandusteadlane ja Eesti kunstiakadeemia külalisteadur, kelle fookuses on esteetikateooria ning Eesti kultuuri siirdeaegsed muutused.',
         musicPath: 'Algse nimega Idiootsuse Revolutsioon tegutses aastatel 1995–2014. Lärmakast kitarrisaundist liiguti shoegaze’i ja elektroonilise post-rock’i aladele, kasutades palju Juhan Viidingu ja Heiti Talviku tekste.',
@@ -785,23 +999,23 @@
       },
       {
         id: 'roomet-jakapi',
-        catalogNo: 'AT-10',
+        catalogNo: '10',
         name: 'Roomet Jakapi',
+        shortLabel: 'Jakapi',
         band: 'Kreatiivmootor',
         track: 'Chibui',
         year: 2016,
         timelineYear: 2016,
         timelineLabel: '2016',
         fullDuration: '1:20',
-        radioDuration: '0:20',
         field: 'Filosoofia',
         degree: 'Filosoof ja teadlane',
         region: 'estonia',
         themes: ['bleed'],
         primaryTheme: 'bleed',
-        accent: '#53A888',
-        matrixX: 88,
-        matrixY: 22,
+        matrixX: 87,
+        matrixY: 19,
+        labelPos: 'left',
         tagline: 'Varauusaegne teoloogia, hääl kui instrument ja jänesed',
         sciencePath: 'Uurib Iiri mõtlejat George Berkeley’d, varauusaegset filosoofiat ja religioonifilosoofiat, sh inglise astronoomi ja teoloogi William Whistoni maailmapilti.',
         musicPath: 'Ansambli Kreatiivmootor vokalist, kelle hääl võib kanda sõnu, kuid toimib sageli hoopis iseseisva eksperimentaalse instrumendina.',
@@ -809,31 +1023,31 @@
         quote: null,
         synthStyle: 'avantgarde',
         demoDuration: 12,
-        radioNote: 'Saatesse valiti „Chibui“ (albumilt „Algne sülg esitab“), 0:20 katkend.'
+        radioNote: 'Saatesse valiti „Chibui“ (albumilt „Algne sülg esitab“), 0:20.'
       },
       {
         id: 'hunt-duo',
-        catalogNo: 'AT-11',
+        catalogNo: '11',
         name: 'H. Uusma & B. Davidjants',
+        shortLabel: 'Hunt',
         band: 'Hunt',
         track: 'Spring',
         year: 2017,
         timelineYear: 2017,
-        timelineLabel: '2016–2017',
+        timelineLabel: '2016—2017',
         fullDuration: '3:39',
-        radioDuration: '2:30',
-        field: 'Soorollid ja muusikateadus',
+        field: 'Muusikateadus',
         degree: 'Uurijad (PhD 2016)',
         region: 'estonia',
         themes: ['refuge', 'punk'],
         primaryTheme: 'refuge',
-        accent: '#6E94C2',
-        matrixX: 42,
-        matrixY: 24,
+        matrixX: 43,
+        matrixY: 28,
+        labelPos: 'top',
         tagline: 'Kui popmuusika uurijad tahavad ise laule kirjutada',
         sciencePath: 'Hannaliisa Uusma uuris soorolle Eesti popmuusikas (sh Vennaskonna romantilise macho ja tundlikkuse põimumist). Brigitta Davidjants kaitses 2016. aastal doktoritöö Armeenia rahvuslikust identiteedist ning on uurinud naisi pungiskeenes.',
         musicPath: 'Kollektiiv Hunt sündis lihtsalt soovist ise muusikat teha. Pala „Spring“ muusika on Uusma ja Davidjantsi ühine looming, sõnad Uusmalt.',
-        essayNote: 'Uusma ja Davidjants teevad vastupidise sammu: nad ei uuri bänditegemist ainult kaugelt klaasseina tagant, vaid lasevad akadeemilisel analüüsil vahel lihtsalt kõrvale jääda, et kõlaks oma hääl.',
+        essayNote: 'Uusma ja Davidjants teevad vastupidise sammu: nad ei uuri bänditegemist ainult kaugelt klaasseina tagant, vaid lasevad akadeemilisel analüüsil vahel kõrvale jääda, et kõlaks oma hääl.',
         quote: null,
         synthStyle: 'dreampop',
         demoDuration: 16,
@@ -841,29 +1055,29 @@
       },
       {
         id: 'hendrik-luuk',
-        catalogNo: 'AT-12',
+        catalogNo: '12',
         name: 'Hendrik Luuk',
+        shortLabel: 'Luuk',
         band: 'Popidiot',
         track: 'Hanging on Friday',
         year: 2009,
         timelineYear: 2025,
         timelineLabel: '2009 / nüüd',
         fullDuration: '3:19',
-        radioDuration: '3:19',
-        field: 'Neuroteadus → tehisaru',
+        field: 'Neuroteadus → AI',
         degree: '15 a teadust, Pfizer',
         region: 'estonia',
         themes: ['tension'],
         primaryTheme: 'tension',
-        accent: '#E5A93C',
-        matrixX: 47,
-        matrixY: 76,
+        matrixX: 46,
+        matrixY: 72,
+        labelPos: 'left',
         tagline: 'Miks roboti ideaalne kontsert võib jääda igavaks',
         sciencePath: 'Uuris neuroteadlasena umbes 15 aastat ärevust ja rakkude energiavahetust. Programmeerimisoskus viis juturobotifirma loomiseni ning edasi Pfizerisse teadlaste tööd keelemudelitega toetama.',
         musicPath: 'Sünt-popi ansambli Popidiot üks asutajatest. „Hanging on Friday“ (2009, album „Antenna of Love“) sai tuntuks ka eestikeelsena Jaan Elgulaga („Mängin muusikat“).',
         essayNote: 'See on terve galerii filosoofiline võtmetsitaat: laboris proovitakse viga välistada, kuid laval hoiab meid elus just risk, et midagi võib valesti minna. Tehisaru saab šablooniga hakkama, aga inimlik eksimus on teine lugu.',
         quote: {
-          text: 'Popmuusika on olnud alati šabloonne… Päris kontserdi muudab eriliseks ehk hoopis võimalus, et midagi võib valesti minna.',
+          text: 'Päris kontserdi muudab eriliseks ehk hoopis võimalus, et midagi võib valesti minna.',
           author: 'Hendrik Luuk intervjuus Novaatorile'
         },
         synthStyle: 'synthpop',
@@ -872,23 +1086,23 @@
       },
       {
         id: 'karl-vilhelm-valter',
-        catalogNo: 'AT-13',
+        catalogNo: '13',
         name: 'Karl Vilhelm Valter',
+        shortLabel: 'Valter',
         band: 'Arg Part',
         track: 'Kummipuru',
         year: 2017,
         timelineYear: 2026,
-        timelineLabel: '2017–2026',
+        timelineLabel: '2017—2026',
         fullDuration: '3:45',
-        radioDuration: '3:45',
         field: 'Füüsika',
         degree: 'Doktorant (TÜ)',
         region: 'estonia',
         themes: ['bleed'],
         primaryTheme: 'bleed',
-        accent: '#E5A93C',
-        matrixX: 34,
-        matrixY: 32,
+        matrixX: 30,
+        matrixY: 36,
+        labelPos: 'left',
         tagline: 'Rakett 69 võitja, müüonite allikad ja uus põlvkond',
         sciencePath: 'Võitis 2017. aastal teadussaate „Rakett 69“ 7. hooaja. Tartu Ülikooli füüsika doktorantuuris arendab müüonite ja elektronide allikat materjalide lõhkumatu uurimise jaoks.',
         musicPath: 'Ansambli Arg Part laulja ja klahvpillimängija — bänd sündis koolivendade ettevõtmisena samal, 2017. aastal.',
@@ -900,16 +1114,14 @@
       }
     ];
 
-    /* Kuraatori giidituuri 5-sammuline esseeline kaar */
     const TOUR_STOPS = [
-      { id: 'ernst-opik', title: '1. Kui tähetornist saab varjupaik' },
-      { id: 'brian-may', title: '2. 37-aastane paus ja relatiivsusteooria laulus' },
-      { id: 'dexter-holland', title: '3. Kuumad kolvid ja punkrokk' },
-      { id: 'peep-mannil', title: '4. Kui kool tõmbab voolu välja' },
-      { id: 'hendrik-luuk', title: '5. Miks kontserdil peab saama eksida?' }
+      { id: 'ernst-opik', title: 'Kui tähetornist saab varjupaik' },
+      { id: 'brian-may', title: '37-aastane paus ja relatiivsusteooria' },
+      { id: 'dexter-holland', title: 'Kuumad kolvid ja punkrokk' },
+      { id: 'peep-mannil', title: 'Kui kool tõmbab voolu välja' },
+      { id: 'hendrik-luuk', title: 'Miks kontserdil peab saama eksida?' }
     ];
 
-    /* Põgusalt mainitud nimed („Kataloogilisa“) */
     const MENTIONS = [
       { name: 'Milo Aukerman', tag: 'Descendents · Biokeemia PhD', text: 'Ameerika punkroki suurkuju Descendentsi solist, kes on ühtlasi doktorikraadiga biokeemik.' },
       { name: 'Dan Snaith (Caribou)', tag: 'Elektrooniline muusika · Matemaatika PhD', text: 'Caribou nime all tuntud elektroonilise muusika artist, kellel on doktorikraad matemaatikas.' },
@@ -921,242 +1133,259 @@
     ];
 
     const THEME_LABELS = {
-      bleed: 'Teadus imbub laulu',
+      bleed: 'Teadus laulus',
       tension: 'Labor vs lava',
       punk: 'Punk ja vastuhakk',
-      refuge: 'Varjupaik ja identiteet'
+      refuge: 'Varjupaik'
     };
 
     /* =========================================================================
-     * 2. KUNSTIGENERAATOR: Iga eksponaadi unikaalne inline SVG kaanepilt
+     * 2. ALBUMIKAANTE KUNSTIGENERAATOR (ECM Records / Šveitsi modernism)
+     *    Iga kaanepilt on täpne 400×400 ruut ilma ülearuse mürata.
      * ========================================================================= */
-    function renderExhibitArt(id, accent) {
-      const bg = '#0E1015';
+    function renderSleeveSVG(id, isThumb = false) {
+      const cls = isThumb ? 'w-full h-full block' : 'sleeve-svg w-full h-full block';
       switch (id) {
         case 'brian-may':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-may" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-may)"/>
-            <ellipse cx="180" cy="108" rx="145" ry="42" transform="rotate(-18 180 108)" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 5"/>
-            <ellipse cx="180" cy="108" rx="108" ry="28" transform="rotate(-18 180 108)" fill="none" stroke="#fff" stroke-opacity="0.2" stroke-width="1"/>
-            <ellipse cx="180" cy="108" rx="68" ry="17" transform="rotate(-18 180 108)" fill="none" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.5"/>
-            <circle cx="180" cy="108" r="22" fill="#181A20" stroke="${accent}" stroke-width="1.5"/>
-            <text x="180" y="114" text-anchor="middle" fill="#F6F4EE" font-family="Newsreader, serif" font-style="italic" font-size="18">’39</text>
-            <circle cx="72" cy="48" r="1.5" fill="#fff" opacity="0.6"/>
-            <circle cx="292" cy="52" r="2" fill="${accent}" opacity="0.9"/>
-            <circle cx="245" cy="168" r="1.6" fill="#fff" opacity="0.5"/>
-            <circle cx="115" cy="158" r="1.2" fill="${accent}" opacity="0.7"/>
-            <circle cx="315" cy="128" r="1.4" fill="#fff" opacity="0.4"/>
-            <circle cx="48" cy="138" r="1.8" fill="${accent}" opacity="0.6"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">v ≈ c · Δt = 1 a → 100 a</text>
+          /* Sügav must arhiiv, peened elliptilised orbiidid + 1 kinaverpunane periheel */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#141413"/>
+            <g fill="none" transform="rotate(-24 200 200)">
+              ${[44, 68, 92, 118, 146, 178].map((r, i) => `<ellipse cx="200" cy="200" rx="${r * 1.15}" ry="${r * 0.42}" stroke="#F2EFE7" stroke-opacity="${(0.14 + i * 0.08).toFixed(2)}" stroke-width="0.9"/>`).join('')}
+              <path d="M 38 200 A 162 59 0 0 1 312 162" stroke="#D94126" stroke-width="2.2"/>
+            </g>
+            <circle cx="200" cy="200" r="10" fill="#F2EFE7"/>
+            <circle cx="288" cy="128" r="4.5" fill="#D94126"/>
+            <line x1="28" y1="364" x2="372" y2="364" stroke="#F2EFE7" stroke-opacity="0.2" stroke-width="0.75"/>
+            <text x="28" y="42" fill="#F2EFE7" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—01 / ASTROFÜÜSIKA</text>
+            <text x="28" y="348" fill="#F2EFE7" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="56">’39</text>
+            <text x="372" y="348" text-anchor="end" fill="#F2EFE7" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="10">v ≈ c · Δt 1→100</text>
           </svg>`;
 
         case 'johnny-clegg':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-clegg" cx="50%" cy="52%" r="55%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-clegg)"/>
-            <g fill="none" stroke="${accent}" stroke-opacity="0.45">
-              <circle cx="180" cy="105" r="26" stroke-width="2"/>
-              <circle cx="180" cy="105" r="46" stroke-width="1.2" stroke-dasharray="6 4"/>
-              <circle cx="180" cy="105" r="68" stroke-width="1.2"/>
-              <circle cx="180" cy="105" r="90" stroke-opacity="0.25" stroke-dasharray="2 6"/>
+          /* Soe liivakarva ECM/Bauhaus rütmigraafika: suulu ringid ja geomeetriline rütm */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#E6DEC9"/>
+            <g fill="none" stroke="#1B4D3C" stroke-width="1.4">
+              ${[38, 56, 74, 92, 110].map((r, i) => `<circle cx="200" cy="196" r="${r}" stroke-opacity="${(0.25 + i * 0.14).toFixed(2)}"/>`).join('')}
             </g>
-            <g stroke="#F6F4EE" stroke-opacity="0.55" stroke-width="1.4">
-              <path d="M180 18 L180 44 M180 166 L180 192 M93 105 L119 105 M241 105 L267 105"/>
-              <polygon points="180,68 205,105 180,142 155,105" fill="${accent}" fill-opacity="0.2" stroke="${accent}"/>
+            <polygon points="200,98 256,196 200,294 144,196" fill="none" stroke="#141413" stroke-width="1.8"/>
+            <polygon points="200,136 234,196 200,256 166,196" fill="#1B4D3C"/>
+            <circle cx="200" cy="196" r="11" fill="#E6DEC9"/>
+            <g stroke="#141413" stroke-opacity="0.3" stroke-width="1">
+              ${Array.from({length: 13}, (_, i) => `<line x1="${44 + i * 26}" y1="326" x2="${44 + i * 26}" y2="${i % 3 === 0 ? 350 : 340}"/>`).join('')}
             </g>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">1987 · ZULU RÜTM & ANTROPOLOOGIA</text>
+            <text x="28" y="42" fill="#141413" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—02 / ANTROPOLOOGIA</text>
+            <text x="200" y="376" text-anchor="middle" fill="#141413" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="3">SAVUKA · 1987</text>
           </svg>`;
 
         case 'dexter-holland':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-dex" cx="30%" cy="60%" r="45%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.25"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-dex)"/>
-            <!-- Vasak kolb -->
-            <path d="M112 52 L112 86 L82 148 Q79 156 88 156 L146 156 Q155 156 152 148 L122 86 L122 52 Z" fill="none" stroke="#F6F4EE" stroke-opacity="0.7" stroke-width="1.8"/>
-            <path d="M92 132 Q117 122 142 132 L149 149 Q151 153 144 153 L90 153 Q83 153 85 149 Z" fill="${accent}" fill-opacity="0.45"/>
-            <line x1="106" y1="52" x2="128" y2="52" stroke="#F6F4EE" stroke-opacity="0.7" stroke-width="2"/>
-            <!-- Eraldav katkendjoon -->
-            <line x1="180" y1="40" x2="180" y2="168" stroke="${accent}" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <path d="M164 102 L154 102 M196 102 L206 102" stroke="#F6F4EE" stroke-width="1.5" stroke-linecap="round"/>
-            <!-- Parem kolb -->
-            <path d="M238 52 L238 86 L208 148 Q205 156 214 156 L272 156 Q281 156 278 148 L248 86 L248 52 Z" fill="none" stroke="#F6F4EE" stroke-opacity="0.7" stroke-width="1.8"/>
-            <path d="M218 134 Q243 142 268 134 L275 149 Q277 153 270 153 L216 153 Q209 153 211 149 Z" fill="${accent}" fill-opacity="0.45"/>
-            <line x1="232" y1="52" x2="254" y2="52" stroke="#F6F4EE" stroke-opacity="0.7" stroke-width="2"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">KEEP ’EM SEPARATED · miRNA / HIV</text>
+          /* Kinaverpunane Šveitsi plakat: kaks teravalt eraldatud poolt ("Keep 'em separated") */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#CC3A21"/>
+            <rect x="36" y="76" width="144" height="236" fill="#141413"/>
+            <rect x="220" y="76" width="144" height="236" fill="#141413"/>
+            <!-- Eraldav valge telg -->
+            <rect x="196" y="54" width="8" height="280" fill="#F3F0E8"/>
+            <circle cx="108" cy="194" r="46" fill="#F3F0E8"/>
+            <circle cx="292" cy="194" r="46" fill="#CC3A21"/>
+            <g fill="#F3F0E8" fill-opacity="0.7">
+              ${Array.from({length: 8}, (_, i) => `<rect x="${44 + i*16}" y="294" width="6" height="6"/>`).join('')}
+            </g>
+            <text x="28" y="40" fill="#F3F0E8" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—03 / miRNA</text>
+            <text x="200" y="366" text-anchor="middle" fill="#F3F0E8" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="3.5">SEPARATED · 1994</text>
           </svg>`;
 
         case 'greg-graffin':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <g fill="none" stroke="${accent}" stroke-opacity="0.75" stroke-width="1.6">
-              <path d="M60 155 L110 155 L110 105 L165 105"/>
-              <path d="M110 155 L165 155 L165 128 L225 128"/>
-              <path d="M165 105 L165 72 L245 72"/>
-              <path d="M225 128 L225 158 L295 158"/>
-              <path d="M225 128 L295 104"/>
-              <path d="M245 72 L295 50"/>
+          /* Museum bone: puhas teaduslik fülogeneesipuu musta tindi ja punaste otspunkte */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#ECE9E0"/>
+            <g stroke="#141413" stroke-width="1.5" fill="none">
+              <path d="M200 326 L200 264"/>
+              <path d="M116 264 L284 264"/>
+              <path d="M116 264 L116 206"/>
+              <path d="M284 264 L284 190"/>
+              <path d="M72 206 L162 206"/>
+              <path d="M72 206 L72 132"/>
+              <path d="M162 206 L162 152"/>
+              <path d="M236 190 L330 190"/>
+              <path d="M236 190 L236 112"/>
+              <path d="M330 190 L330 132"/>
+              <path d="M134 152 L190 152 L190 96"/>
+              <path d="M134 152 L134 96"/>
+              <path d="M210 112 L262 112 L262 84"/>
+              <path d="M210 112 L210 84"/>
             </g>
-            <g fill="#F6F4EE">
-              <circle cx="60" cy="155" r="3.5" fill="${accent}"/>
-              <circle cx="110" cy="155" r="3"/>
-              <circle cx="165" cy="105" r="3"/>
-              <circle cx="245" cy="72" r="3"/>
-              <circle cx="295" cy="50" r="4" fill="${accent}"/>
-              <circle cx="295" cy="104" r="4" fill="#F6F4EE"/>
-              <circle cx="295" cy="158" r="4" fill="${accent}"/>
+            <g fill="#CC3A21">
+              <circle cx="72" cy="132" r="5"/>
+              <circle cx="134" cy="96" r="5"/>
+              <circle cx="190" cy="96" r="5"/>
+              <circle cx="210" cy="84" r="5"/>
+              <circle cx="262" cy="84" r="5"/>
+              <circle cx="330" cy="132" r="5"/>
             </g>
-            <text x="18" y="34" fill="rgba(255,255,255,0.22)" font-family="Newsreader, serif" font-style="italic" font-size="22">n = 149</text>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">FÜLOGENEES · CORNELL 2003</text>
+            <circle cx="200" cy="326" r="4" fill="#141413"/>
+            <text x="28" y="42" fill="#141413" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—04 / EVOLUTSIOON</text>
+            <text x="28" y="366" fill="#141413" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="38">n = 149</text>
+            <text x="372" y="362" text-anchor="end" fill="#141413" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="10">CORNELL 2003</text>
           </svg>`;
 
         case 'mira-aroyo':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-mira" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.24"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-mira)"/>
-            <path d="M90 105 C90 60, 158 60, 178 96 C198 60, 268 60, 268 105 C268 150, 198 150, 178 114 C158 150, 90 150, 90 105 Z" fill="none" stroke="#F6F4EE" stroke-opacity="0.65" stroke-width="1.8"/>
-            <ellipse cx="132" cy="105" rx="22" ry="12" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="3 2"/>
-            <ellipse cx="226" cy="105" rx="22" ry="12" fill="none" stroke="${accent}" stroke-width="1.8"/>
-            <path d="M178 48 L178 162" stroke="${accent}" stroke-opacity="0.4" stroke-dasharray="3 4"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">OXFORD → LIVERPOOL · 2000</text>
+          /* Öine sinakashall: jagunevad rakurõngad + süntesaatori sekventser */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#181C26"/>
+            <circle cx="152" cy="186" r="76" fill="none" stroke="#E8E4DA" stroke-width="1.2"/>
+            <circle cx="248" cy="186" r="76" fill="none" stroke="#E8E4DA" stroke-width="1.2"/>
+            <circle cx="152" cy="186" r="24" fill="#E8E4DA"/>
+            <circle cx="248" cy="186" r="24" fill="none" stroke="#E65137" stroke-width="2.2"/>
+            <line x1="200" y1="70" x2="200" y2="300" stroke="#E8E4DA" stroke-opacity="0.22" stroke-dasharray="3 5"/>
+            <!-- Step sequencer bars -->
+            <g transform="translate(56, 318)">
+              ${[14,22,10,28,18,24,10,26,12,20,10,28].map((h, i) => `<rect x="${i*24}" y="${28-h}" width="16" height="${h}" fill="${i === 5 || i === 11 ? '#E65137' : '#E8E4DA'}" fill-opacity="${i%2===0 ? '0.85' : '0.35'}"/>`).join('')}
+            </g>
+            <text x="28" y="42" fill="#E8E4DA" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—05 / GENEETIKA</text>
+            <text x="372" y="42" text-anchor="end" fill="#E65137" font-family="IBM Plex Mono, monospace" font-size="10">OXFORD → LVP</text>
           </svg>`;
 
         case 'ernst-opik':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-opik" cx="50%" cy="38%" r="48%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.3"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-opik)"/>
-            <!-- Andromeeda spiraal -->
-            <ellipse cx="180" cy="68" rx="92" ry="20" transform="rotate(-12 180 68)" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="1.2"/>
-            <ellipse cx="180" cy="68" rx="52" ry="11" transform="rotate(-12 180 68)" fill="none" stroke="#F6F4EE" stroke-opacity="0.5" stroke-width="1"/>
-            <circle cx="180" cy="68" r="5" fill="#F6F4EE"/>
-            <!-- Klaveriklahvid all -->
-            <g transform="translate(88, 128)">
-              ${[0,1,2,3,4,5,6,7].map(i => `<rect x="${i*23}" y="0" width="21" height="44" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>`).join('')}
-              ${[0,1,3,4,5].map(i => `<rect x="${i*23 + 15}" y="0" width="13" height="26" rx="1.5" fill="#0C0D10" stroke="${accent}" stroke-opacity="0.65" stroke-width="1"/>`).join('')}
+          /* Klassikaline ECM Records: udusinine paber, habras Andromeeda spiraal ja klaverirütm */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#CFD7DC"/>
+            <g fill="none" transform="rotate(-14 200 132)">
+              <ellipse cx="200" cy="132" rx="134" ry="26" stroke="#1F2830" stroke-opacity="0.3" stroke-width="0.9"/>
+              <ellipse cx="200" cy="132" rx="94" ry="17" stroke="#1F2830" stroke-opacity="0.55" stroke-width="1"/>
+              <ellipse cx="200" cy="132" rx="52" ry="9" stroke="#1F2830" stroke-opacity="0.8" stroke-width="1"/>
             </g>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">1937 · SALVESTIS PUUDUB</text>
+            <circle cx="200" cy="132" r="3" fill="#1F2830"/>
+            <!-- Minimalistlik klaviatuuri rütm alumises tsoonis -->
+            <g transform="translate(46, 250)">
+              ${Array.from({length: 14}, (_, i) => `<rect x="${i * 22}" y="0" width="20" height="84" fill="#F3F0E8" fill-opacity="0.55" stroke="#1F2830" stroke-opacity="0.22" stroke-width="0.75"/>`).join('')}
+              ${[0,1,3,4,5,7,8,10,11,12].map(i => `<rect x="${i * 22 + 13}" y="0" width="14" height="50" fill="#1F2830"/>`).join('')}
+            </g>
+            <text x="28" y="42" fill="#1F2830" fill-opacity="0.65" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—06 / TÄHETORN</text>
+            <text x="372" y="42" text-anchor="end" fill="#CC3A21" font-family="IBM Plex Mono, monospace" font-size="10">LINT PUUDUB</text>
+            <text x="200" y="368" text-anchor="middle" fill="#1F2830" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="24">Tartu, 1937</text>
           </svg>`;
 
         case 'rajacas':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <!-- Stiilne ülikooli sammastik + helilaine -->
-            <polygon points="88,78 180,38 272,78" fill="none" stroke="${accent}" stroke-width="1.6"/>
-            <line x1="82" y1="84" x2="278" y2="84" stroke="#F6F4EE" stroke-opacity="0.6" stroke-width="1.5"/>
-            ${[105,135,165,195,225,255].map(x => `<rect x="${x-4}" y="88" width="8" height="58" rx="1" fill="rgba(110,148,194,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>`).join('')}
-            <line x1="78" y1="150" x2="282" y2="150" stroke="#F6F4EE" stroke-opacity="0.6" stroke-width="1.8"/>
-            <path d="M55 162 Q105 130 155 162 T255 162 T325 148" fill="none" stroke="${accent}" stroke-width="1.4" stroke-opacity="0.7"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">TARTU 1970 · BIOLOOGID & HUMOORIKAD</text>
+          /* Akadeemiline ookerkreem: ülikooli sammastik läbistatud helilainega */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#E4D7BA"/>
+            <polygon points="62,148 200,82 338,148" fill="none" stroke="#1D3E5E" stroke-width="1.8"/>
+            <rect x="54" y="156" width="292" height="10" fill="#1D3E5E"/>
+            ${[76,122,168,214,260,306].map(x => `<rect x="${x}" y="174" width="18" height="118" fill="#1D3E5E" fill-opacity="0.88"/>`).join('')}
+            <rect x="54" y="300" width="292" height="10" fill="#1D3E5E"/>
+            <path d="M24 232 Q76 168 128 232 T232 232 T336 232 T388 212" fill="none" stroke="#CC3A21" stroke-width="2.4"/>
+            <text x="28" y="42" fill="#1D3E5E" fill-opacity="0.7" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—07 / TARTU 1970</text>
+            <text x="200" y="364" text-anchor="middle" fill="#1D3E5E" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="3">BIOLOOGIDE ANSAMBEL</text>
           </svg>`;
 
         case 'peep-mannil':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <!-- Lainekuju, mis katkeb järsult keskelt -->
-            <polyline points="28,110 46,110 56,64 68,148 80,52 94,158 106,74 118,140 130,48 144,162 158,68 172,132 184,96 190,110" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-            <!-- Voolukatkestuse rist -->
-            <line x1="196" y1="36" x2="196" y2="170" stroke="#F6F4EE" stroke-opacity="0.45" stroke-dasharray="4 4"/>
-            <line x1="202" y1="110" x2="332" y2="110" stroke="rgba(255,255,255,0.22)" stroke-width="1.6"/>
-            <text x="210" y="96" fill="${accent}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">VÄLJA LÜLITATUD</text>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">KEVAD 1982 · 0.5 LUGU · AJUTINE VALITSUS</text>
+          /* Pungikontrast: süsimust, terav helilaine, mis lõigatakse 1982 pooleks */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#141413"/>
+            <line x1="0" y1="204" x2="400" y2="204" stroke="#F2EFE7" stroke-opacity="0.16" stroke-width="1"/>
+            <polyline points="20,204 38,204 50,126 66,282 82,102 98,298 114,132 132,272 148,108 164,296 180,144 196,262 212,172 218,204" fill="none" stroke="#F2EFE7" stroke-width="2.8" stroke-linejoin="miter"/>
+            <line x1="224" y1="58" x2="224" y2="342" stroke="#D94126" stroke-width="3"/>
+            <line x1="224" y1="204" x2="380" y2="204" stroke="#F2EFE7" stroke-opacity="0.35" stroke-width="1.5"/>
+            <text x="28" y="42" fill="#F2EFE7" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—08 / ZOOLOOGIA</text>
+            <text x="242" y="186" fill="#D94126" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="1.5">CUT · 0.5 LUGU</text>
+            <text x="28" y="366" fill="#F2EFE7" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="30">Kevad 1982</text>
           </svg>`;
 
         case 'neeme-lopp':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            ${[0,1,2,3,4,5,6].map(i => `<path d="M24 ${66 + i*14} Q110 ${42 + i*16} 185 ${78 + i*11} T336 ${62 + i*15}" fill="none" stroke="${i%2===0 ? accent : '#F6F4EE'}" stroke-opacity="${0.18 + i*0.08}" stroke-width="1.4"/>`).join('')}
-            <circle cx="240" cy="84" r="32" fill="${accent}" fill-opacity="0.14"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">SHOEGAZE · VIIDING & TALVIK · 2009</text>
+          /* Salveihall ECM interferents: õrnad paralleelsed lained, 1 punane registertäpp */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#D4DBD4"/>
+            <g fill="none" stroke="#1F2420">
+              ${Array.from({length: 14}, (_, i) => {
+                const y = 92 + i * 16;
+                const amp = 14 + Math.sin(i * 0.65) * 18;
+                return `<path d="M24 ${y} Q112 ${y - amp} 200 ${y} T376 ${y}" stroke-opacity="${(0.18 + (i % 4) * 0.14).toFixed(2)}" stroke-width="${i === 6 ? 1.8 : 0.9}"/>`;
+              }).join('')}
+            </g>
+            <circle cx="294" cy="148" r="10" fill="#CC3A21"/>
+            <text x="28" y="42" fill="#1F2420" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—09 / ESTEETIKA</text>
+            <text x="28" y="366" fill="#1F2420" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2.5">ID REV · 1995—2014</text>
           </svg>`;
 
         case 'roomet-jakapi':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <path d="M40 120 L74 58 L98 152 L134 40 L166 144 L196 84 L224 162 L252 62 L286 130 L320 92" fill="none" stroke="${accent}" stroke-width="2" stroke-linejoin="bevel"/>
-            <g fill="#F6F4EE" opacity="0.7">
-              <rect x="68" y="42" width="12" height="12" transform="rotate(15 74 48)" fill="none" stroke="#F6F4EE"/>
-              <circle cx="134" cy="40" r="6" fill="${accent}"/>
-              <circle cx="252" cy="62" r="5"/>
-              <rect x="218" y="156" width="10" height="10" fill="${accent}" opacity="0.6"/>
-            </g>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">HÄÄL KUI INSTRUMENT · ALGNE SÜLG ESITAB</text>
+          /* Konstruktivistlik avant-garde paber: mustad geomeetrilised klotsid ja hääleimpulsid */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#F0ECE1"/>
+            <rect x="64" y="96" width="110" height="196" fill="#141413"/>
+            <circle cx="258" cy="158" r="56" fill="#CC3A21"/>
+            <polygon points="184,296 322,226 322,296" fill="#141413"/>
+            <polyline points="28,220 92,118 140,264 196,138 240,248 288,162 368,208" fill="none" stroke="#F0ECE1" stroke-width="2"/>
+            <polyline points="28,220 92,118 140,264 196,138 240,248 288,162 368,208" fill="none" stroke="#141413" stroke-width="0.9" stroke-dasharray="4 4"/>
+            <text x="28" y="42" fill="#141413" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—10 / FILOSOOFIA</text>
+            <text x="28" y="364" fill="#141413" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2">ALGNE SÜLG ESITAB · 2016</text>
           </svg>`;
 
         case 'hunt-duo':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <radialGradient id="g-hunt" cx="50%" cy="50%" r="48%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.24"/>
-              <stop offset="100%" stop-color="${bg}" stop-opacity="0"/>
-            </radialGradient>
-            <rect width="360" height="210" fill="url(#g-hunt)"/>
-            <circle cx="145" cy="104" r="54" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="1.6"/>
-            <circle cx="215" cy="104" r="54" fill="#E5A93C" fill-opacity="0.1" stroke="#F6F4EE" stroke-opacity="0.55" stroke-width="1.4"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">UUSMA & DAVIDJANTS · SPRING</text>
+          /* Õrn puuderjas kivi: kaks lõikuvat ringjoont (duett) ja sirkli teljed */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#E8DFD6"/>
+            <line x1="200" y1="62" x2="200" y2="328" stroke="#141413" stroke-opacity="0.16" stroke-width="0.8"/>
+            <line x1="48" y1="196" x2="352" y2="196" stroke="#141413" stroke-opacity="0.16" stroke-width="0.8"/>
+            <circle cx="158" cy="196" r="88" fill="#CC3A21" fill-opacity="0.72"/>
+            <circle cx="242" cy="196" r="88" fill="#234866" fill-opacity="0.58"/>
+            <text x="28" y="42" fill="#141413" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—11 / MUUSIKATEADUS</text>
+            <text x="200" y="366" text-anchor="middle" fill="#141413" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="30">Spring</text>
           </svg>`;
 
         case 'hendrik-luuk':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <g stroke="rgba(255,255,255,0.22)" stroke-width="1">
-              <line x1="78" y1="68" x2="178" y2="54"/><line x1="78" y1="68" x2="178" y2="108"/>
-              <line x1="78" y1="138" x2="178" y2="108"/><line x1="78" y1="138" x2="178" y2="156"/>
-              <line x1="178" y1="54" x2="278" y2="102"/><line x1="178" y1="108" x2="278" y2="102"/>
-              <line x1="178" y1="156" x2="278" y2="102"/>
+          /* Brauni / sünt-popi tehniline skeem tumedal grafiidil: sünapsid & närvivõrk */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#191917"/>
+            <g stroke="#F2EFE7" stroke-opacity="0.22" stroke-width="0.9">
+              ${[[76,120],[76,200],[76,280]].map(([x1,y1]) =>
+                [[196,96],[196,164],[196,232],[196,300]].map(([x2,y2]) =>
+                  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`
+                ).join('')
+              ).join('')}
+              ${[[196,96],[196,164],[196,232],[196,300]].map(([x1,y1]) =>
+                [[316,158],[316,242]].map(([x2,y2]) =>
+                  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`
+                ).join('')
+              ).join('')}
             </g>
-            <g fill="${accent}">
-              <circle cx="78" cy="68" r="6"/><circle cx="78" cy="138" r="6"/>
-              <circle cx="178" cy="54" r="7" fill="#F6F4EE"/>
-              <circle cx="178" cy="108" r="8"/>
-              <circle cx="178" cy="156" r="6" fill="#6E94C2"/>
-              <circle cx="278" cy="102" r="10" fill="none" stroke="${accent}" stroke-width="2"/>
-              <circle cx="278" cy="102" r="4"/>
+            <g fill="#F2EFE7">
+              <circle cx="76" cy="120" r="6"/><circle cx="76" cy="200" r="6"/><circle cx="76" cy="280" r="6"/>
+              <circle cx="196" cy="96" r="5"/><circle cx="196" cy="164" r="9" fill="#E65137"/>
+              <circle cx="196" cy="232" r="5"/><circle cx="196" cy="300" r="5"/>
+              <circle cx="316" cy="158" r="8"/><circle cx="316" cy="242" r="8" fill="none" stroke="#E65137" stroke-width="2"/>
             </g>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">SÜNAPS → SÜNT-POP → KEELEMUDELID</text>
+            <text x="28" y="42" fill="#F2EFE7" fill-opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—12 / NEURO → AI</text>
+            <text x="28" y="366" fill="#F2EFE7" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2">POPIDIOT · 2009</text>
           </svg>`;
 
         case 'karl-vilhelm-valter':
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="360" height="210" fill="${bg}"/>
-            <circle cx="110" cy="105" r="24" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="3 3"/>
-            <line x1="24" y1="105" x2="110" y2="105" stroke="#F6F4EE" stroke-width="2"/>
-            <g stroke="${accent}" stroke-width="1.6" fill="none">
-              <path d="M110 105 Q175 102 320 48"/>
-              <path d="M110 105 Q195 106 328 96" stroke-opacity="0.7"/>
-              <path d="M110 105 Q190 112 318 144" stroke-opacity="0.8"/>
-              <path d="M110 105 Q160 128 245 170" stroke="#6E94C2" stroke-opacity="0.7"/>
+          /* Koobaltsinine teadusposter: osakestekiirendi müüonide trajektoorid */
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#183F6B"/>
+            <line x1="118" y1="60" x2="118" y2="340" stroke="#F2EFE7" stroke-opacity="0.16" stroke-width="0.75"/>
+            <line x1="20" y1="200" x2="380" y2="200" stroke="#F2EFE7" stroke-opacity="0.16" stroke-width="0.75"/>
+            <circle cx="118" cy="200" r="28" fill="none" stroke="#F2EFE7" stroke-opacity="0.5" stroke-dasharray="3 3"/>
+            <line x1="22" y1="200" x2="118" y2="200" stroke="#F2EFE7" stroke-width="2.4"/>
+            <g fill="none" stroke="#F2EFE7" stroke-width="1.3">
+              <path d="M118 200 Q196 196 364 96"/>
+              <path d="M118 200 Q228 204 374 166" stroke-opacity="0.7"/>
+              <path d="M118 200 Q218 212 362 254" stroke-opacity="0.85"/>
+              <path d="M118 200 Q186 244 288 334" stroke="#E65137" stroke-width="2"/>
             </g>
-            <circle cx="110" cy="105" r="5" fill="${accent}"/>
-            <text x="18" y="194" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">MÜÜONIDE ALLIKAS · ARG PART · 2017–2026</text>
+            <circle cx="118" cy="200" r="5" fill="#E65137"/>
+            <text x="28" y="42" fill="#F2EFE7" fill-opacity="0.6" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2">AT—13 / FÜÜSIKA</text>
+            <text x="28" y="366" fill="#F2EFE7" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="28">Arg Part · Kummipuru</text>
           </svg>`;
 
         default:
-          return `<svg viewBox="0 0 360 210" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="210" fill="${bg}"/></svg>`;
+          return `<svg viewBox="0 0 400 400" class="${cls}" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#222"/></svg>`;
       }
     }
 
     /* =========================================================================
-     * 3. HELIMOOTOR (Tone.js): Iga eksponaadi isikupärane sünteesitud helisketš
+     * 3. HELIMOOTOR (Tone.js) — Puhas elav süntees ja 1982. a voolukatkestus
      * ========================================================================= */
     const AudioEngine = {
       isPlaying: false,
@@ -1204,7 +1433,7 @@
             if (typeof node.stop === 'function') node.stop();
             if (typeof node.releaseAll === 'function') node.releaseAll();
             if (typeof node.dispose === 'function') node.dispose();
-          } catch (_) { /* ignore disposed */ }
+          } catch (_) { /* ignore already disposed */ }
         });
         this.activeNodes = [];
         if (this.progressTimer) {
@@ -1227,24 +1456,22 @@
             this.setVolume(this.volume);
             this.buildSketch(exhibit);
           } else {
-            showToast('Tone.js pole hetkel kättesaadav — mängib ainult visuaalne eelvaade.');
+            showToast('Helisüntesaator pole laetud — töötab ainult visuaalne eelvaade.');
           }
 
-          // Käivita ajatemplite uuendamine
           this.progressTimer = setInterval(() => {
             this.elapsed += 0.1;
             updatePlayerProgressUI();
             if (this.elapsed >= this.duration) {
               this.stop();
-              // Kui giidituur käib, näita peent vihjet
               if (state.tourActive) {
-                showToast('Peatus kuulatud! Klõpsa „Järgmine peatus →“, et rännakut jätkata.');
+                showToast('Peatus läbitud — jätka paremalt nupust „Järgmine →“.');
               }
             }
           }, 100);
 
           updatePlayerUI();
-          renderGallery();
+          refreshActiveView();
         } catch (err) {
           console.error('Heli käivitamine ebaõnnestus:', err);
           showToast('Heli käivitamiseks tee palun lehel uuesti klõps.');
@@ -1259,14 +1486,20 @@
         this.elapsed = 0;
         updatePlayerUI();
         updatePlayerProgressUI();
-        renderGallery();
+        refreshActiveView();
       },
 
       pause() {
         this.stopAllAudioNodes();
         this.isPlaying = false;
         updatePlayerUI();
-        renderGallery();
+        refreshActiveView();
+      },
+
+      seekFraction(frac) {
+        const f = Math.max(0, Math.min(1, frac));
+        this.elapsed = f * this.duration;
+        updatePlayerProgressUI();
       },
 
       buildSketch(exhibit) {
@@ -1275,8 +1508,8 @@
 
         if (style === 'cosmic-folk') {
           const reverb = reg(new Tone.Reverb({ decay: 4.5, wet: 0.45 }).toDestination());
-          const pad = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 1.2, release: 2.5 } }).connect(reverb));
-          const pluck = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.02, decay: 0.6, sustain: 0.1, release: 0.8 } }).connect(reverb));
+          const pad = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 1.1, release: 2.4 } }).connect(reverb));
+          const pluck = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.02, decay: 0.55, sustain: 0.1, release: 0.8 } }).connect(reverb));
           pad.volume.value = -16; pluck.volume.value = -10;
           const chords = [['A3','E4','A4'], ['F3','C4','A4'], ['G3','D4','G4'], ['E3','B3','E4']];
           let step = 0;
@@ -1308,7 +1541,7 @@
         }
 
         else if (style === 'punk-riff' || style === 'fast-punk' || style === 'power-cut-punk') {
-          const dist = reg(new Tone.Distortion(style === 'power-cut-punk' ? 0.8 : 0.65).toDestination());
+          const dist = reg(new Tone.Distortion(style === 'power-cut-punk' ? 0.78 : 0.62).toDestination());
           const filter = reg(new Tone.Filter(style === 'fast-punk' ? 2200 : 1650, 'lowpass').connect(dist));
           const guitar = reg(new Tone.MonoSynth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.005, decay: 0.14, sustain: 0.15, release: 0.08 } }).connect(filter));
           guitar.volume.value = -14;
@@ -1324,27 +1557,26 @@
             i++;
           };
           tick();
-          const intId = setInterval(tick, speed);
-          this.activeIntervals.push(intId);
+          this.activeIntervals.push(setInterval(tick, speed));
 
-          // Ajutise Valitsuse 1982. aasta voolukatkestuse simulatsioon!
           if (style === 'power-cut-punk') {
             this.powerCutTimeout = setTimeout(() => {
               this.activeIntervals.forEach(id => clearInterval(id));
               this.activeIntervals = [];
-              const down = reg(new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.8, sustain: 0, release: 0.2 } }).toDestination());
+              const down = reg(new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.85, sustain: 0, release: 0.2 } }).toDestination());
               down.volume.value = -12;
-              down.triggerAttackRelease('A2', 0.9);
-              down.frequency.exponentialRampTo('D1', 0.85);
+              down.triggerAttackRelease('A2', 0.85);
+              try { down.frequency.exponentialRampTo('D1', 0.8); } catch (_) {}
               document.body.classList.add('power-cut');
-              setTimeout(() => document.body.classList.remove('power-cut'), 700);
-              showToast('1982: Kooli pedagoogid lülitasid pärast poolt lugu voolu välja!');
+              setTimeout(() => document.body.classList.remove('power-cut'), 650);
+              document.getElementById('player-artist').textContent = '1982 · Vool välja lülitatud';
+              showToast('Kevad 1982: pedagoogid tõmbasid pärast poolt lugu voolu välja.');
             }, 3900);
           }
         }
 
         else if (style === 'coldwave' || style === 'synthpop') {
-          const delay = reg(new Tone.FeedbackDelay('8n', 0.28).toDestination());
+          const delay = reg(new Tone.FeedbackDelay('8n', 0.26).toDestination());
           const lead = reg(new Tone.Synth({ oscillator: { type: style === 'coldwave' ? 'square' : 'sawtooth' }, filter: { Q: 2, type: 'lowpass' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.15, release: 0.25 } }).connect(delay));
           const bass = reg(new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.18, sustain: 0.2, release: 0.1 } }).toDestination());
           lead.volume.value = -18; bass.volume.value = -14;
@@ -1364,10 +1596,11 @@
         else if (style === 'missing-piano') {
           const reverb = reg(new Tone.Reverb({ decay: 5.5, wet: 0.6 }).toDestination());
           const piano = reg(new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.04, decay: 1.6, sustain: 0.05, release: 2.2 } }).connect(reverb));
-          const noise = reg(new Tone.Noise('pink').toDestination());
-          const nf = reg(new Tone.Filter(1200, 'bandpass').toDestination());
-          noise.disconnect(); noise.connect(nf);
-          noise.volume.value = -36; piano.volume.value = -10;
+          const noise = reg(new Tone.Noise('pink'));
+          const nf = reg(new Tone.Filter(1100, 'bandpass').toDestination());
+          noise.connect(nf);
+          noise.volume.value = -38;
+          piano.volume.value = -10;
           noise.start();
           const motif = ['C#4','E4','G#4','E4','B3','D#4','F#4','C#4'];
           let i = 0;
@@ -1377,7 +1610,7 @@
           };
           tick();
           this.activeIntervals.push(setInterval(tick, 1300));
-          showToast('Kõlab sümboolne klaverivisand — originaalsalvestist veel otsitakse.');
+          showToast('Sümboolne klaverivisand — 1937. a originaalsalvestist otsitakse.');
         }
 
         else if (style === 'tartu-waltz') {
@@ -1396,9 +1629,8 @@
 
         else if (style === 'shoegaze' || style === 'dreampop') {
           const reverb = reg(new Tone.Reverb({ decay: 6, wet: 0.7 }).toDestination());
-          const pad = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: style === 'shoegaze' ? 'sawtooth' : 'sine' }, envelope: { attack: 0.8, decay: 1.2, sustain: 0.6, release: 2.5 } }).connect(reverb));
           const lp = reg(new Tone.Filter(style === 'shoegaze' ? 900 : 1800, 'lowpass').connect(reverb));
-          pad.disconnect(); pad.connect(lp);
+          const pad = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: style === 'shoegaze' ? 'sawtooth' : 'sine' }, envelope: { attack: 0.8, decay: 1.2, sustain: 0.6, release: 2.5 } }).connect(lp));
           pad.volume.value = -16;
           const chords = style === 'shoegaze'
             ? [['D3','A3','F#4','C#5'], ['B2','F#3','D4','A4'], ['G2','D3','B3','F#4']]
@@ -1414,16 +1646,12 @@
           synth.volume.value = -16;
           const seq = ['C4','F#5','Eb3','A4','B5','G3','Db5','E4'];
           let i = 0;
-          const tick = () => {
-            synth.triggerAttackRelease(seq[i % seq.length], '16n');
-            i++;
-          };
+          const tick = () => { synth.triggerAttackRelease(seq[i % seq.length], '16n'); i++; };
           tick();
           this.activeIntervals.push(setInterval(tick, 210));
         }
 
         else {
-          // indie-funk (Arg Part)
           const synth = reg(new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.18, sustain: 0.1, release: 0.18 } }).toDestination());
           const bass = reg(new Tone.MonoSynth({ oscillator: { type: 'square' }, filter: { Q: 4, type: 'lowpass' }, envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.1 } }).toDestination());
           synth.volume.value = -13; bass.volume.value = -16;
@@ -1441,10 +1669,11 @@
     };
 
     /* =========================================================================
-     * 4. RAKENDUSE OLEK
+     * 4. OLEK JA ABIFUNKTSIOONID
      * ========================================================================= */
     const state = {
       view: 'gallery',
+      layoutMode: 'grid', // 'grid' | 'index'
       theme: 'all',
       region: 'all',
       search: '',
@@ -1453,7 +1682,6 @@
       tourIndex: 0
     };
 
-    /* Abifunktsioonid */
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -1481,111 +1709,124 @@
       });
     }
 
+    function refreshActiveView() {
+      if (state.view === 'gallery') renderGallery();
+      if (state.view === 'matrix') renderMatrix();
+      if (state.view === 'timeline') renderTimeline();
+    }
+
     /* =========================================================================
-     * 5. RENDERDAMINE: Galerii, Pingeväli, Ajajoon, Detailpaneel
+     * 5. RENDERDAMINE: Kataloog (Ruudustik / Indeks), Pingeväli, Ajajoon
      * ========================================================================= */
     function renderGallery() {
       const grid = document.getElementById('gallery-grid');
+      const indexWrap = document.getElementById('gallery-index');
+      const indexBody = document.getElementById('gallery-index-body');
       const empty = document.getElementById('empty-state');
       const items = getFilteredExhibits();
 
       if (items.length === 0) {
-        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        indexWrap.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
       empty.classList.add('hidden');
 
-      grid.innerHTML = items.map(ex => {
-        const isCurrent = AudioEngine.currentId === ex.id;
-        const isPlayingHere = isCurrent && AudioEngine.isPlaying;
-        const borderClass = isPlayingHere
-          ? 'border-[#E5A93C]/70 ring-1 ring-[#E5A93C]/30 shadow-xl shadow-amber-500/10'
-          : 'border-white/10 hover:border-white/25';
+      if (state.layoutMode === 'grid') {
+        grid.classList.remove('hidden');
+        indexWrap.classList.add('hidden');
+        grid.innerHTML = items.map(ex => {
+          const isPlaying = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
+          return `
+            <article data-playing="${isPlaying}" class="exhibit-tile group flex flex-col p-4 sm:p-5 lg:p-6">
+              <!-- Ruudukujuline LP-ümbris -->
+              <div class="relative aspect-square w-full overflow-hidden sleeve-frame cursor-pointer" onclick="openDrawer('${ex.id}')">
+                ${renderSleeveSVG(ex.id)}
 
-        return `
-          <article class="exhibit-card group rounded-3xl bg-[#15171D] border ${borderClass} overflow-hidden flex flex-col">
-            <!-- Kaanepilt + Mängi nupp -->
-            <div class="relative aspect-[16/9.3] overflow-hidden cursor-pointer" onclick="openDrawer('${ex.id}')">
-              ${renderExhibitArt(ex.id, ex.accent)}
-
-              <!-- Kataloogi & riigi märgis -->
-              <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 font-mono text-[10px] text-zinc-200">
-                  ${ex.catalogNo}
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 font-mono text-[10px] uppercase tracking-wide ${ex.region === 'estonia' ? 'text-[#89b1df]' : 'text-zinc-300'}">
-                  ${ex.region === 'estonia' ? 'Eesti' : 'Maailm'}
-                </span>
+                <!-- Diskreetne esitusnupp paremas alanurgas -->
+                <button onclick="event.stopPropagation(); togglePlayExhibit('${ex.id}')"
+                        aria-label="${isPlaying ? 'Peata' : 'Kuula'} ${ex.name}"
+                        class="tile-play absolute bottom-3.5 right-3.5 w-10 h-10 flex items-center justify-center shadow-md"
+                        style="background-color: ${isPlaying ? 'var(--accent)' : '#141413'}; color: #F3F0E8;">
+                  ${isPlaying
+                    ? `<div class="flex items-end gap-[2.5px] h-3.5">
+                        <span class="eq-bar w-[2px] h-2.5 bg-[#F3F0E8]"></span>
+                        <span class="eq-bar w-[2px] h-3.5 bg-[#F3F0E8]" style="animation-delay:.22s"></span>
+                        <span class="eq-bar w-[2px] h-2 bg-[#F3F0E8]" style="animation-delay:.4s"></span>
+                      </div>`
+                    : `<svg class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
+                  }
+                </button>
               </div>
 
-              ${ex.isMissing ? `
-                <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#6E94C2]/25 backdrop-blur-md border border-[#6E94C2]/50 font-mono text-[10px] text-[#bfd7f4]">
-                  Salvestis puudub
-                </span>
-              ` : ''}
+              <!-- Puhas kataloogitekst otse paberil -->
+              <div class="pt-4 flex-1 flex flex-col cursor-pointer" onclick="openDrawer('${ex.id}')">
+                <div class="flex items-baseline justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">
+                  <span>${ex.catalogNo} · ${ex.field}</span>
+                  <span>${ex.region === 'estonia' ? 'EE' : 'INT'}</span>
+                </div>
 
-              ${ex.hasPowerCut ? `
-                <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#E05A47]/25 backdrop-blur-md border border-[#E05A47]/50 font-mono text-[10px] text-[#ffb5a8]">
-                  Katkeb 1982!
-                </span>
-              ` : ''}
+                <h3 class="font-display text-[1.75rem] leading-[1.06] mt-1.5 group-hover:underline decoration-1 underline-offset-4">
+                  ${ex.name}
+                </h3>
 
-              <!-- Mängi/pausi ringnupp -->
-              <button onclick="event.stopPropagation(); togglePlayExhibit('${ex.id}')"
-                      aria-label="${isPlayingHere ? 'Peata' : 'Kuula'} ${ex.name}"
-                      class="absolute bottom-3 right-3 w-11 h-11 rounded-full ${isPlayingHere ? 'bg-[#E5A93C] text-[#0C0D10]' : 'bg-black/75 hover:bg-white text-white hover:text-[#0C0D10]'} backdrop-blur-md border border-white/25 flex items-center justify-center transition shadow-lg">
-                ${isPlayingHere
-                  ? `<div class="flex items-end gap-[3px] h-4">
-                      <span class="eq-bar w-[3px] h-3 bg-[#0C0D10] rounded-full"></span>
-                      <span class="eq-bar w-[3px] h-4 bg-[#0C0D10] rounded-full" style="animation-delay:.2s"></span>
-                      <span class="eq-bar w-[3px] h-2.5 bg-[#0C0D10] rounded-full" style="animation-delay:.4s"></span>
-                    </div>`
-                  : `<svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
-                }
-              </button>
-            </div>
+                <p class="font-serif text-[14px] mt-1" style="color: var(--ink-muted);">
+                  ${ex.band} — <em>„${ex.track}“</em>
+                </p>
 
-            <!-- Kaardi tekstiosa -->
-            <div class="p-5 flex-1 flex flex-col cursor-pointer" onclick="openDrawer('${ex.id}')">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="font-mono text-[10px] uppercase tracking-[0.14em]" style="color:${ex.accent}">
-                  ${ex.field}
-                </span>
-                <span class="font-mono text-[10px] text-zinc-500">${ex.year}</span>
+                <div class="mt-auto pt-4 flex items-baseline justify-between gap-2 font-mono text-[10px]" style="color: var(--ink-faint);">
+                  <span>${ex.year} · ${ex.degree}</span>
+                  <span style="color: ${isPlaying ? 'var(--accent)' : 'var(--ink-muted)'};">${isPlaying ? 'MÄNGIB' : (ex.isMissing ? 'PUUDUV' : ex.fullDuration)}</span>
+                </div>
               </div>
-
-              <h3 class="font-serif text-xl text-white leading-snug group-hover:text-[#E5A93C] transition">
-                ${ex.name}
-              </h3>
-              <p class="text-xs text-zinc-400 mt-0.5">
-                ${ex.band} · <span class="text-zinc-200 italic font-serif text-[13px]">„${ex.track}“</span>
-              </p>
-
-              <p class="text-xs text-zinc-400 mt-3 leading-relaxed line-clamp-2">
-                ${ex.tagline}. ${ex.degree}.
-              </p>
-
-              <div class="mt-auto pt-4 flex items-center justify-between gap-2 border-t border-white/[0.06]">
-                <span class="text-[11px] font-mono text-zinc-400 truncate">
-                  ${THEME_LABELS[ex.primaryTheme]}
-                </span>
-                <span class="text-xs text-zinc-300 group-hover:text-white inline-flex items-center gap-1 shrink-0 transition">
-                  Ava lugu
-                  <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
-                </span>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+            </article>
+          `;
+        }).join('');
+      } else {
+        /* Indekstabel: karge katalooginimekiri */
+        grid.classList.add('hidden');
+        indexWrap.classList.remove('hidden');
+        indexBody.innerHTML = items.map(ex => {
+          const isPlaying = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
+          return `
+            <tr class="index-row rule-b cursor-pointer" onclick="openDrawer('${ex.id}')">
+              <td class="py-3.5 pl-4 sm:pl-6 lg:pl-10 pr-3 font-mono text-[11px]" style="color: var(--ink-faint);">${ex.catalogNo}</td>
+              <td class="py-3.5 px-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 shrink-0 overflow-hidden sleeve-frame">${renderSleeveSVG(ex.id, true)}</div>
+                  <div class="min-w-0">
+                    <p class="row-title font-display text-[1.35rem] leading-none transition">${ex.name}</p>
+                    <p class="font-mono text-[10px] mt-0.5 truncate" style="color: var(--ink-faint);">${ex.band}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-3 font-serif italic text-[14.5px]" style="color: var(--ink-muted);">„${ex.track}“</td>
+              <td class="py-3.5 px-3 font-mono text-[11px]" style="color: var(--ink-muted);">${ex.field}</td>
+              <td class="py-3.5 px-3 font-mono text-[10px] uppercase tracking-[0.12em]" style="color: ${ex.region === 'estonia' ? 'var(--accent)' : 'var(--ink-faint)'};">${ex.region === 'estonia' ? 'Eesti' : 'Maailm'}</td>
+              <td class="py-3.5 px-3 font-mono text-[11px] text-right" style="color: var(--ink-faint);">${ex.year}</td>
+              <td class="py-3.5 pr-4 sm:pr-6 lg:pr-10 pl-3 text-right">
+                <button onclick="event.stopPropagation(); togglePlayExhibit('${ex.id}')"
+                        aria-label="${isPlaying ? 'Peata' : 'Kuula'} ${ex.name}"
+                        class="inline-flex items-center justify-center w-8 h-8 transition"
+                        style="background-color: ${isPlaying ? 'var(--accent)' : 'transparent'}; color: ${isPlaying ? '#F3F0E8' : 'var(--ink)'}; border: 1px solid ${isPlaying ? 'var(--accent)' : 'var(--rule)'};">
+                  ${isPlaying
+                    ? `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
+                    : `<svg class="w-3 h-3 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
+                  }
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function renderMatrix() {
       const svg = document.getElementById('matrix-svg');
       const items = getFilteredExhibits();
-      const padL = 78, padR = 48, padT = 48, padB = 58;
-      const W = 1000, H = 520;
+      const padL = 74, padR = 46, padT = 50, padB = 60;
+      const W = 1000, H = 560;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const cx = padL + plotW / 2;
@@ -1594,42 +1835,59 @@
       const toX = v => padL + (v / 100) * plotW;
       const toY = v => padT + ((100 - v) / 100) * plotH;
 
+      const inkVar = 'var(--ink)';
+      const mutedVar = 'var(--ink-muted)';
+      const faintVar = 'var(--ink-faint)';
+      const ruleVar = 'var(--rule)';
+      const accentVar = 'var(--accent)';
+
       let html = `
-        <!-- Taustavõrk -->
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.08)" rx="12"/>
-        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="5 5"/>
-        <line x1="${padL}" y1="${cy}" x2="${padL + plotW}" y2="${cy}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="5 5"/>
+        <!-- Millimeetripaberi sarnane peen raamistik -->
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${ruleVar}" stroke-width="1"/>
+        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="${ruleVar}" stroke-dasharray="4 4"/>
+        <line x1="${padL}" y1="${cy}" x2="${padL + plotW}" y2="${cy}" stroke="${ruleVar}" stroke-dasharray="4 4"/>
 
-        <!-- Kvadranntide pealkirjad -->
-        <text x="${padL + 16}" y="${padT + 26}" fill="rgba(224,90,71,0.55)" font-family="JetBrains Mono, monospace" font-size="11">KONKURENTS / ERALDI ELUD</text>
-        <text x="${padL + plotW - 16}" y="${padT + 26}" text-anchor="end" fill="rgba(229,169,60,0.6)" font-family="JetBrains Mono, monospace" font-size="11">PINGELINE SÜNTEEs</text>
-        <text x="${padL + 16}" y="${padT + plotH - 16}" fill="rgba(110,148,194,0.6)" font-family="JetBrains Mono, monospace" font-size="11">MUUSIKA KUI VARJUPAIK</text>
-        <text x="${padL + plotW - 16}" y="${padT + plotH - 16}" text-anchor="end" fill="rgba(83,168,136,0.65)" font-family="JetBrains Mono, monospace" font-size="11">SUJUV KOOSTÖÖ &amp; TEADUSLAUL</text>
+        <!-- Skaala kriipsud -->
+        ${[25, 50, 75].map(t => `
+          <line x1="${toX(t)}" y1="${padT + plotH}" x2="${toX(t)}" y2="${padT + plotH + 6}" stroke="${faintVar}" stroke-width="1"/>
+          <line x1="${padL - 6}" y1="${toY(t)}" x2="${padL}" y2="${toY(t)}" stroke="${faintVar}" stroke-width="1"/>
+        `).join('')}
 
-        <!-- Telgede sildid -->
-        <text x="${padL}" y="${H - 22}" fill="#71717A" font-family="Inter, sans-serif" font-size="12">← Eraldi maailm / puhkus</text>
-        <text x="${cx}" y="${H - 22}" text-anchor="middle" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="11">TEADUSE JÄLG MUUSIKAS</text>
-        <text x="${padL + plotW}" y="${H - 22}" text-anchor="end" fill="#71717A" font-family="Inter, sans-serif" font-size="12">Otsene seos uurimistööga →</text>
+        <!-- Kvadranntide pealkirjad (korrektne õigekiri) -->
+        <text x="${padL + 16}" y="${padT + 26}" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.4">I · KONKURENTS / ERALDI ELUD</text>
+        <text x="${padL + plotW - 16}" y="${padT + 26}" text-anchor="end" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.4">II · PINGELINE SÜNTEES</text>
+        <text x="${padL + 16}" y="${padT + plotH - 16}" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.4">III · MUUSIKA KUI VARJUPAIK</text>
+        <text x="${padL + plotW - 16}" y="${padT + plotH - 16}" text-anchor="end" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.4">IV · SUJUV SÜNTEES &amp; TEADUSLAUL</text>
 
-        <text transform="translate(24, ${cy}) rotate(-90)" text-anchor="middle" fill="#D4D4D8" font-family="JetBrains Mono, monospace" font-size="11">PINGE LABORI JA LAVA VAHEL ↑</text>
+        <!-- Teljed -->
+        <text x="${padL}" y="${H - 22}" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10">← Varjupaik</text>
+        <text x="${cx}" y="${H - 22}" text-anchor="middle" fill="${mutedVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.5">TEADUSE JÄLG MUUSIKAS</text>
+        <text x="${padL + plotW}" y="${H - 22}" text-anchor="end" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="10">Otsene seos →</text>
+
+        <text transform="translate(26, ${cy}) rotate(-90)" text-anchor="middle" fill="${mutedVar}" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.5">PINGE LABORI JA LAVA VAHEL ↑</text>
       `;
 
       items.forEach(ex => {
         const x = toX(ex.matrixX);
         const y = toY(ex.matrixY);
-        const fill = ex.region === 'estonia' ? '#6E94C2' : '#E5A93C';
-        const isCurrent = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
-        const shortName = ex.name.split(' ').slice(-1)[0];
+        const color = ex.region === 'estonia' ? accentVar : inkVar;
+        const isPlaying = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
+
+        // Kattuvuseta sildipositsioon
+        let lx = 0, ly = -16, anchor = 'middle';
+        if (ex.labelPos === 'bottom') { lx = 0; ly = 24; anchor = 'middle'; }
+        if (ex.labelPos === 'left') { lx = -16; ly = 4; anchor = 'end'; }
+        if (ex.labelPos === 'right') { lx = 16; ly = 4; anchor = 'start'; }
 
         html += `
-          <g class="matrix-dot" transform="translate(${x}, ${y})"
+          <g class="matrix-node" data-id="${ex.id}" transform="translate(${x}, ${y})"
              onclick="openDrawer('${ex.id}')"
-             onmouseenter="showMatrixTooltip(event, '${ex.id}')"
-             onmouseleave="hideMatrixTooltip()">
-            ${isCurrent ? `<circle r="22" fill="none" stroke="${fill}" stroke-opacity="0.7" stroke-width="1.5"><animate attributeName="r" values="12;26;12" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0.1;0.9" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}
-            <circle r="11" fill="${fill}" fill-opacity="0.22" stroke="${fill}" stroke-width="2"/>
-            <circle r="4" fill="#F6F4EE"/>
-            <text y="-17" text-anchor="middle" fill="#F2F1EC" font-family="Inter, sans-serif" font-size="12" font-weight="500">${shortName === 'Davidjants' ? 'Hunt' : shortName}</text>
+             onmouseenter="onMatrixHover(event, '${ex.id}', this)"
+             onmouseleave="onMatrixLeave()">
+            ${isPlaying ? `<circle r="19" fill="none" stroke="${accentVar}" stroke-width="1.2" stroke-dasharray="3 3"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/></circle>` : ''}
+            <circle class="node-ring" r="7.5" fill="${color}"/>
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${inkVar}" font-family="Newsreader, Georgia, serif" font-size="14" font-style="italic">${ex.shortLabel}</text>
+            <text x="${lx}" y="${ly + 11}" text-anchor="${anchor}" fill="${faintVar}" font-family="IBM Plex Mono, monospace" font-size="8.5">${ex.catalogNo}</text>
           </g>
         `;
       });
@@ -1637,25 +1895,35 @@
       svg.innerHTML = html;
     }
 
-    function showMatrixTooltip(evt, id) {
+    function onMatrixHover(evt, id, groupEl) {
+      const svg = document.getElementById('matrix-svg');
+      svg.classList.add('has-hover');
+      groupEl.classList.add('is-hovered');
+
       const ex = EXHIBITS.find(e => e.id === id);
       if (!ex) return;
       const tip = document.getElementById('matrix-tooltip');
-      const wrap = document.getElementById('matrix-svg').parentElement.getBoundingClientRect();
-      document.getElementById('mt-name').textContent = `${ex.name} · ${ex.band}`;
-      document.getElementById('mt-meta').textContent = `${ex.field} · „${ex.track}“`;
+      const wrap = svg.parentElement.getBoundingClientRect();
+
+      document.getElementById('mt-thumb').innerHTML = renderSleeveSVG(ex.id, true);
+      document.getElementById('mt-code').textContent = `${ex.catalogNo} · ${ex.region === 'estonia' ? 'Eesti' : 'Maailm'}`;
+      document.getElementById('mt-name').textContent = ex.name;
+      document.getElementById('mt-meta').textContent = `${ex.field} · ${ex.year}`;
       document.getElementById('mt-note').textContent = ex.tagline;
 
-      let left = evt.clientX - wrap.left + 16;
-      let top = evt.clientY - wrap.top - 12;
-      if (left + 250 > wrap.width) left = evt.clientX - wrap.left - 256;
-      if (top + 100 > wrap.height) top = evt.clientY - wrap.top - 108;
-      tip.style.left = `${Math.max(8, left)}px`;
-      tip.style.top = `${Math.max(8, top)}px`;
+      let left = evt.clientX - wrap.left + 18;
+      let top = evt.clientY - wrap.top - 24;
+      if (left + 250 > wrap.width) left = evt.clientX - wrap.left - 254;
+      if (top + 135 > wrap.height) top = wrap.height - 140;
+      tip.style.left = `${Math.max(10, left)}px`;
+      tip.style.top = `${Math.max(10, top)}px`;
       tip.classList.remove('hidden');
     }
 
-    function hideMatrixTooltip() {
+    function onMatrixLeave() {
+      const svg = document.getElementById('matrix-svg');
+      svg.classList.remove('has-hover');
+      svg.querySelectorAll('.is-hovered').forEach(n => n.classList.remove('is-hovered'));
       document.getElementById('matrix-tooltip').classList.add('hidden');
     }
 
@@ -1663,59 +1931,69 @@
       const list = document.getElementById('timeline-list');
       const sorted = [...EXHIBITS].sort((a, b) => a.timelineYear - b.timelineYear);
       list.innerHTML = sorted.map(ex => {
-        const isCurrent = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
+        const isPlaying = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
         return `
-          <div class="relative group">
-            <!-- Aasta vasakul suurel ekraanil -->
-            <span class="hidden sm:block absolute -left-36 top-2 w-24 text-right font-mono text-xs text-zinc-400">
-              ${ex.timelineLabel}
-            </span>
-            <!-- Punkt joonel -->
-            <span class="absolute -left-[31px] sm:-left-[47px] top-3 w-3.5 h-3.5 rounded-full border-2 border-[#0C0D10]"
-                  style="background:${ex.accent}"></span>
+          <article onclick="openDrawer('${ex.id}')" class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 px-4 sm:px-6 lg:px-10 py-6 sm:py-7 rule-b cursor-pointer group index-row items-center">
+            <div class="md:col-span-3 flex items-baseline justify-between md:block">
+              <p class="font-display text-3xl sm:text-4xl leading-none" style="color: ${isPlaying ? 'var(--accent)' : 'var(--ink)'};">${ex.timelineLabel}</p>
+              <p class="font-mono text-[10px] uppercase tracking-[0.14em] md:mt-2" style="color: var(--ink-faint);">${ex.catalogNo} · ${ex.region === 'estonia' ? 'Eesti' : 'Maailm'}</p>
+            </div>
 
-            <div onclick="openDrawer('${ex.id}')" class="rounded-2xl bg-[#181A20] border ${isCurrent ? 'border-[#E5A93C]/70' : 'border-white/10 hover:border-white/25'} p-4 sm:p-5 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="min-w-0">
-                <span class="sm:hidden font-mono text-[10px] text-[#E5A93C] block mb-1">${ex.timelineLabel}</span>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-serif text-lg sm:text-xl text-white group-hover:text-[#E5A93C] transition">${ex.name}</h3>
-                  <span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] font-mono text-zinc-300">${ex.band}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono" style="background:${ex.accent}22;color:${ex.accent}">${ex.region === 'estonia' ? 'Eesti' : 'Maailm'}</span>
-                </div>
-                <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed max-w-2xl">
-                  ${ex.tagline} — <span class="text-zinc-200 italic font-serif">„${ex.track}“</span>.
-                </p>
-              </div>
+            <div class="md:col-span-2 hidden md:block">
+              <div class="w-20 h-20 overflow-hidden sleeve-frame">${renderSleeveSVG(ex.id, true)}</div>
+            </div>
+
+            <div class="md:col-span-5 min-w-0">
+              <h3 class="row-title font-display text-2xl sm:text-3xl leading-tight transition">${ex.name}</h3>
+              <p class="font-mono text-[10px] uppercase tracking-[0.12em] mt-1" style="color: var(--ink-faint);">${ex.field} · ${ex.band}</p>
+              <p class="font-serif text-[14.5px] mt-2 leading-relaxed" style="color: var(--ink-muted);">
+                ${ex.tagline} — <em>„${ex.track}“</em>.
+              </p>
+            </div>
+
+            <div class="md:col-span-2 flex md:justify-end">
               <button onclick="event.stopPropagation(); togglePlayExhibit('${ex.id}')"
-                      class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full ${isCurrent ? 'bg-[#E5A93C] text-[#0C0D10]' : 'bg-white/10 hover:bg-white text-white hover:text-[#0C0D10]'} text-xs font-medium transition shrink-0">
-                ${isCurrent ? 'Peata' : '▶ Eelkuula'}
+                      class="font-mono text-[10.5px] uppercase tracking-[0.12em] px-3.5 py-2 transition"
+                      style="background-color: ${isPlaying ? 'var(--accent)' : 'transparent'}; color: ${isPlaying ? '#F3F0E8' : 'var(--ink)'}; border: 1px solid ${isPlaying ? 'var(--accent)' : 'var(--rule-strong)'};">
+                ${isPlaying ? 'Peata' : 'Kuula →'}
               </button>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
 
     function renderMentions() {
       const wrap = document.getElementById('mentions-grid');
-      wrap.innerHTML = MENTIONS.map((m, idx) => `
-        <button onclick="openMention(${idx})"
-                class="px-3.5 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-white/25 text-xs text-zinc-200 transition inline-flex items-center gap-2">
-          <span class="font-medium">${m.name}</span>
-          <span class="text-[10px] font-mono text-zinc-500 hidden sm:inline">· ${m.tag.split('·')[1]?.trim() || m.tag}</span>
+      wrap.innerHTML = MENTIONS.map((m, i) => `
+        <button onclick="toggleMentionRow(${i})" class="mention-item text-left py-4 pr-6 rule-b group transition" data-open="false">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="font-display text-2xl leading-tight group-hover:underline decoration-1 underline-offset-4">${m.name}</span>
+            <span class="font-mono text-[10px] shrink-0 transition" style="color: var(--ink-faint);">+</span>
+          </div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.12em] mt-1" style="color: var(--ink-faint);">${m.tag}</p>
+          <p class="mention-body hidden font-serif text-[14px] leading-relaxed mt-2.5" style="color: var(--ink-muted);">${m.text}</p>
         </button>
       `).join('');
     }
 
-    function openMention(idx) {
-      const m = MENTIONS[idx];
-      document.getElementById('mc-tag').textContent = m.tag;
-      document.getElementById('mc-name').textContent = m.name;
-      document.getElementById('mc-text').textContent = m.text;
-      document.getElementById('mention-card').classList.remove('hidden');
+    function toggleMentionRow(idx) {
+      const rows = document.querySelectorAll('.mention-item');
+      rows.forEach((row, i) => {
+        const body = row.querySelector('.mention-body');
+        const plus = row.querySelector('span:last-child');
+        if (i === idx) {
+          const open = row.dataset.open === 'true';
+          row.dataset.open = open ? 'false' : 'true';
+          body.classList.toggle('hidden', open);
+          plus.textContent = open ? '+' : '−';
+        }
+      });
     }
 
-    /* Detailpaneeli avamine ja sulgemine */
+    /* =========================================================================
+     * 6. MONOGRAAFIA DETAILPANEEL (Slide-over)
+     * ========================================================================= */
     function openDrawer(id) {
       const ex = EXHIBITS.find(e => e.id === id);
       if (!ex) return;
@@ -1723,133 +2001,136 @@
       const idx = EXHIBITS.findIndex(e => e.id === id);
       const prev = EXHIBITS[(idx - 1 + EXHIBITS.length) % EXHIBITS.length];
       const next = EXHIBITS[(idx + 1) % EXHIBITS.length];
-      const isPlayingHere = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
+      const isPlaying = AudioEngine.currentId === ex.id && AudioEngine.isPlaying;
 
       document.getElementById('drawer-content').innerHTML = `
-        <div class="flex items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-zinc-300">${ex.catalogNo}</span>
-            <span class="font-mono text-[11px] uppercase tracking-wider" style="color:${ex.accent}">${THEME_LABELS[ex.primaryTheme]}</span>
-          </div>
-          <button onclick="closeDrawer()" class="p-2 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition" aria-label="Sulge paneel">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <!-- Ülariba -->
+        <div class="sticky top-0 z-10 px-6 sm:px-9 h-[52px] flex items-center justify-between rule-b backdrop-blur-md"
+             style="background-color: color-mix(in srgb, var(--bg) 92%, transparent);">
+          <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">
+            Eksponaat ${ex.catalogNo} · ${THEME_LABELS[ex.primaryTheme]}
+          </span>
+          <button onclick="closeDrawer()" class="font-mono text-[11px] uppercase tracking-[0.14em] hover:opacity-65 transition" aria-label="Sulge paneel">
+            Sulge ✕
           </button>
         </div>
 
-        <div class="rounded-2xl overflow-hidden border border-white/10 relative aspect-[16/9]">
-          ${renderExhibitArt(ex.id, ex.accent)}
-        </div>
+        <div class="px-6 sm:px-9 pt-8">
+          <!-- Pealkiri ja albumikaas kõrvuti -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <div class="sm:col-span-5">
+              <div class="aspect-square w-full overflow-hidden sleeve-frame">${renderSleeveSVG(ex.id)}</div>
+            </div>
+            <div class="sm:col-span-7 flex flex-col justify-between min-w-0">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--accent);">
+                  ${ex.field} · ${ex.degree}
+                </p>
+                <h2 id="drawer-title" class="font-display text-4xl sm:text-[2.85rem] leading-[0.98] mt-2">
+                  ${ex.name}
+                </h2>
+                <p class="font-serif text-[17px] mt-2" style="color: var(--ink-muted);">
+                  ${ex.band} — <em>„${ex.track}“</em> (${ex.year})
+                </p>
+              </div>
 
-        <div class="mt-6">
-          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
-            ${ex.field} · ${ex.degree}
-          </p>
-          <h2 id="drawer-title" class="font-serif text-3xl sm:text-4xl text-white mt-1 leading-tight">
-            ${ex.name}
-          </h2>
-          <p class="text-sm text-zinc-300 mt-1">
-            ${ex.band} — <em class="font-serif text-base text-[#E5A93C]">„${ex.track}“</em> (${ex.year})
-          </p>
+              <div class="mt-6 pt-5 rule-t">
+                <button onclick="togglePlayExhibit('${ex.id}')"
+                        class="inline-flex items-center gap-2.5 px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] transition"
+                        style="background-color: ${isPlaying ? 'var(--accent)' : 'var(--invert-bg)'}; color: ${isPlaying ? '#F3F0E8' : 'var(--invert-fg)'};">
+                  ${isPlaying
+                    ? `<span>Peata eelkuulamine</span>`
+                    : `<span>▶ ${ex.isMissing ? 'Kuula klaverivisandit' : 'Kuula helisketši'}</span>`
+                  }
+                </button>
+                <p class="font-mono text-[10px] mt-2.5" style="color: var(--ink-faint);">
+                  Originaal: ${ex.fullDuration} · ${ex.radioNote}
+                </p>
+              </div>
+            </div>
+          </div>
 
-          <!-- Peamine kuulamisnupp -->
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <button onclick="togglePlayExhibit('${ex.id}')"
-                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-full ${isPlayingHere ? 'bg-[#E5A93C] text-[#0C0D10]' : 'bg-white hover:bg-[#E5A93C] text-[#0C0D10]'} text-sm font-semibold transition shadow-lg">
-              ${isPlayingHere
-                ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Peata eelkuulamine`
-                : `<svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ${ex.isMissing ? 'Kuula mälestusvisandit' : 'Kuula heliillustratsiooni'}`
-              }
+          <!-- Kaks paralleelset elulugu -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 rule-t rule-b mt-8" style="border-color: var(--rule);">
+            <div class="py-5 sm:pr-6 sm:border-r rule-b sm:border-b-0" style="border-color: var(--rule);">
+              <p class="font-mono text-[10px] uppercase tracking-[0.16em] mb-2" style="color: var(--ink-faint);">I · Labor ja uurimistöö</p>
+              <p class="font-serif text-[15px] leading-relaxed" style="color: var(--ink-muted);">${ex.sciencePath}</p>
+            </div>
+            <div class="py-5 sm:pl-6">
+              <p class="font-mono text-[10px] uppercase tracking-[0.16em] mb-2" style="color: var(--ink-faint);">II · Lava ja helilooming</p>
+              <p class="font-serif text-[15px] leading-relaxed" style="color: var(--ink-muted);">${ex.musicPath}</p>
+            </div>
+          </div>
+
+          <!-- Kuraatori essee -->
+          <div class="mt-8">
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] mb-3" style="color: var(--ink-faint);">Toimetuse kommentaar</p>
+            <p class="font-serif text-[1.08rem] leading-[1.68]">${ex.essayNote}</p>
+          </div>
+
+          ${ex.quote ? `
+            <blockquote class="mt-8 pl-5 py-1 rule-l" style="border-left-color: var(--accent); border-left-width: 2px;">
+              <p class="font-display italic text-3xl leading-[1.12]">„${ex.quote.text}“</p>
+              <footer class="font-mono text-[10px] uppercase tracking-[0.14em] mt-3" style="color: var(--ink-faint);">— ${ex.quote.author}</footer>
+            </blockquote>
+          ` : ''}
+
+          ${ex.isMissing ? `
+            <!-- Arhiiviüleskutse Ernst Öpiku kadunud salvestise jaoks -->
+            <div class="mt-9 p-5 sm:p-6 rule-all" style="background-color: var(--bg-elev);">
+              <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">Arhiiviüleskutse</p>
+              <h3 class="font-display text-2xl sm:text-3xl leading-tight mt-1.5">Kas Sinu koduses fonoteegis leidub Öpiku salvestis?</h3>
+              <p class="font-serif text-[14.5px] mt-2 leading-relaxed" style="color: var(--ink-muted);">
+                1937. aastal ilmus trükis kuus Ernst Öpiku klaveripala, kuid salvestisi ei õnnestunud saate jaoks leida. Jäta vihje (prototüübi demovorm).
+              </p>
+              <form onsubmit="submitOpikTip(event)" class="mt-5 space-y-3">
+                <input id="opik-email" required type="email" placeholder="Sinu e-post"
+                       class="w-full bg-transparent py-2 font-mono text-[12px] rule-b focus:outline-none" style="color: var(--ink);" />
+                <textarea id="opik-note" required rows="2" placeholder="Kus või millisel helikandjal salvestis asub?"
+                          class="w-full bg-transparent py-2 font-mono text-[12px] rule-b focus:outline-none" style="color: var(--ink);"></textarea>
+                <button type="submit" class="mt-1 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition"
+                        style="background-color: var(--invert-bg); color: var(--invert-fg);">
+                  Saada vihje →
+                </button>
+              </form>
+            </div>
+          ` : ''}
+
+          <!-- Eelmine / järgmine eksponaat -->
+          <div class="mt-10 pt-5 rule-t flex items-center justify-between gap-4">
+            <button onclick="openDrawer('${prev.id}')" class="text-left group min-w-0">
+              <span class="block font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">← Eelmine</span>
+              <span class="font-display text-xl group-hover:underline truncate block">${prev.name}</span>
             </button>
-            <span class="font-mono text-[11px] text-zinc-400">
-              Originaal: ${ex.fullDuration}
-            </span>
+            <button onclick="openDrawer('${next.id}')" class="text-right group min-w-0">
+              <span class="block font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">Järgmine →</span>
+              <span class="font-display text-xl group-hover:underline truncate block">${next.name}</span>
+            </button>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-2 font-mono">${ex.radioNote}</p>
-        </div>
-
-        <!-- Kaks elu kõrvuti -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7">
-          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E94C2] mb-2">Labor &amp; uurimistöö</p>
-            <p class="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">${ex.sciencePath}</p>
-          </div>
-          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E5A93C] mb-2">Lava &amp; muusika</p>
-            <p class="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">${ex.musicPath}</p>
-          </div>
-        </div>
-
-        <!-- Kuraatori esseelik kommentaar -->
-        <div class="mt-6 rounded-2xl bg-[#161921] border border-white/10 p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 mb-2">Kuraatori märkus</p>
-          <p class="text-sm text-zinc-200 leading-relaxed">${ex.essayNote}</p>
-        </div>
-
-        ${ex.quote ? `
-          <blockquote class="mt-6 border-l-2 pl-5 py-1" style="border-color:${ex.accent}">
-            <p class="font-serif italic text-xl text-white leading-snug">„${ex.quote.text}“</p>
-            <footer class="font-mono text-[11px] text-zinc-400 mt-2">— ${ex.quote.author}</footer>
-          </blockquote>
-        ` : ''}
-
-        ${ex.isMissing ? `
-          <!-- Öpiku eripaneel: üleskutse kuulajatele -->
-          <div class="mt-7 rounded-2xl bg-[#6E94C2]/10 border border-[#6E94C2]/35 p-5">
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a5c6ec]">Kogukonna üleskutse</p>
-            <h3 class="font-serif text-xl text-white mt-1">Kas Sinu arhiivis leidub Öpiku klaveripalade salvestis?</h3>
-            <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-              1937. aastal ilmus trükis kuus Ernst Öpiku klaveripala, kuid nende salvestisi ei õnnestunud saate jaoks leida. Jäta toimetusele vihje (demo-vorm).
-            </p>
-            <form onsubmit="submitOpikTip(event)" class="mt-4 space-y-2.5">
-              <input id="opik-email" required type="email" placeholder="Sinu e-post"
-                     class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-zinc-500" />
-              <textarea id="opik-note" required rows="2" placeholder="Kus või millisel kujul salvestis asub?"
-                        class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-zinc-500"></textarea>
-              <button type="submit" class="px-4 py-2 rounded-full bg-[#6E94C2] hover:bg-[#82a8d4] text-[#0C0D10] text-xs font-semibold transition">
-                Saada vihje toimetusele
-              </button>
-            </form>
-          </div>
-        ` : ''}
-
-        <!-- Eelmine / järgmine eksponaat -->
-        <div class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
-          <button onclick="openDrawer('${prev.id}')" class="text-left group min-w-0">
-            <span class="block font-mono text-[10px] text-zinc-500">← Eelmine</span>
-            <span class="text-xs sm:text-sm text-zinc-200 group-hover:text-[#E5A93C] truncate block">${prev.name}</span>
-          </button>
-          <button onclick="openDrawer('${next.id}')" class="text-right group min-w-0">
-            <span class="block font-mono text-[10px] text-zinc-500">Järgmine →</span>
-            <span class="text-xs sm:text-sm text-zinc-200 group-hover:text-[#E5A93C] truncate block">${next.name}</span>
-          </button>
         </div>
       `;
 
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
       const drawer = document.getElementById('detail-drawer');
-      const backdrop = document.getElementById('drawer-backdrop');
-      backdrop.classList.remove('hidden');
-      drawer.classList.remove('drawer-exit', 'pointer-events-none');
-      drawer.classList.add('drawer-enter');
+      drawer.dataset.open = 'true';
       drawer.scrollTop = 0;
     }
 
     function closeDrawer() {
       state.activeDrawerId = null;
-      const drawer = document.getElementById('detail-drawer');
       document.getElementById('drawer-backdrop').classList.add('hidden');
-      drawer.classList.remove('drawer-enter');
-      drawer.classList.add('drawer-exit', 'pointer-events-none');
+      document.getElementById('detail-drawer').dataset.open = 'false';
     }
 
     function submitOpikTip(evt) {
       evt.preventDefault();
       const email = document.getElementById('opik-email').value.trim();
       evt.target.reset();
-      showToast(`Aitäh! Vihje (${email}) salvestati prototüübi demovormi.`);
+      showToast(`Aitäh — vihje (${email}) salvestati prototüübi demovormi.`);
     }
 
     /* =========================================================================
-     * 6. MÄNGIJA JUHTIMINE JA REAAALAJAS LAINEKUJU CANVAS
+     * 7. MÄNGIJA JA LAINEKUJU CANVAS
      * ========================================================================= */
     function togglePlayExhibit(id) {
       const ex = EXHIBITS.find(e => e.id === id);
@@ -1859,114 +2140,109 @@
       } else {
         AudioEngine.playExhibit(ex);
       }
-      if (state.activeDrawerId === id) {
-        openDrawer(id);
-      }
-      if (state.view === 'matrix') renderMatrix();
-      if (state.view === 'timeline') renderTimeline();
+      if (state.activeDrawerId === id) openDrawer(id);
     }
 
     function playRelativeTrack(dir) {
-      const list = EXHIBITS;
-      const curIdx = list.findIndex(e => e.id === AudioEngine.currentId);
-      const nextIdx = curIdx === -1 ? 0 : (curIdx + dir + list.length) % list.length;
-      const next = list[nextIdx];
+      const curIdx = EXHIBITS.findIndex(e => e.id === AudioEngine.currentId);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + dir + EXHIBITS.length) % EXHIBITS.length;
+      const next = EXHIBITS[nextIdx];
       AudioEngine.playExhibit(next);
       if (state.activeDrawerId) openDrawer(next.id);
-      if (state.view === 'matrix') renderMatrix();
-      if (state.view === 'timeline') renderTimeline();
     }
 
     function updatePlayerUI() {
       const ex = EXHIBITS.find(e => e.id === AudioEngine.currentId);
-      const trackEl = document.getElementById('player-track');
-      const artistEl = document.getElementById('player-artist');
-      const disc = document.getElementById('player-disc');
-      const discCenter = document.getElementById('player-disc-center');
       const playSvg = AudioEngine.isPlaying
-        ? `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`
+        ? `<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>`
         : `<path d="M8 5v14l11-7z"/>`;
-
       document.getElementById('play-icon').innerHTML = playSvg;
-      document.getElementById('m-btn-play').innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">${playSvg}</svg>`;
 
       if (ex) {
-        trackEl.textContent = `„${ex.track}“`;
-        artistEl.textContent = `${ex.name} · ${ex.field}`;
-        discCenter.style.backgroundColor = ex.accent;
+        document.getElementById('player-thumb').innerHTML = renderSleeveSVG(ex.id, true);
+        document.getElementById('player-track').textContent = `„${ex.track}“`;
+        document.getElementById('player-artist').textContent = `${ex.name} · ${AudioEngine.isPlaying ? 'MÄNGIB' : 'PAUS'}`;
         document.getElementById('time-total').textContent = formatTime(ex.demoDuration);
-      }
-
-      if (AudioEngine.isPlaying) {
-        disc.classList.remove('spin-paused');
-        disc.classList.add('spin-slow');
-      } else {
-        disc.classList.remove('spin-slow');
-        disc.classList.add('spin-paused');
       }
     }
 
     function updatePlayerProgressUI() {
       const pct = AudioEngine.duration > 0 ? Math.min(100, (AudioEngine.elapsed / AudioEngine.duration) * 100) : 0;
-      document.getElementById('progress-overlay').style.width = `${pct}%`;
+      document.getElementById('progress-line').style.width = `${pct}%`;
+      document.getElementById('m-progress-line').style.width = `${pct}%`;
       document.getElementById('time-current').textContent = formatTime(AudioEngine.elapsed);
     }
 
-    /* Responsiivne lainekuju canvas (kohandub akna suuruse muutmisega) */
+    /* Brauni stiilis täpne lainekuju canvas */
     const waveCanvas = document.getElementById('waveform-canvas');
     const waveCtx = waveCanvas.getContext('2d');
     let animPhase = 0;
 
     function resizeWaveCanvas() {
       const rect = waveCanvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
       const dpr = window.devicePixelRatio || 1;
-      waveCanvas.width = Math.max(100, Math.floor(rect.width * dpr));
-      waveCanvas.height = Math.max(24, Math.floor(rect.height * dpr));
+      waveCanvas.width = Math.floor(rect.width * dpr);
+      waveCanvas.height = Math.floor(rect.height * dpr);
       waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function animateWaveform() {
       const rect = waveCanvas.parentElement.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      waveCtx.clearRect(0, 0, w, h);
+      if (rect.width > 10) {
+        const w = rect.width;
+        const h = rect.height;
+        const styles = getComputedStyle(document.documentElement);
+        const inkCol = styles.getPropertyValue('--ink').trim() || '#141413';
+        const accentCol = styles.getPropertyValue('--accent').trim() || '#CC3A21';
+        const pct = AudioEngine.duration > 0 ? AudioEngine.elapsed / AudioEngine.duration : 0;
 
-      const ex = EXHIBITS.find(e => e.id === AudioEngine.currentId);
-      const strokeColor = ex ? ex.accent : '#E5A93C';
-      const bars = Math.max(28, Math.floor(w / 6));
-      const step = w / bars;
-      let values = null;
+        waveCtx.clearRect(0, 0, w, h);
 
-      if (AudioEngine.isPlaying && AudioEngine.analyser) {
-        try { values = AudioEngine.analyser.getValue(); } catch (_) { values = null; }
-      }
+        // Keskjoon
+        waveCtx.strokeStyle = styles.getPropertyValue('--rule').trim();
+        waveCtx.lineWidth = 1;
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, h / 2);
+        waveCtx.lineTo(w, h / 2);
+        waveCtx.stroke();
 
-      animPhase += AudioEngine.isPlaying ? 0.14 : 0.025;
-      for (let i = 0; i < bars; i++) {
-        let amp = 0.12;
-        if (AudioEngine.isPlaying) {
-          if (values && values.length > 0) {
-            const sample = values[Math.floor((i / bars) * values.length)] || 0;
-            amp = Math.min(0.95, 0.14 + Math.abs(sample) * 2.8 + Math.abs(Math.sin(animPhase + i * 0.35)) * 0.18);
-          } else {
-            amp = 0.18 + Math.abs(Math.sin(animPhase + i * 0.42)) * 0.65;
-          }
-        } else {
-          amp = 0.12 + Math.abs(Math.sin(i * 0.55)) * 0.16;
+        const bars = Math.max(40, Math.floor(w / 5));
+        const step = w / bars;
+        let values = null;
+        if (AudioEngine.isPlaying && AudioEngine.analyser) {
+          try { values = AudioEngine.analyser.getValue(); } catch (_) { values = null; }
         }
-        const barH = Math.max(2, amp * (h - 6));
-        const x = i * step + 1;
-        const y = (h - barH) / 2;
-        waveCtx.fillStyle = AudioEngine.isPlaying ? strokeColor : 'rgba(255,255,255,0.22)';
-        waveCtx.globalAlpha = AudioEngine.isPlaying ? 0.85 : 0.5;
-        waveCtx.fillRect(x, y, Math.max(2, step - 2.5), barH);
+
+        animPhase += AudioEngine.isPlaying ? 0.14 : 0.015;
+        for (let i = 0; i < bars; i++) {
+          let amp = 0.08 + Math.abs(Math.sin(i * 0.48)) * 0.16;
+          if (AudioEngine.isPlaying) {
+            if (values && values.length) {
+              const s = values[Math.floor((i / bars) * values.length)] || 0;
+              amp = Math.min(0.92, 0.12 + Math.abs(s) * 2.5 + Math.abs(Math.sin(animPhase + i * 0.35)) * 0.18);
+            } else {
+              amp = 0.16 + Math.abs(Math.sin(animPhase + i * 0.4)) * 0.62;
+            }
+          }
+          const barH = Math.max(2, amp * (h - 6));
+          const x = Math.round(i * step) + 0.5;
+          const passed = i / bars <= pct;
+          waveCtx.strokeStyle = passed ? accentCol : inkCol;
+          waveCtx.globalAlpha = passed ? 0.9 : (AudioEngine.isPlaying ? 0.35 : 0.22);
+          waveCtx.lineWidth = 1.4;
+          waveCtx.beginPath();
+          waveCtx.moveTo(x, (h - barH) / 2);
+          waveCtx.lineTo(x, (h + barH) / 2);
+          waveCtx.stroke();
+        }
+        waveCtx.globalAlpha = 1;
       }
-      waveCtx.globalAlpha = 1;
       requestAnimationFrame(animateWaveform);
     }
 
     /* =========================================================================
-     * 7. GIIDITUUR (Esselist lugu rännakuna läbiv režiim)
+     * 8. GIIDITUUR JA TEEMA LÜLITI
      * ========================================================================= */
     function startTour() {
       state.tourActive = true;
@@ -1978,7 +2254,7 @@
     function loadTourStop(index) {
       state.tourIndex = (index + TOUR_STOPS.length) % TOUR_STOPS.length;
       const stop = TOUR_STOPS[state.tourIndex];
-      document.getElementById('tour-step-label').textContent = `Kuraatori rännak · Peatus ${state.tourIndex + 1} / ${TOUR_STOPS.length}`;
+      document.getElementById('tour-step-label').textContent = `Rännak · Peatus 0${state.tourIndex + 1} / 0${TOUR_STOPS.length}`;
       document.getElementById('tour-step-title').textContent = stop.title;
       const ex = EXHIBITS.find(e => e.id === stop.id);
       if (ex) {
@@ -1990,11 +2266,19 @@
     function exitTour() {
       state.tourActive = false;
       document.getElementById('tour-banner').classList.add('hidden');
-      showToast('Kuraatori rännak lõpetatud. Võid vabalt eksponaate uurida.');
+      showToast('Kuraatori rännak lõpetatud.');
+    }
+
+    function toggleColorTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Paber' : 'Öö';
     }
 
     /* =========================================================================
-     * 8. VAADETE VAHETUS JA SÜNDMUSKUULARID
+     * 9. NAVIGATSIOON JA SÜNDMUSKUULARID
      * ========================================================================= */
     function switchView(viewName) {
       state.view = viewName;
@@ -2002,17 +2286,12 @@
       document.getElementById('view-matrix').classList.toggle('hidden', viewName !== 'matrix');
       document.getElementById('view-timeline').classList.toggle('hidden', viewName !== 'timeline');
       document.getElementById('filter-bar').classList.toggle('hidden', viewName === 'timeline');
+      document.getElementById('layout-toggle').classList.toggle('hidden', viewName !== 'gallery');
 
       document.querySelectorAll('.view-tab').forEach(btn => {
-        const active = btn.dataset.view === viewName;
-        btn.className = active
-          ? btn.className.replace(/text-zinc-300|hover:text-white/g, '').trim() + ' bg-white text-black'
-          : btn.className.replace(/bg-white|text-black/g, '').trim() + ' text-zinc-300 hover:text-white';
+        btn.dataset.active = btn.dataset.view === viewName ? 'true' : 'false';
       });
-
-      if (viewName === 'gallery') renderGallery();
-      if (viewName === 'matrix') renderMatrix();
-      if (viewName === 'timeline') renderTimeline();
+      refreshActiveView();
     }
 
     function setupEventListeners() {
@@ -2021,44 +2300,43 @@
         btn.addEventListener('click', () => switchView(btn.dataset.view));
       });
 
+      // Ruudustik / Indeks
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.layoutMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            b.dataset.active = b.dataset.mode === state.layoutMode ? 'true' : 'false';
+          });
+          renderGallery();
+        });
+      });
+
       // Teemafiltrid
       document.querySelectorAll('.theme-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           state.theme = chip.dataset.theme;
           document.querySelectorAll('.theme-chip').forEach(c => {
-            const active = c.dataset.theme === state.theme;
-            c.classList.toggle('bg-white', active);
-            c.classList.toggle('text-[#0C0D10]', active);
-            c.classList.toggle('border-white/25', active);
-            c.classList.toggle('bg-white/[0.04]', !active);
-            c.classList.toggle('text-zinc-300', !active);
-            c.classList.toggle('border-white/10', !active);
+            c.dataset.active = c.dataset.theme === state.theme ? 'true' : 'false';
           });
-          if (state.view === 'gallery') renderGallery();
-          if (state.view === 'matrix') renderMatrix();
+          refreshActiveView();
         });
       });
 
-      // Piirkonna filter
+      // Piirkond
       document.querySelectorAll('.region-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           state.region = chip.dataset.region;
           document.querySelectorAll('.region-chip').forEach(c => {
-            const active = c.dataset.region === state.region;
-            c.classList.toggle('bg-white/15', active);
-            c.classList.toggle('text-white', active);
-            c.classList.toggle('text-zinc-400', !active);
+            c.dataset.active = c.dataset.region === state.region ? 'true' : 'false';
           });
-          if (state.view === 'gallery') renderGallery();
-          if (state.view === 'matrix') renderMatrix();
+          refreshActiveView();
         });
       });
 
-      // Otsing
+      // Otsing & taastamine
       document.getElementById('search-input').addEventListener('input', e => {
         state.search = e.target.value;
-        if (state.view === 'gallery') renderGallery();
-        if (state.view === 'matrix') renderMatrix();
+        refreshActiveView();
       });
 
       document.getElementById('reset-filters').addEventListener('click', () => {
@@ -2066,29 +2344,33 @@
         state.region = 'all';
         state.search = '';
         document.getElementById('search-input').value = '';
-        document.querySelector('.theme-chip[data-theme="all"]').click();
-        document.querySelector('.region-chip[data-region="all"]').click();
+        document.querySelectorAll('.theme-chip').forEach(c => c.dataset.active = c.dataset.theme === 'all' ? 'true' : 'false');
+        document.querySelectorAll('.region-chip').forEach(c => c.dataset.active = c.dataset.region === 'all' ? 'true' : 'false');
+        refreshActiveView();
       });
 
-      // Mängija nupud
+      // Teema lüliti (Paber / Ööstuudio)
+      document.getElementById('btn-theme-toggle').addEventListener('click', toggleColorTheme);
+
+      // Helipult
       const onPlayClick = () => {
-        if (!AudioEngine.currentId) {
-          AudioEngine.playExhibit(EXHIBITS[0]);
-        } else {
-          togglePlayExhibit(AudioEngine.currentId);
-        }
+        if (!AudioEngine.currentId) AudioEngine.playExhibit(EXHIBITS[0]);
+        else togglePlayExhibit(AudioEngine.currentId);
       };
       document.getElementById('btn-play').addEventListener('click', onPlayClick);
-      document.getElementById('m-btn-play').addEventListener('click', onPlayClick);
       document.getElementById('btn-prev').addEventListener('click', () => playRelativeTrack(-1));
-      document.getElementById('m-btn-prev').addEventListener('click', () => playRelativeTrack(-1));
       document.getElementById('btn-next').addEventListener('click', () => playRelativeTrack(1));
-      document.getElementById('m-btn-next').addEventListener('click', () => playRelativeTrack(1));
       document.getElementById('player-open-card').addEventListener('click', () => {
         openDrawer(AudioEngine.currentId || EXHIBITS[0].id);
       });
 
-      // Helitugevus & vaigistus
+      // Lainekuju klikitav kerimine
+      document.getElementById('waveform-container').addEventListener('click', e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        AudioEngine.seekFraction((e.clientX - rect.left) / rect.width);
+      });
+
+      // Helitugevus
       document.getElementById('volume-slider').addEventListener('input', e => {
         AudioEngine.muted = false;
         AudioEngine.setVolume(parseFloat(e.target.value));
@@ -2100,13 +2382,8 @@
           : `<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/>`;
       });
 
-      // Drawer sulgemine taustalt
+      // Drawer ja tuur
       document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
-      document.getElementById('mc-close').addEventListener('click', () => {
-        document.getElementById('mention-card').classList.add('hidden');
-      });
-
-      // Giidituur
       document.getElementById('btn-start-tour').addEventListener('click', startTour);
       document.getElementById('tour-prev').addEventListener('click', () => loadTourStop(state.tourIndex - 1));
       document.getElementById('tour-next').addEventListener('click', () => loadTourStop(state.tourIndex + 1));
@@ -2130,11 +2407,10 @@
         }
       });
 
-      // Akna suuruse muutmisel lainekuju canvas uueks
       window.addEventListener('resize', resizeWaveCanvas);
     }
 
-    /* Käivitamine pärast lehe laadimist */
+    /* Rakenduse käivitus pärast akna laadimist */
     window.onload = function () {
       try {
         renderGallery();

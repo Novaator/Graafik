@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magistritöölaadse uurimuse tööaeg ja arvestuslik kulu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict ERR Novaator static reset: Fira Sans Condensed 400 everywhere, no bold, default cursor */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      cursor: default;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Visually hidden helper for semantic caption */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Main compact white card container for iframe embedding */
+    .err-card {
+      max-width: 670px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      padding: 18px 20px 14px 20px;
+      box-sizing: border-box;
+    }
+
+    /* Header typography */
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      font-weight: 400;
+      margin: 0 0 4px 0;
+    }
+
+    .err-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+      font-weight: 400;
+      margin: 0 0 14px 0;
+    }
+
+    /* Semantic HTML table with uniform horizontal alignment across all rows */
+    .err-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .err-table col.col-role {
+      width: 32%;
+    }
+
+    .err-table col.col-time {
+      width: 34%;
+    }
+
+    .err-table col.col-cost {
+      width: 34%;
+    }
+
+    /* Table header */
+    .err-table thead tr {
+      border-bottom: 1px solid #cfd6dc;
+    }
+
+    .err-table thead th {
+      font-size: 10pt;
+      line-height: 1.2;
+      color: #4a525a;
+      font-weight: 400;
+      padding: 0 10px 8px 10px;
+      vertical-align: bottom;
+    }
+
+    .err-table thead th:first-child {
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    .err-table thead th:last-child {
+      padding-right: 8px;
+    }
+
+    .err-table thead th.col-right {
+      text-align: right;
+    }
+
+    /* Inline header legend swatch tied to each metric column */
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-time {
+      background-color: #5B82A6;
+    }
+
+    .swatch-cost {
+      background-color: #C99A3B;
+    }
+
+    /* Data rows */
+    .err-table tbody tr {
+      border-bottom: 1px solid #e6eaee;
+    }
+
+    .err-table tbody th,
+    .err-table tbody td {
+      padding: 11px 10px;
+      vertical-align: middle;
+      font-weight: 400;
+    }
+
+    .err-table tbody th {
+      text-align: left;
+      font-size: 11pt;
+      line-height: 1.2;
+      color: #181c20;
+      padding-left: 8px;
+    }
+
+    .err-table tbody td {
+      text-align: right;
+      vertical-align: top;
+    }
+
+    .err-table tbody td:last-child {
+      padding-right: 8px;
+    }
+
+    .val-text {
+      display: block;
+      font-size: 10.5pt;
+      line-height: 1.2;
+      color: #181c20;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    /* Thicker right-aligned proportional horizontal bar track (9px) */
+    .bar-track {
+      width: 100%;
+      height: 9px;
+      background-color: #edf0f3;
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      height: 9px;
+      border-radius: 2px;
+      min-width: 3px;
+      flex-shrink: 0;
+    }
+
+    .bar-time {
+      background-color: #5B82A6;
+    }
+
+    .bar-cost {
+      background-color: #C99A3B;
+    }
+
+    /* Total row ("Kokku") */
+    .err-table tfoot tr.total-row {
+      background-color: #f6f7f4;
+      border-bottom: 3px solid #C99A3B;
+    }
+
+    .err-table tfoot tr.total-row th,
+    .err-table tfoot tr.total-row td {
+      padding: 11px 10px 12px 10px;
+      font-weight: 400;
+      vertical-align: middle;
+    }
+
+    .err-table tfoot tr.total-row th {
+      text-align: left;
+      font-size: 11.5pt;
+      line-height: 1.2;
+      color: #181c20;
+      padding-left: 8px;
+    }
+
+    .err-table tfoot tr.total-row td {
+      text-align: right;
+      vertical-align: top;
+    }
+
+    .err-table tfoot tr.total-row td:last-child {
+      padding-right: 8px;
+    }
+
+    .total-val-text {
+      display: block;
+      font-size: 11.5pt;
+      line-height: 1.2;
+      color: #181c20;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    .bar-total-time {
+      background-color: #3E5F7E;
+    }
+
+    .bar-total-cost {
+      background-color: #A87E26;
+    }
+
+    /* Footer */
+    .err-footer {
+      margin: 12px 0 0 0;
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      font-weight: 400;
+    }
+
+    /* Responsive safety for narrow screens under 460px */
+    @media (max-width: 460px) {
+      .err-card {
+        padding: 14px 12px 12px 12px;
+      }
+
+      .err-table thead th {
+        font-size: 9.5pt;
+        padding: 0 6px 7px 6px;
+      }
+
+      .err-table thead th:first-child {
+        padding-left: 5px;
+      }
+
+      .err-table thead th:last-child {
+        padding-right: 5px;
+      }
+
+      .err-table tbody th,
+      .err-table tbody td {
+        padding: 10px 6px;
+      }
+
+      .err-table tbody th {
+        font-size: 10pt;
+        padding-left: 5px;
+      }
+
+      .err-table tbody td:last-child {
+        padding-right: 5px;
+      }
+
+      .val-text {
+        font-size: 9.5pt;
+        margin-bottom: 5px;
+      }
+
+      .err-table tfoot tr.total-row th,
+      .err-table tfoot tr.total-row td {
+        padding: 10px 6px 11px 6px;
+      }
+
+      .err-table tfoot tr.total-row th {
+        font-size: 10.5pt;
+        padding-left: 5px;
+      }
+
+      .err-table tfoot tr.total-row td:last-child {
+        padding-right: 5px;
+      }
+
+      .total-val-text {
+        font-size: 10pt;
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="err-card" role="region" aria-label="Magistritöölaadse uurimuse tööaeg ja arvestuslik kulu">
+    <h1 class="err-title">Magistritöölaadse uurimuse tööaeg ja arvestuslik kulu</h1>
+    <p class="err-subtitle">Mudelarvutus inimtöö ja kulude jaotumisest osaliste lõikes</p>
+
+    <table class="err-table" aria-label="Tööaja ja arvestusliku kulu jaotus osaliste kaupa">
+      <caption class="sr-only">Magistritöölaadse uurimuse tööaeg ja arvestuslik kulu osaliste lõikes (kokku 833 tundi ja 14 350 eurot)</caption>
+      <colgroup>
+        <col class="col-role" />
+        <col class="col-time" />
+        <col class="col-cost" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Osaline</th>
+          <th scope="col" class="col-right">
+            <span class="th-inner">
+              <span class="swatch swatch-time" aria-hidden="true"></span>
+              <span>Tööaeg</span>
+            </span>
+          </th>
+          <th scope="col" class="col-right">
+            <span class="th-inner">
+              <span class="swatch swatch-cost" aria-hidden="true"></span>
+              <span>Arvestuslik kulu</span>
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Magistrant</th>
+          <td>
+            <span class="val-text">780 tundi</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-time" style="width: 93.64%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="val-text">11 700 eurot</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-cost" style="width: 81.53%;"></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Juhendaja</th>
+          <td>
+            <span class="val-text">40 tundi</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-time" style="width: 4.80%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="val-text">2000 eurot</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-cost" style="width: 13.94%;"></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Retsensent</th>
+          <td>
+            <span class="val-text">8 tundi</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-time" style="width: 0.96%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="val-text">400 eurot</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-cost" style="width: 2.79%;"></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Kaitsmiskomisjon</th>
+          <td>
+            <span class="val-text">5 inimtundi</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-time" style="width: 0.60%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="val-text">250 eurot</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-cost" style="width: 1.74%;"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="total-row">
+          <th scope="row">Kokku</th>
+          <td>
+            <span class="total-val-text">833 tundi</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-total-time" style="width: 100%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="total-val-text">14 350 eurot</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill bar-total-cost" style="width: 100%;"></div>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p class="err-footer">Ridade ribad näitavad iga osalise osakaalu kogumahust (833 tundi ja 14 350 eurot). Mudelarvutus, mitte mõõtmine.</p>
+  </section>
+</body>
+</html>

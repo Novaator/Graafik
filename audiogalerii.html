@@ -190,12 +190,20 @@
       filter: contrast(1.06) saturate(0.95) sepia(0.02);
     }
     .card-play {
+      color: var(--ink);
+      background-color: transparent;
+      border: 1px solid var(--rule-strong);
       transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
+    .card-play[data-playing="true"] {
+      color: #F3F0E8;
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
     .card-play:hover {
-      background-color: var(--ink) !important;
-      color: var(--bg) !important;
-      border-color: var(--ink) !important;
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
     /* Indeksitabel */
@@ -1769,19 +1777,6 @@
             <div>
               <div class="sleeve-wrap aspect-square mb-1.5 rule-all">
                 ${renderPortraitMedia(ex, false)}
-                ${ex.youtubeId ? `
-                  <button type="button"
-                          onclick="event.stopPropagation(); AudioEngine.playExhibit('${ex.id}')"
-                          class="card-play absolute bottom-3 right-3 px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] rule-all"
-                          style="background-color: var(--bg-elevated); color: var(--ink);">
-                    ${playing ? 'Peata ■' : 'Kuula ▶'}
-                  </button>
-                ` : `
-                  <span class="absolute bottom-3 right-3 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] rule-all"
-                        style="background-color: var(--bg-elevated); color: var(--ink-faint);">
-                    Video puudub
-                  </span>
-                `}
               </div>
               <p class="font-mono text-[8.5px] tracking-[0.06em] mb-3 truncate text-right" style="color: var(--ink-faint);">
                 Foto: ${escapeHtml(ex.photoCredit)}
@@ -1800,9 +1795,21 @@
                 ${escapeHtml(ex.lead)}
               </p>
             </div>
-            <div class="mt-4 pt-3 rule-t flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.1em]" style="color: var(--ink-faint);">
-              <span>${escapeHtml(ex.span)}</span>
-              <span>Ava kaart →</span>
+            <div class="mt-4 pt-3 rule-t flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.1em]" style="color: var(--ink-faint);">
+              <span class="truncate">${escapeHtml(ex.span)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                ${ex.youtubeId ? `
+                  <button type="button"
+                          data-playing="${playing ? 'true' : 'false'}"
+                          onclick="event.stopPropagation(); AudioEngine.playExhibit('${ex.id}')"
+                          class="card-play px-2.5 py-1.5 leading-none">
+                    ${playing ? 'Peata ■' : 'Kuula ▶'}
+                  </button>
+                ` : `
+                  <span class="text-[9px]" style="color: var(--ink-faint);">Video puudub</span>
+                `}
+                <span aria-hidden="true">→</span>
+              </div>
             </div>
           </article>
         `;
@@ -1851,7 +1858,10 @@
         const isPlaying = AudioEngine.isPlaying && AudioEngine.currentId === card.dataset.id;
         card.dataset.playing = isPlaying ? 'true' : 'false';
         const btn = card.querySelector('.card-play');
-        if (btn) btn.textContent = isPlaying ? 'Peata ■' : 'Kuula ▶';
+        if (btn) {
+          btn.textContent = isPlaying ? 'Peata ■' : 'Kuula ▶';
+          btn.dataset.playing = isPlaying ? 'true' : 'false';
+        }
       });
       document.querySelectorAll('.index-row').forEach(row => {
         const isPlaying = AudioEngine.isPlaying && AudioEngine.currentId === row.dataset.id;

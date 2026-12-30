@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sissenõudmiskulude nõuete tulemused kümne aktiivseima kohtuniku lõikes</title>
+  <!-- Google Fonts: Fira Sans Condensed (ainult regulaarne kaal 400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* Baas- ja lähtestusreeglid: kõikjal font-weight: 400 */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+    }
+
+    html, body {
+      background: transparent;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ERR-i stiiliraamatu kohane kaart */
+    .err-card {
+      position: relative;
+      width: 100%;
+      max-width: 670px;
+      background: #ffffff;
+      border: 1px solid #dfe4e8;
+      border-radius: 6px;
+      padding: 14px 16px 12px;
+      overflow: hidden;
+    }
+
+    /* Päis */
+    .err-header {
+      margin-bottom: 8px;
+    }
+
+    .err-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin-bottom: 2px;
+    }
+
+    .err-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+    }
+
+    /* Legend */
+    .err-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 10.5pt;
+      line-height: 1.2;
+      color: #181c20;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Diagrammi read */
+    .chart-body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 194px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    /* Kokkuvõtterida */
+    .chart-row.is-summary {
+      margin-top: 2px;
+      padding: 5px 6px 3px;
+      margin-left: -6px;
+      margin-right: -6px;
+      border-top: 1px solid #d5dce2;
+      background-color: #f4f6f8;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .row-label {
+      font-size: 10.5pt;
+      line-height: 1.15;
+      color: #181c20;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-label .row-count {
+      font-size: 9.5pt;
+      color: #636c75;
+      margin-left: 4px;
+    }
+
+    /* Horisontaalne 100% riba */
+    .bar-track {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 20px;
+      border-radius: 2px;
+      overflow: hidden;
+      background-color: #eef1f4;
+    }
+
+    .chart-row.is-summary .bar-track {
+      height: 22px;
+    }
+
+    .bar-seg {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-right: 1px solid rgba(255, 255, 255, 0.55);
+      transition: opacity 0.16s ease, filter 0.16s ease;
+      outline: none;
+      user-select: none;
+    }
+
+    .bar-seg:last-child {
+      border-right: none;
+    }
+
+    .bar-seg:focus-visible {
+      box-shadow: inset 0 0 0 2px #181c20;
+      z-index: 2;
+    }
+
+    /* Sama rea teiste osade tuhmumine */
+    .bar-track.has-active .bar-seg:not(.is-active) {
+      opacity: 0.56;
+    }
+
+    .bar-track.has-active .bar-seg.is-active {
+      filter: brightness(1.03);
+    }
+
+    .seg-label {
+      font-size: 9pt;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* X-telg */
+    .axis-row {
+      display: grid;
+      grid-template-columns: 194px minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 5px;
+      margin-bottom: 8px;
+    }
+
+    .x-axis {
+      position: relative;
+      height: 16px;
+      border-top: 1px solid #d5dce2;
+    }
+
+    .x-tick {
+      position: absolute;
+      top: 3px;
+      font-size: 9.5pt;
+      color: #636c75;
+      line-height: 1;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .x-tick.is-first {
+      transform: translateX(0);
+    }
+
+    .x-tick.is-last {
+      transform: translateX(-100%);
+    }
+
+    .x-tick::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 1px;
+      height: 3px;
+      background-color: #b8c2cc;
+      transform: translateX(-50%);
+    }
+
+    .x-tick.is-first::before {
+      left: 0;
+      transform: none;
+    }
+
+    .x-tick.is-last::before {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    /* Jalus */
+    .err-footer {
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      border-top: 1px solid #eef1f4;
+      padding-top: 7px;
+    }
+
+    /* Moodne hele hüpikaken (tooltip) */
+    .err-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid #d8e0e7;
+      border-radius: 8px;
+      padding: 8px 11px;
+      box-shadow:
+        0 2px 6px rgba(24, 28, 32, 0.06),
+        0 8px 20px rgba(24, 28, 32, 0.11);
+      min-width: 205px;
+      max-width: 256px;
+      color: #181c20;
+    }
+
+    .err-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tt-header {
+      font-size: 10.5pt;
+      line-height: 1.2;
+      color: #181c20;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #eaedf0;
+    }
+
+    .tt-total {
+      display: block;
+      font-size: 9pt;
+      color: #636c75;
+      margin-top: 1px;
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 9.5pt;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .tt-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #181c20;
+    }
+
+    .tt-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tt-pct {
+      font-size: 10.5pt;
+      color: #181c20;
+      white-space: nowrap;
+    }
+
+    .tt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9pt;
+      color: #4a525a;
+      margin-top: 2px;
+    }
+
+    .tt-diff {
+      color: #636c75;
+      white-space: nowrap;
+    }
+
+    .tt-note {
+      margin-top: 4px;
+      padding-top: 3px;
+      border-top: 1px dashed #e2e8ee;
+      font-size: 8.5pt;
+      line-height: 1.25;
+      color: #636c75;
+    }
+
+    /* Mobiilne kohanduvus */
+    @media (max-width: 520px) {
+      .err-card {
+        padding: 12px 10px 10px;
+      }
+
+      .err-title {
+        font-size: 13.5pt;
+      }
+
+      .err-subtitle {
+        font-size: 11pt;
+      }
+
+      .chart-row,
+      .axis-row {
+        grid-template-columns: 128px minmax(0, 1fr);
+        gap: 7px;
+      }
+
+      .row-label {
+        font-size: 9.5pt;
+        white-space: normal;
+      }
+
+      .row-label .row-count {
+        font-size: 8.5pt;
+        margin-left: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="err-card" id="errCard" role="region" aria-label="Sissenõudmiskulude nõuete tulemused kümne aktiivseima kohtuniku lõikes">
+    <header class="err-header">
+      <h1 class="err-title">Sissenõudmiskulude nõuete tulemused kümne aktiivseima kohtuniku lõikes</h1>
+      <p class="err-subtitle">Tabel 4: kümme enim lahendeid teinud Eesti kohtunikku (1 606 lahendit)</p>
+    </header>
+
+    <div class="err-legend" id="errLegend" aria-label="Diagrammi legend"></div>
+
+    <div class="chart-body" id="chartBody"></div>
+
+    <div class="axis-row" aria-hidden="true">
+      <div></div>
+      <div class="x-axis" id="xAxis"></div>
+    </div>
+
+    <footer class="err-footer">
+      Allikas: esimese astme lahendite analüüs (tabel 4). Esikümme tegi 1 606 lahendit (38,3% koguarvust 4 189). Väga kitsaste segmentide sildid peidab graafik loetavuse huvides; liigu kursoriga ribaosale, et näha täpset protsenti, lahendite arvu ja vahet keskmisest.
+    </footer>
+
+    <!-- Dünaamiline hüpikaken kaardi sees -->
+    <div class="err-tooltip" id="errTooltip" role="tooltip" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Kategooriad ja ERR-i stiiliraamatu murtud värvipalett
+      const categories = [
+        { label: 'Nõue rahuldati', color: '#2E7464', textColor: '#FFFFFF' },
+        { label: 'Nõue rahuldati osaliselt', color: '#DFAC63', textColor: '#181C20' },
+        { label: 'Nõuet ei rahuldatud', color: '#AD4747', textColor: '#FFFFFF' }
+      ];
+
+      // Esikümne kaalutud keskmine võrdluseks
+      const avgPct = [60.6, 19.4, 20.1];
+
+      // Algandmed (Tabel 4)
+      const rows = [
+        { name: 'Kohtunik 1 (Harju Maakohus)', short: 'Kohtunik 1 (Harju)', total: 289, pct: [3.5, 28.4, 68.2], counts: [10, 82, 197], rawSum: 100.1, isSummary: false },
+        { name: 'Kohtunik 2 (Viru Maakohus)', short: 'Kohtunik 2 (Viru)', total: 224, pct: [37.9, 49.6, 12.5], counts: [85, 111, 28], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 3 (Viru Maakohus)', short: 'Kohtunik 3 (Viru)', total: 217, pct: [100.0, 0.0, 0.0], counts: [217, 0, 0], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 4 (Viru Maakohus)', short: 'Kohtunik 4 (Viru)', total: 178, pct: [94.4, 0.6, 5.1], counts: [168, 1, 9], rawSum: 100.1, isSummary: false },
+        { name: 'Kohtunik 5 (Pärnu Maakohus)', short: 'Kohtunik 5 (Pärnu)', total: 137, pct: [97.8, 1.5, 0.7], counts: [134, 2, 1], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 6 (Tartu Maakohus)', short: 'Kohtunik 6 (Tartu)', total: 133, pct: [63.9, 24.8, 11.3], counts: [85, 33, 15], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 7 (Harju Maakohus)', short: 'Kohtunik 7 (Harju)', total: 117, pct: [86.3, 7.7, 6.0], counts: [101, 9, 7], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 8 (Pärnu Maakohus)', short: 'Kohtunik 8 (Pärnu)', total: 108, pct: [31.5, 31.5, 37.0], counts: [34, 34, 40], rawSum: 100.0, isSummary: false },
+        { name: 'Kohtunik 9 (Viru Maakohus)', short: 'Kohtunik 9 (Viru)', total: 102, pct: [42.2, 36.3, 21.6], counts: [43, 37, 22], rawSum: 100.1, isSummary: false },
+        { name: 'Kohtunik 10 (Viru Maakohus)', short: 'Kohtunik 10 (Viru)', total: 101, pct: [95.0, 2.0, 3.0], counts: [96, 2, 3], rawSum: 100.0, isSummary: false },
+        { name: 'Esikümne keskmine (kaalutud)', short: 'Esikümne keskmine', total: 1606, pct: [60.6, 19.4, 20.1], counts: [973, 311, 322], rawSum: 100.1, isSummary: true }
+      ];
+
+      const cardEl = document.getElementById('errCard');
+      const legendEl = document.getElementById('errLegend');
+      const bodyEl = document.getElementById('chartBody');
+      const axisEl = document.getElementById('xAxis');
+      const tooltipEl = document.getElementById('errTooltip');
+
+      function formatInt(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function formatPct(num, trimWhole) {
+        if (trimWhole && Math.abs(num - 100) < 0.01) return '100%';
+        if (trimWhole && Math.abs(num) < 0.01) return '0%';
+        return num.toFixed(1).replace('.', ',') + '%';
+      }
+
+      function formatDiff(val, avg, isSummary) {
+        if (isSummary) return 'Kaalutud keskmine';
+        const diff = Math.round((val - avg) * 10) / 10;
+        if (Math.abs(diff) < 0.05) return 'keskmise tasemel';
+        const sign = diff > 0 ? '+' : '−';
+        return sign + Math.abs(diff).toFixed(1).replace('.', ',') + ' pp keskmisest';
+      }
+
+      // Legend
+      categories.forEach(function (cat) {
+        const item = document.createElement('span');
+        item.className = 'legend-item';
+        item.innerHTML =
+          '<span class="legend-swatch" style="background-color:' + cat.color + ';"></span>' +
+          '<span>' + cat.label + '</span>';
+        legendEl.appendChild(item);
+      });
+
+      // X-telg (0%–100%)
+      [0, 20, 40, 60, 80, 100].forEach(function (tick, idx, arr) {
+        const el = document.createElement('span');
+        el.className = 'x-tick';
+        if (idx === 0) el.classList.add('is-first');
+        if (idx === arr.length - 1) el.classList.add('is-last');
+        el.style.left = tick + '%';
+        el.textContent = tick + '%';
+        axisEl.appendChild(el);
+      });
+
+      // Hüpikakna positsioneerimine kaardi piirides
+      function positionTooltip(clientX, clientY, anchorEl) {
+        const cardRect = cardEl.getBoundingClientRect();
+        const ttRect = tooltipEl.getBoundingClientRect();
+        const margin = 8;
+
+        let targetX;
+        let targetY;
+
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          targetX = clientX - cardRect.left + 12;
+          targetY = clientY - cardRect.top - ttRect.height - 10;
+        } else {
+          const segRect = anchorEl.getBoundingClientRect();
+          targetX = segRect.left - cardRect.left + segRect.width / 2 - ttRect.width / 2;
+          targetY = segRect.top - cardRect.top - ttRect.height - 8;
+        }
+
+        if (targetX + ttRect.width > cardRect.width - margin) {
+          targetX = cardRect.width - ttRect.width - margin;
+        }
+        if (targetX < margin) {
+          targetX = margin;
+        }
+
+        if (targetY < margin) {
+          if (typeof clientY === 'number') {
+            targetY = clientY - cardRect.top + 14;
+          } else {
+            const segRect = anchorEl.getBoundingClientRect();
+            targetY = segRect.bottom - cardRect.top + 8;
+          }
+        }
+        if (targetY + ttRect.height > cardRect.height - margin) {
+          targetY = cardRect.height - ttRect.height - margin;
+        }
+
+        tooltipEl.style.left = Math.round(targetX) + 'px';
+        tooltipEl.style.top = Math.round(targetY) + 'px';
+      }
+
+      function showTooltip(row, cat, idx, segEl, trackEl, event) {
+        trackEl.classList.add('has-active');
+        segEl.classList.add('is-active');
+
+        const val = row.pct[idx];
+        const count = row.counts[idx];
+        const countText = count === 0 ? '0 lahendit' : '~' + formatInt(count) + ' lahendit';
+        const noteHtml = Math.abs(row.rawSum - 100) >= 0.05
+          ? '<div class="tt-note">Rea summa ümardatult ' + formatPct(row.rawSum, false) + ' (riba joondub 100%-le).</div>'
+          : '';
+
+        tooltipEl.innerHTML =
+          '<div class="tt-header">' +
+            row.name +
+            '<span class="tt-total">' + formatInt(row.total) + ' lahendit kokku</span>' +
+          '</div>' +
+          '<div class="tt-row">' +
+            '<span class="tt-category">' +
+              '<span class="tt-dot" style="background-color:' + cat.color + ';"></span>' +
+              '<span>' + cat.label + '</span>' +
+            '</span>' +
+            '<span class="tt-pct">' + formatPct(val, true) + '</span>' +
+          '</div>' +
+          '<div class="tt-meta">' +
+            '<span>' + countText + '</span>' +
+            '<span class="tt-diff">' + formatDiff(val, avgPct[idx], row.isSummary) + '</span>' +
+          '</div>' +
+          noteHtml;
+
+        tooltipEl.classList.add('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+
+        const cx = event && typeof event.clientX === 'number' && event.clientX > 0 ? event.clientX : null;
+        const cy = event && typeof event.clientY === 'number' && event.clientY > 0 ? event.clientY : null;
+        positionTooltip(cx, cy, segEl);
+      }
+
+      function hideTooltip(segEl, trackEl) {
+        trackEl.classList.remove('has-active');
+        segEl.classList.remove('is-active');
+        tooltipEl.classList.remove('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      // Ridade ja segmentide joonistamine
+      const labelItems = [];
+
+      rows.forEach(function (row) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'chart-row' + (row.isSummary ? ' is-summary' : '');
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'row-label';
+        labelEl.title = row.name + ' (' + formatInt(row.total) + ' lahendit)';
+        labelEl.innerHTML = row.short + '<span class="row-count">(' + formatInt(row.total) + ')</span>';
+
+        const trackEl = document.createElement('div');
+        trackEl.className = 'bar-track';
+
+        const sum = row.pct.reduce(function (acc, v) { return acc + v; }, 0);
+
+        row.pct.forEach(function (val, idx) {
+          if (val <= 0) return;
+          const cat = categories[idx];
+          const segEl = document.createElement('div');
+          segEl.className = 'bar-seg';
+          segEl.style.width = ((val / sum) * 100).toFixed(4) + '%';
+          segEl.style.backgroundColor = cat.color;
+          segEl.style.color = cat.textColor;
+          segEl.setAttribute('tabindex', '0');
+          segEl.setAttribute('role', 'img');
+          segEl.setAttribute(
+            'aria-label',
+            row.name + ', ' + cat.label + ': ' + formatPct(val, true) + ', ' + (row.counts[idx] === 0 ? '0' : '~' + formatInt(row.counts[idx])) + ' lahendit'
+          );
+
+          const lblEl = document.createElement('span');
+          lblEl.className = 'seg-label';
+          lblEl.textContent = formatPct(val, true);
+          segEl.appendChild(lblEl);
+
+          labelItems.push({ seg: segEl, lbl: lblEl });
+
+          segEl.addEventListener('pointerenter', function (e) {
+            showTooltip(row, cat, idx, segEl, trackEl, e);
+          });
+          segEl.addEventListener('pointermove', function (e) {
+            positionTooltip(e.clientX, e.clientY, segEl);
+          });
+          segEl.addEventListener('pointerleave', function () {
+            hideTooltip(segEl, trackEl);
+          });
+          segEl.addEventListener('focus', function () {
+            showTooltip(row, cat, idx, segEl, trackEl, null);
+          });
+          segEl.addEventListener('blur', function () {
+            hideTooltip(segEl, trackEl);
+          });
+
+          trackEl.appendChild(segEl);
+        });
+
+        rowEl.appendChild(labelEl);
+        rowEl.appendChild(trackEl);
+        bodyEl.appendChild(rowEl);
+      });
+
+      // Sisesiltide automaatne peitmine, kui segment on kitsam kui sildi laius + 6px
+      function updateLabelVisibility() {
+        labelItems.forEach(function (item) {
+          const segWidth = item.seg.getBoundingClientRect().width;
+          const lblWidth = item.lbl.getBoundingClientRect().width;
+          item.lbl.style.visibility = segWidth >= lblWidth + 6 ? 'visible' : 'hidden';
+        });
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateLabelVisibility);
+      }
+      window.addEventListener('load', updateLabelVisibility);
+      window.addEventListener('resize', updateLabelVisibility);
+      updateLabelVisibility();
+    })();
+  </script>
+</body>
+</html>

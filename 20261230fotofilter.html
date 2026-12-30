@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="et" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas — Plaadikaane stuudio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Samad fondid nagu Atlas audiogaleriis: Instrument Serif, Newsreader, Inter, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DISAINISÜSTEEM: Ühtlustatud Atlas audiogaleriiga (Paber + Ööstuudio)
+       ========================================================================= */
+    :root,
+    html[data-theme="paper"] {
+      --bg: #F3F0E8;
+      --bg-elevated: #FAF8F3;
+      --bg-subtle: #EAE5D9;
+      --ink: #141413;
+      --ink-muted: #4A4740;
+      --ink-faint: #777268;
+      --rule: rgba(20, 20, 19, 0.14);
+      --rule-strong: rgba(20, 20, 19, 0.36);
+      --accent: #CC3A21;
+      --accent-soft: rgba(204, 58, 33, 0.10);
+      --bar-bg: rgba(243, 240, 232, 0.94);
+      --paper-grain: 0.03;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111110;
+      --bg-elevated: #1A1A18;
+      --bg-subtle: #161614;
+      --ink: #F1EDE4;
+      --ink-muted: #B8B2A6;
+      --ink-faint: #847E73;
+      --rule: rgba(241, 237, 228, 0.14);
+      --rule-strong: rgba(241, 237, 228, 0.34);
+      --accent: #E24E33;
+      --accent-soft: rgba(226, 78, 51, 0.14);
+      --bar-bg: rgba(17, 17, 16, 0.95);
+      --paper-grain: 0.04;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 240ms ease, color 240ms ease;
+      overflow-x: hidden;
+    }
+
+    /* Peen paberifaktuur kogu ekraani kohal */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: var(--paper-grain);
+      background-image: radial-gradient(var(--ink) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+
+    /* Tüpograafia abiklassid */
+    .font-display {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+    }
+    .font-serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .font-mono {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Peened 1px kataloogijooned */
+    .rule-t { border-top: 1px solid var(--rule); }
+    .rule-b { border-bottom: 1px solid var(--rule); }
+    .rule-l { border-left: 1px solid var(--rule); }
+    .rule-r { border-right: 1px solid var(--rule); }
+    .rule-all { border: 1px solid var(--rule); }
+
+    /* Kadreerimisala & lohistamise tsoon */
+    #crop-stage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: var(--bg-subtle);
+      position: relative;
+      cursor: grab;
+      transition: border-color 180ms ease;
+    }
+    #crop-stage.dragging-pan {
+      cursor: grabbing;
+    }
+    #crop-stage.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -6px;
+    }
+    #crop-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Šveitsi/Brauni stiilis täpsusliugurid */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 20px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider:focus {
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 1px;
+      background: var(--rule-strong);
+    }
+    input[type="range"].studio-slider::-moz-range-track {
+      height: 1px;
+      background: var(--rule-strong);
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 14px;
+      margin-top: -6.5px;
+      background: var(--ink);
+      border: 1px solid var(--bg);
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+    input[type="range"].studio-slider:hover::-webkit-slider-thumb,
+    input[type="range"].studio-slider:active::-webkit-slider-thumb {
+      background: var(--accent);
+      transform: scale(1.1);
+    }
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 10px;
+      height: 14px;
+      border-radius: 0;
+      background: var(--ink);
+      border: 1px solid var(--bg);
+    }
+    input[type="range"].studio-slider:hover::-moz-range-thumb,
+    input[type="range"].studio-slider:active::-moz-range-thumb {
+      background: var(--accent);
+    }
+
+    /* Toimetuslikud sisendväljad */
+    .editorial-input {
+      background-color: transparent;
+      border-bottom: 1px solid var(--rule-strong);
+      color: var(--ink);
+      transition: border-color 180ms ease;
+    }
+    .editorial-input:focus {
+      outline: none;
+      border-bottom-color: var(--accent);
+    }
+    .editorial-select {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .editorial-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Filtrinuppude aktiivne olek */
+    .preset-btn {
+      background-color: var(--bg);
+      border: 1px solid var(--rule);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .preset-btn:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--rule-strong);
+    }
+    .preset-btn[data-active="true"] {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    /* Väikesed valikunupud (overlay, format, resolution, tone) */
+    .seg-btn {
+      border: 1px solid var(--rule);
+      color: var(--ink-muted);
+      background-color: transparent;
+      transition: all 150ms ease;
+    }
+    .seg-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+    .seg-btn[data-active="true"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Väike abinupp */
+    .tool-btn {
+      border: 1px solid var(--rule);
+      color: var(--ink-muted);
+      background-color: transparent;
+      transition: all 150ms ease;
+    }
+    .tool-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+    .tool-btn[data-active="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* Kataloogi eelvaatekaart */
+    .preview-card {
+      background-color: var(--bg);
+      transition: background-color 180ms ease;
+    }
+    .preview-card:hover {
+      background-color: var(--bg-elevated);
+    }
+    .preview-card[data-selected="true"] {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    /* Teavituskast (alert() asendaja) */
+    #toast-banner {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    #toast-banner[data-visible="true"] {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Peene kerimisriba kujundus */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--rule-strong);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. ÜLEMINE NAVIGATSIOONIRIBA
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 rule-b" style="background-color: var(--bar-bg); backdrop-filter: blur(12px);">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-4">
+      <!-- Brändimärk -->
+      <div class="flex items-baseline gap-3 min-w-0">
+        <span class="font-display text-2xl sm:text-[1.65rem] leading-none tracking-tight flex items-center gap-2 shrink-0">
+          <span class="w-2 h-2 rounded-full inline-block" style="background-color: var(--accent);"></span>
+          <span>Atlas</span>
+        </span>
+        <span class="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.16em] truncate" style="color: var(--ink-faint);">
+          Plaadikaane stuudio · Foto → 1:1 ümbris
+        </span>
+      </div>
+
+      <!-- Kiirlink + teema -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a href="#batch-section" class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] rule-all transition hover:opacity-80" style="color: var(--ink);">
+          Komplekt <span id="header-progress" style="color: var(--accent);">0 / 13</span>
+        </a>
+        <button id="btn-theme-toggle" type="button" class="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] rule-all transition hover:opacity-80" style="color: var(--ink-muted);" aria-label="Vaheta värviskeemi">
+          Öö
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto">
+
+    <!-- =====================================================================
+         2. LÜHIKE TOIMETUSLIK SISSEJUHATUS (compact, et stuudio mahuks kohe ekraanile)
+         ===================================================================== -->
+    <section class="px-4 sm:px-6 lg:px-10 py-6 sm:py-8 rule-b flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div>
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">
+          Tööriist · Audiogalerii visuaali ühtlustamine
+        </p>
+        <h1 class="font-display text-4xl sm:text-[3.1rem] leading-[0.98] mt-1.5">
+          Plaadikaane <em class="italic">fotorakendus</em>
+        </h1>
+        <p class="font-serif text-[16px] leading-relaxed mt-2 max-w-[66ch]" style="color: var(--ink-muted);">
+          Laadi üles teadlasmuusiku portreefoto (või kleebi lõikelaualt <span class="font-mono text-[12px]">Ctrl+V</span>), kadreeri see ruudukujuliseks ja anna pildile „Atlase“ arhiivipaberi esteetikaga sobituv plaadikaane filter. Töötlemine toimub täielikult sinu brauseris.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <label for="file-input" class="px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] cursor-pointer transition hover:opacity-90" style="background-color: var(--ink); color: var(--bg);">
+          Laadi foto üles ↑
+        </label>
+        <input id="file-input" type="file" accept="image/*" class="hidden" />
+        <button id="btn-load-sample" type="button" class="px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] rule-all transition hover:opacity-80" style="color: var(--ink);">
+          Proovi näidisfotot
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. PÕHISTUUDIO (12-veeruline jaotus: vasakul lõuend, paremal filtrid)
+         ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 rule-b">
+
+      <!-- VASAK 7 VEERGU: Eksponaadi valik + 1:1 kadreerimislõuend -->
+      <div class="lg:col-span-7 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:rule-r flex flex-col gap-4">
+
+        <!-- Aktiivse eksponaadi valik -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 rule-b">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <label for="exhibit-select" class="font-mono text-[10px] uppercase tracking-[0.14em] shrink-0" style="color: var(--ink-faint);">Eksponaat</label>
+            <select id="exhibit-select" class="editorial-select font-mono text-[11px] px-3 py-2 w-full sm:max-w-md"></select>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-apply-rec" type="button" class="tool-btn px-2.5 py-2 font-mono text-[9.5px] uppercase tracking-[0.12em]" title="Rakenda sellele eksponaadile soovitatud filter ja kujundus">
+              Soovitatud stiil
+            </button>
+            <button id="btn-prev-ex" type="button" class="tool-btn px-2.5 py-2 font-mono text-[10px]" aria-label="Eelmine eksponaat">←</button>
+            <button id="btn-next-ex" type="button" class="tool-btn px-2.5 py-2 font-mono text-[10px]" aria-label="Järgmine eksponaat">→</button>
+          </div>
+        </div>
+
+        <!-- 1:1 Ruudukujuline interaktiivne kadreerimisalus -->
+        <div class="w-full max-w-[560px] mx-auto">
+          <div id="crop-stage" class="aspect-square w-full rule-all overflow-hidden">
+            <canvas id="preview-canvas" width="600" height="600" aria-label="Plaadikaane eelvaate ja kadreerimise lõuend"></canvas>
+
+            <!-- Tühja oleku ülekate (enne foto laadimist) -->
+            <div id="empty-drop-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center" style="background-color: var(--bg-subtle);">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--ink-faint);">
+                <rect x="6" y="6" width="36" height="36"/>
+                <circle cx="24" cy="20" r="6"/>
+                <path d="M12 38c1.5-6 6-10 12-10s10.5 4 12 10"/>
+              </svg>
+              <p class="font-display text-3xl mt-4 leading-tight">Lohista portreefoto siia</p>
+              <p class="font-serif text-[14.5px] mt-1.5 max-w-xs" style="color: var(--ink-muted);">
+                Sobivad JPG, PNG ja WebP failid või lõikelaualt kleebitud pildid (Ctrl+V).
+              </p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <label for="file-input" class="px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] cursor-pointer" style="background-color: var(--ink); color: var(--bg);">
+                  Vali fail
+                </label>
+                <button type="button" id="empty-sample-btn" class="px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] rule-all" style="color: var(--ink);">
+                  Näidisfoto
+                </button>
+              </div>
+            </div>
+
+            <!-- Kiire indikaator võrdlusrežiimi ajal -->
+            <div id="compare-badge" class="hidden absolute top-3 right-3 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] pointer-events-none" style="background-color: var(--accent); color: #F3F0E8;">
+              Originaal
+            </div>
+          </div>
+
+          <!-- Kadreerimise juhtriba kohe pildi all -->
+          <div class="mt-4 pt-3.5 rule-t space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-[10px] uppercase tracking-[0.14em] w-14 shrink-0" style="color: var(--ink-faint);">Suum</span>
+              <button id="btn-zoom-out" type="button" class="tool-btn w-7 h-7 flex items-center justify-center font-mono text-[13px] shrink-0" aria-label="Suumi välja">−</button>
+              <input id="slider-zoom" type="range" min="1" max="3.5" step="0.01" value="1" class="studio-slider flex-1" aria-label="Pildi suurendus" />
+              <button id="btn-zoom-in" type="button" class="tool-btn w-7 h-7 flex items-center justify-center font-mono text-[13px] shrink-0" aria-label="Suumi sisse">+</button>
+              <span id="val-zoom" class="font-mono text-[10.5px] w-11 text-right shrink-0" style="color: var(--ink-muted);">100%</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-rotate" type="button" class="tool-btn px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]">↻ 90°</button>
+                <button id="btn-flip" type="button" class="tool-btn px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]">⇄ Peegelda</button>
+                <button id="btn-grid" type="button" data-active="true" class="tool-btn px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]">Ruudustik</button>
+                <button id="btn-reset-crop" type="button" class="tool-btn px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]">Keskenda</button>
+              </div>
+              <button id="btn-compare" type="button" class="tool-btn px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em]" title="Hoia all või klõpsa, et näha filtreerimata originaali">
+                Võrdle originaaliga
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px]" style="color: var(--ink-faint);">
+              <span id="source-info">Pilti pole veel laetud</span>
+              <span>Lohista kadreerimiseks · kerimisratas suumib</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAREM 5 VEERGU: Filtrid, peenhäälestus, tüpograafia & eksport -->
+      <div class="lg:col-span-5 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 rule-t lg:border-t-0 flex flex-col gap-7" style="border-color: var(--rule);">
+
+        <!-- 1. Plaadikaane filtrid (6 kureeritud eelseadistust) -->
+        <div>
+          <div class="flex items-baseline justify-between mb-3">
+            <h2 class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">01 · Plaadikaane filter</h2>
+            <button id="btn-reset-filter" type="button" class="font-mono text-[9.5px] uppercase tracking-[0.1em] hover:underline" style="color: var(--ink-faint);">Lähtesta</button>
+          </div>
+          <div id="preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 2. Peenhäälestus -->
+        <div class="pt-5 rule-t">
+          <h2 class="font-mono text-[10px] uppercase tracking-[0.18em] mb-3.5" style="color: var(--accent);">02 · Peenhäälestus</h2>
+          <div class="space-y-3">
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-intensity" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Filtri tugevus</label>
+              <input id="slider-intensity" type="range" min="0" max="100" value="100" class="studio-slider" />
+              <span id="val-intensity" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">100%</span>
+            </div>
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-brightness" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Säri / heledus</label>
+              <input id="slider-brightness" type="range" min="-40" max="40" value="0" class="studio-slider" />
+              <span id="val-brightness" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">0</span>
+            </div>
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-contrast" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Kontrast</label>
+              <input id="slider-contrast" type="range" min="-40" max="60" value="12" class="studio-slider" />
+              <span id="val-contrast" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">+12</span>
+            </div>
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-grain" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Filmiteralisus</label>
+              <input id="slider-grain" type="range" min="0" max="100" value="32" class="studio-slider" />
+              <span id="val-grain" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">32%</span>
+            </div>
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-vignette" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Vinjett</label>
+              <input id="slider-vignette" type="range" min="0" max="100" value="28" class="studio-slider" />
+              <span id="val-vignette" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">28%</span>
+            </div>
+            <div class="grid grid-cols-[105px_1fr_42px] items-center gap-3">
+              <label for="slider-paper" class="font-mono text-[10px] uppercase tracking-[0.1em]" style="color: var(--ink-muted);">Paberitekstuur</label>
+              <input id="slider-paper" type="range" min="0" max="100" value="25" class="studio-slider" />
+              <span id="val-paper" class="font-mono text-[10px] text-right" style="color: var(--ink-faint);">25%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Plaadikaane graafiline kihistus -->
+        <div class="pt-5 rule-t">
+          <h2 class="font-mono text-[10px] uppercase tracking-[0.18em] mb-3" style="color: var(--accent);">03 · Kaanegraafika ja sildid</h2>
+
+          <div class="grid grid-cols-3 gap-1.5 mb-4" role="group" aria-label="Kaanegraafika stiil">
+            <button type="button" data-overlay="none" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">Puhas foto</button>
+            <button type="button" data-overlay="catalog" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]" data-active="true">Kataloog</button>
+            <button type="button" data-overlay="ecm" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">Ümbris</button>
+            <button type="button" data-overlay="orbit" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">Orbiit</button>
+            <button type="button" data-overlay="cut1982" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">1982 lõige</button>
+            <button type="button" data-overlay="crosshair" class="seg-btn overlay-btn py-1.5 px-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">Ristjoon</button>
+          </div>
+
+          <div id="overlay-text-fields" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-top-label" class="block font-mono text-[9px] uppercase tracking-[0.14em] mb-1" style="color: var(--ink-faint);">Ülasilt</label>
+                <input id="input-top-label" type="text" class="editorial-input w-full py-1.5 font-mono text-[11px]" placeholder="nt 01 / ’39" />
+              </div>
+              <div>
+                <label for="input-bottom-label" class="block font-mono text-[9px] uppercase tracking-[0.14em] mb-1" style="color: var(--ink-faint);">Alasilt</label>
+                <input id="input-bottom-label" type="text" class="editorial-input w-full py-1.5 font-mono text-[11px]" placeholder="nt Δt = 37 AASTAT" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5" role="group" aria-label="Sildi värv">
+                <span class="font-mono text-[9px] uppercase tracking-[0.14em] mr-1" style="color: var(--ink-faint);">Tekst</span>
+                <button type="button" data-labeltone="auto" class="seg-btn tone-btn px-2 py-1 font-mono text-[9px] uppercase" data-active="true">Automaat</button>
+                <button type="button" data-labeltone="light" class="seg-btn tone-btn px-2 py-1 font-mono text-[9px] uppercase">Hele</button>
+                <button type="button" data-labeltone="dark" class="seg-btn tone-btn px-2 py-1 font-mono text-[9px] uppercase">Tume</button>
+              </div>
+              <label class="inline-flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.1em] cursor-pointer" style="color: var(--ink-muted);">
+                <input id="check-frame" type="checkbox" checked class="accent-[#CC3A21]" />
+                <span>Siseraam</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Eksport ja komplekti salvestamine -->
+        <div class="pt-5 rule-t mt-auto">
+          <h2 class="font-mono text-[10px] uppercase tracking-[0.18em] mb-3" style="color: var(--accent);">04 · Eksport</h2>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-1" role="group" aria-label="Failivorming">
+              <button type="button" data-format="webp" class="seg-btn fmt-btn px-2.5 py-1 font-mono text-[9.5px] uppercase" data-active="true">WebP</button>
+              <button type="button" data-format="jpeg" class="seg-btn fmt-btn px-2.5 py-1 font-mono text-[9.5px] uppercase">JPG</button>
+              <button type="button" data-format="png" class="seg-btn fmt-btn px-2.5 py-1 font-mono text-[9.5px] uppercase">PNG</button>
+            </div>
+            <div class="flex items-center gap-1" role="group" aria-label="Resolutsioon">
+              <button type="button" data-size="600" class="seg-btn size-btn px-2.5 py-1 font-mono text-[9.5px] uppercase">600</button>
+              <button type="button" data-size="1000" class="seg-btn size-btn px-2.5 py-1 font-mono text-[9.5px] uppercase" data-active="true">1000 px</button>
+              <button type="button" data-size="1200" class="seg-btn size-btn px-2.5 py-1 font-mono text-[9.5px] uppercase">1200</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btn-save-batch" type="button" class="py-3 px-4 font-mono text-[10.5px] uppercase tracking-[0.14em] transition hover:opacity-90" style="background-color: var(--accent); color: #F3F0E8;">
+              Lisa komplekti ↓
+            </button>
+            <button id="btn-download-one" type="button" class="py-3 px-4 font-mono text-[10.5px] uppercase tracking-[0.14em] transition hover:opacity-90" style="background-color: var(--ink); color: var(--bg);">
+              Laadi pilt alla
+            </button>
+          </div>
+          <p id="export-filename-preview" class="font-mono text-[9.5px] mt-2.5 truncate" style="color: var(--ink-faint);">
+            Failinimi: 01-brian-may.webp
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. KOMPLEKTI EELVAADE (Reaalajas „Atlase“ ruudustiku simulatsioon)
+         ===================================================================== -->
+    <section id="batch-section" class="px-4 sm:px-6 lg:px-10 py-12 sm:py-14 rule-b">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">
+            Konteksti eelvaade · <span id="batch-count-label">0 / 13 kaant valmis</span>
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl leading-none mt-2">
+            Kuidas uued kaaned „Atlase“ ruudustikus sobituvad
+          </h2>
+          <p class="font-serif text-[15px] mt-2 max-w-2xl leading-relaxed" style="color: var(--ink-muted);">
+            Klõpsa ükskõik millisel kaardil, et see stuudiosse laadida. Kui kõik sobivad fotod on lisatud, saad need failidena alla laadida või kopeerida failinimekirja, mille abil need järgmises sammus audiogalerii koodi ühendada.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-download-all" type="button" class="tool-btn px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+            Laadi valmis alla
+          </button>
+          <button id="btn-copy-manifest" type="button" class="tool-btn px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+            Kopeeri failikaart
+          </button>
+        </div>
+      </div>
+
+      <!-- 13-osaline Atlas näidisruudustik -->
+      <div id="batch-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style="gap: 1px; background-color: var(--rule); border: 1px solid var(--rule);"></div>
+    </section>
+  </main>
+
+  <footer class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">
+    <span>Atlas · Novaator · Plaadikaane stuudio</span>
+    <span>Kogu pilditöötlus toimub lokaalselt sinu brauseris</span>
+  </footer>
+
+  <!-- =========================================================================
+       5. TEAVITUSKAST (alert() asendaja)
+       ========================================================================= -->
+  <div id="toast-banner" data-visible="false" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-md w-[calc(100%-2rem)] px-4 py-3 rule-all" style="background-color: var(--ink); color: var(--bg); box-shadow: 0 14px 34px rgba(0,0,0,0.22);">
+    <div class="flex items-start justify-between gap-3">
+      <p id="toast-text" class="font-serif text-[14.5px] leading-snug"></p>
+      <button id="toast-close" type="button" class="font-mono text-[11px] opacity-70 hover:opacity-100 shrink-0" aria-label="Sulge teade">✕</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       6. RAKENDUSE LOOGIKA, FILTRIMOOTOR JA EKSPORT
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+     * 1. ANDMESTIK: Atlase 13 eksponaati koos soovitatud fotoesteetikaga
+     * ========================================================================= */
+    const EXHIBITS = [
+      { id: 'brian-may', cat: '01', name: 'Brian May', band: 'Queen', track: '’39', year: 1975, field: 'Astrofüüsika', region: 'INT', top: '01 / ’39', bottom: 'Δt = 37 AASTAT', recPreset: 'hobe', recOverlay: 'orbit', accentHex: '#171B26' },
+      { id: 'johnny-clegg', cat: '02', name: 'Johnny Clegg', band: 'Savuka', track: 'Asimbonanga', year: 1987, field: 'Sotsiaalantropoloogia', region: 'INT', top: '02 / 1987', bottom: 'ASIMBONANGA', recPreset: 'seepia', recOverlay: 'catalog', accentHex: '#C95628' },
+      { id: 'dexter-holland', cat: '03', name: 'Dexter Holland', band: 'The Offspring', track: 'Come Out and Play', year: 1994, field: 'Molekulaarbioloogia', region: 'INT', top: '03 / SEPARATED', bottom: 'HIV / RNA', recPreset: 'kontrast', recOverlay: 'catalog', accentHex: '#CC3A21' },
+      { id: 'greg-graffin', cat: '04', name: 'Greg Graffin', band: 'Bad Religion', track: 'Punk Rock Song', year: 1996, field: 'Zooloogia ja evolutsioon', region: 'INT', top: '04 / n = 149', bottom: 'CORNELL · 2003', recPreset: 'arhiiv', recOverlay: 'crosshair', accentHex: '#161614' },
+      { id: 'mira-aroyo', cat: '05', name: 'Mira Aroyo', band: 'Ladytron', track: 'Playgirl', year: 2000, field: 'Molekulaargeneetika', region: 'INT', top: '05 / OXFORD EXIT', bottom: 'MITOOS → SYNTH', recPreset: 'hobe', recOverlay: 'ecm', accentHex: '#212529' },
+      { id: 'ernst-opik', cat: '06', name: 'Ernst Öpik', band: 'Tartu Tähetorn', track: 'Kuus klaveripala', year: 1937, field: 'Astronoomia', region: 'EE', top: '06 / TÄHETORN', bottom: 'SALVESTIS PUUDUB', recPreset: 'hobe', recOverlay: 'orbit', accentHex: '#2B3A42' },
+      { id: 'rajacas', cat: '07', name: 'Rajacas', band: 'Zilmer, Kallis, Laanetu', track: 'Armsas Tartus vana ülikool', year: 1970, field: 'Biokeemia · Zooloogia', region: 'EE', top: '07 / TARTU 1970', bottom: 'ALMA MATER · 3/4', recPreset: 'seepia', recOverlay: 'ecm', accentHex: '#2F4A3E' },
+      { id: 'peep-mannil', cat: '08', name: 'Peep Männil', band: 'Ajutine Valitsus', track: 'Laul huntidest', year: 1982, field: 'Zooloogia', region: 'EE', top: '08 / 1982', bottom: 'VOOL VÄLJAS', recPreset: 'kontrast', recOverlay: 'cut1982', accentHex: '#141413' },
+      { id: 'neeme-lopp', cat: '09', name: 'Neeme Lopp', band: 'Id Rev', track: 'Billie Holiday', year: 2009, field: 'Kirjandusteadus', region: 'EE', top: '09 / 2009', bottom: 'ID REV · SHOEGAZE', recPreset: 'tuss', recOverlay: 'ecm', accentHex: '#3B3A42' },
+      { id: 'roomet-jakapi', cat: '10', name: 'Roomet Jakapi', band: 'Kreatiivmootor', track: 'Chibui', year: 2016, field: 'Filosoofia', region: 'EE', top: '10 / CHIBUI', bottom: 'FILOSOOFIA · IMPROV', recPreset: 'kinaver', recOverlay: 'crosshair', accentHex: '#CC3A21' },
+      { id: 'hunt-duo', cat: '11', name: 'H. Uusma & B. Davidjants', band: 'Hunt', track: 'Spring', year: 2017, field: 'Sotsioloogia · Muusikateadus', region: 'EE', top: '11 / SPRING', bottom: 'SÜMBIOOS · EMTA', recPreset: 'tuss', recOverlay: 'ecm', accentHex: '#2A262B' },
+      { id: 'hendrik-luuk', cat: '12', name: 'Hendrik Luuk', band: 'Popidiot', track: 'Hanging on Friday', year: 2009, field: 'Neuroteadus → AI', region: 'EE', top: '12 / POPIDIOT', bottom: 'NEURO → AI', recPreset: 'arhiiv', recOverlay: 'crosshair', accentHex: '#182026' },
+      { id: 'karl-vilhelm-valter', cat: '13', name: 'Karl Vilhelm Valter', band: 'Arg Part', track: 'Kummipuru', year: 2017, field: 'Füüsika', region: 'EE', top: '13 / ARG PART', bottom: 'MÜÜON · 2017—26', recPreset: 'tuss', recOverlay: 'orbit', accentHex: '#1E302B' }
+    ];
+
+    /* =========================================================================
+     * 2. KUUS PLAADIKAANE FILTRIT (Sobitatud Atlase trükigraafika paletiga)
+     *    Iga filter defineerib varju-, kesk- ja helendustooni (gradient map)
+     *    ning vaikesätted kontrasti ja tera jaoks.
+     * ========================================================================= */
+    const PRESETS = [
+      {
+        id: 'arhiiv',
+        label: 'Arhiiv',
+        sub: 'Soe M/V · ECM',
+        swatches: ['#141413', '#6E695F', '#F3F0E8'],
+        mode: 'gradient',
+        shadow: [20, 20, 19],
+        mid: [110, 105, 95],
+        highlight: [243, 240, 232],
+        contrast: 16,
+        grain: 34,
+        vignette: 30,
+        paper: 26,
+        saturation: 0
+      },
+      {
+        id: 'kinaver',
+        label: 'Kinaver',
+        sub: 'Duotoon · Atlas',
+        swatches: ['#141413', '#CC3A21', '#F3F0E8'],
+        mode: 'gradient',
+        shadow: [22, 18, 17],
+        mid: [198, 56, 32],
+        highlight: [245, 240, 229],
+        contrast: 22,
+        grain: 38,
+        vignette: 26,
+        paper: 30,
+        saturation: 0
+      },
+      {
+        id: 'hobe',
+        label: 'Hõbe',
+        sub: 'Jahe · Tähetorn',
+        swatches: ['#1C262B', '#586B75', '#DCE3E8'],
+        mode: 'gradient',
+        shadow: [24, 33, 39],
+        mid: [96, 114, 126],
+        highlight: [224, 231, 235],
+        contrast: 14,
+        grain: 30,
+        vignette: 34,
+        paper: 22,
+        saturation: 0
+      },
+      {
+        id: 'seepia',
+        label: 'Seepia',
+        sub: '1970ndate vinüül',
+        swatches: ['#232820', '#967A4B', '#EAE2C9'],
+        mode: 'gradient',
+        shadow: [31, 35, 28],
+        mid: [145, 118, 76],
+        highlight: [236, 227, 200],
+        contrast: 12,
+        grain: 42,
+        vignette: 36,
+        paper: 36,
+        saturation: 0
+      },
+      {
+        id: 'tuss',
+        label: 'Tušš',
+        sub: 'Mahe värv · matt',
+        swatches: ['#1E1D1B', '#7A6C63', '#ECE7DC'],
+        mode: 'muted-color',
+        shadow: [26, 25, 23],
+        highlight: [240, 235, 224],
+        contrast: 10,
+        grain: 24,
+        vignette: 24,
+        paper: 20,
+        saturation: 0.48
+      },
+      {
+        id: 'kontrast',
+        label: 'Kontrast',
+        sub: 'Pungikseroks · riso',
+        swatches: ['#141413', '#CC3A21', '#EAE5D9'],
+        mode: 'xerox',
+        shadow: [20, 20, 19],
+        mid: [60, 58, 54],
+        highlight: [236, 231, 220],
+        contrast: 46,
+        grain: 56,
+        vignette: 22,
+        paper: 38,
+        saturation: 0
+      }
+    ];
+
+    /* =========================================================================
+     * 3. OLEK (State)
+     * ========================================================================= */
+    const state = {
+      selectedExhibitId: 'brian-may',
+      image: null,
+      imageName: '',
+      zoom: 1,
+      panX: 0, // normaliseeritud nihe vahemikus [-1..1] lubatud ruumis
+      panY: 0,
+      rotation: 0, // 0, 90, 180, 270
+      flipX: false,
+      showGrid: true,
+      compareOriginal: false,
+
+      presetId: 'arhiiv',
+      intensity: 100,
+      brightness: 0,
+      contrast: 16,
+      grain: 34,
+      vignette: 30,
+      paper: 26,
+
+      overlay: 'catalog',
+      topLabel: '01 / ’39',
+      bottomLabel: 'Δt = 37 AASTAT',
+      labelTone: 'auto', // 'auto' | 'light' | 'dark'
+      innerFrame: true,
+
+      format: 'webp',
+      exportSize: 1000,
+
+      // Valmis kaaned: exhibitId -> { dataUrl, blob, filename, presetId, size, ts }
+      batch: {}
+    };
+
+    /* Töökanvas kiireks pixel-töötluseks ja deterministlik paberimustri plaat */
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+    const previewCanvas = document.getElementById('preview-canvas');
+    const previewCtx = previewCanvas.getContext('2d');
+
+    const grainTile = buildGrainTile(256);
+    const paperTile = buildPaperFiberTile(256);
+
+    let rafRenderPending = false;
+    let toastTimer = null;
+
+    /* =========================================================================
+     * 4. TEAVITUSED JA ABIFUNKTSIOONID
+     * ========================================================================= */
+    function showToast(msg, duration = 3800) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-text');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.dataset.visible = 'true';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.dataset.visible = 'false';
+      }, duration);
+    }
+
+    function getCurrentExhibit() {
+      return EXHIBITS.find(e => e.id === state.selectedExhibitId) || EXHIBITS[0];
+    }
+
+    function getCurrentPreset() {
+      return PRESETS.find(p => p.id === state.presetId) || PRESETS[0];
+    }
+
+    function getExportFilename(ex = getCurrentExhibit()) {
+      const ext = state.format === 'jpeg' ? 'jpg' : state.format;
+      return `${ex.cat}-${ex.id}.${ext}`;
+    }
+
+    function updateFilenamePreview() {
+      const el = document.getElementById('export-filename-preview');
+      if (el) el.textContent = `Failinimi: ${getExportFilename()}`;
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    /* Seemnestatud pseudojuhuslikkus, et teralisus ei väreleks kadreerimise ajal */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildGrainTile(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(size, size);
+      const rand = mulberry32(198204);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.floor(rand() * 255);
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function buildPaperFiberTile(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F3F0E8';
+      ctx.fillRect(0, 0, size, size);
+      const rand = mulberry32(193706);
+
+      // Peened paberikiud
+      for (let i = 0; i < 420; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const len = 3 + rand() * 14;
+        const ang = rand() * Math.PI * 2;
+        ctx.strokeStyle = rand() > 0.5 ? 'rgba(20, 20, 19, 0.08)' : 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+      // Peen trükitäpp
+      for (let i = 0; i < 900; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        ctx.fillStyle = rand() > 0.65 ? 'rgba(20, 20, 19, 0.07)' : 'rgba(130, 118, 98, 0.06)';
+        ctx.fillRect(x, y, 1, 1);
+      }
+      return c;
+    }
+
+    /* =========================================================================
+     * 5. PROTSESSUAALNE NÄIDISFOTO (Chiaroscuro stuudiosiluett ilma väliste URL-ideta)
+     * ========================================================================= */
+    function loadSamplePortrait() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 1200;
+        c.height = 1500; // Klassikaline 4:5 vertikaalne pressifoto
+        const ctx = c.getContext('2d');
+
+        // Stuudiotaust
+        const bg = ctx.createRadialGradient(540, 520, 60, 600, 720, 980);
+        bg.addColorStop(0, '#9E9A90');
+        bg.addColorStop(0.45, '#595650');
+        bg.addColorStop(1, '#1C1B19');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Kerge stuudiovalguse diagonaal
+        const beam = ctx.createLinearGradient(0, 0, 900, 1200);
+        beam.addColorStop(0, 'rgba(245, 240, 228, 0.20)');
+        beam.addColorStop(0.55, 'rgba(245, 240, 228, 0.02)');
+        beam.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = beam;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Õlad ja mantel (stuudioprofiil)
+        const coatGrad = ctx.createLinearGradient(250, 880, 980, 1460);
+        coatGrad.addColorStop(0, '#2C2A27');
+        coatGrad.addColorStop(0.5, '#191816');
+        coatGrad.addColorStop(1, '#0F0F0E');
+        ctx.fillStyle = coatGrad;
+        ctx.beginPath();
+        ctx.moveTo(110, 1500);
+        ctx.bezierCurveTo(160, 1140, 310, 970, 505, 935);
+        ctx.lineTo(695, 935);
+        ctx.bezierCurveTo(890, 970, 1040, 1140, 1090, 1500);
+        ctx.closePath();
+        ctx.fill();
+
+        // Krae / hele särgiääre peegeldus
+        ctx.fillStyle = '#DBD5C8';
+        ctx.beginPath();
+        ctx.moveTo(505, 935);
+        ctx.lineTo(600, 1150);
+        ctx.lineTo(695, 935);
+        ctx.lineTo(650, 922);
+        ctx.lineTo(600, 1065);
+        ctx.lineTo(550, 922);
+        ctx.closePath();
+        ctx.fill();
+
+        // Kael
+        const neckGrad = ctx.createLinearGradient(515, 790, 695, 950);
+        neckGrad.addColorStop(0, '#D4C8B8');
+        neckGrad.addColorStop(0.65, '#8A7E70');
+        neckGrad.addColorStop(1, '#3D3732');
+        ctx.fillStyle = neckGrad;
+        ctx.fillRect(520, 790, 160, 165);
+
+        // Nägu / pea (sujuva küljevalgusega Rembrandt lighting)
+        const faceGrad = ctx.createRadialGradient(515, 535, 30, 600, 585, 290);
+        faceGrad.addColorStop(0, '#F1EAE0');
+        faceGrad.addColorStop(0.38, '#C9BDAE');
+        faceGrad.addColorStop(0.7, '#6F665B');
+        faceGrad.addColorStop(1, '#262320');
+        ctx.fillStyle = faceGrad;
+        ctx.beginPath();
+        ctx.ellipse(600, 585, 196, 250, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vasaku põse ja otsaesisel peen valguslaik
+        ctx.fillStyle = 'rgba(250, 245, 236, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(505, 520, 70, 110, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Juuksed (klassikaline stuudio siluett)
+        const hairGrad = ctx.createLinearGradient(400, 280, 780, 580);
+        hairGrad.addColorStop(0, '#36322D');
+        hairGrad.addColorStop(0.6, '#1B1917');
+        hairGrad.addColorStop(1, '#100F0E');
+        ctx.fillStyle = hairGrad;
+        ctx.beginPath();
+        ctx.moveTo(404, 570);
+        ctx.bezierCurveTo(378, 360, 470, 265, 610, 268);
+        ctx.bezierCurveTo(758, 270, 822, 378, 796, 575);
+        ctx.bezierCurveTo(775, 455, 725, 412, 615, 418);
+        ctx.bezierCurveTo(505, 424, 442, 462, 404, 570);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ümarad prilliraamid (teadlase/muusiku vihje)
+        ctx.strokeStyle = 'rgba(20, 20, 19, 0.78)';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(530, 565, 48, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(670, 565, 48, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(578, 562);
+        ctx.quadraticCurveTo(600, 548, 622, 562);
+        ctx.stroke();
+
+        // Õrn klaasipeegeldus prillidel
+        ctx.fillStyle = 'rgba(245, 240, 232, 0.14)';
+        ctx.beginPath();
+        ctx.arc(522, 556, 36, Math.PI * 0.9, Math.PI * 1.65);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(662, 556, 36, Math.PI * 0.9, Math.PI * 1.65);
+        ctx.fill();
+
+        // Pehme varjutatud nina ja huulejoon
+        ctx.strokeStyle = 'rgba(30, 26, 22, 0.36)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(596, 575);
+        ctx.quadraticCurveTo(582, 650, 594, 675);
+        ctx.quadraticCurveTo(610, 682, 624, 672);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(30, 26, 22, 0.42)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(552, 736);
+        ctx.quadraticCurveTo(602, 750, 648, 732);
+        ctx.stroke();
+
+        // Kõrvaäär / peen külgvalgus
+        ctx.strokeStyle = 'rgba(245, 240, 232, 0.25)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(415, 590, 145, Math.PI * 0.72, Math.PI * 1.22);
+        ctx.stroke();
+
+        // Väike fotomärkus pildi allosas (et oleks selge, et tegu on näidisega)
+        ctx.fillStyle = 'rgba(243, 240, 232, 0.35)';
+        ctx.font = '500 22px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('NÄIDISPORTREE · STUUDIOSILUETT', 600, 1438);
+
+        const img = new Image();
+        img.onload = () => {
+          setActiveImage(img, 'näidisportree.jpg (1200×1500)');
+          showToast('Näidisfoto laaditud — proovi lohistamist, suumi ja plaadikaane filtreid.');
+        };
+        img.src = c.toDataURL('image/png');
+      } catch (err) {
+        console.error('Näidisfoto loomine ebaõnnestus:', err);
+        showToast('Näidisfoto loomine ebaõnnestus.');
+      }
+    }
+
+    /* =========================================================================
+     * 6. FAILI ÜLESLAADIMINE, DRAG & DROP JA LÕIKELAUD (Ctrl+V)
+     * ========================================================================= */
+    function handleImageFile(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Palun vali pildifail (JPG, PNG või WebP).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          setActiveImage(img, `${file.name || 'kleebitud-pilt'} (${img.naturalWidth}×${img.naturalHeight})`);
+          showToast(`Foto „${file.name || 'lõikelaualt'}“ laaditud. Kadreeri ja vali filter.`);
+        };
+        img.onerror = () => {
+          showToast('Seda pildifaili ei õnnestunud brauseris avada.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => {
+        showToast('Faili lugemine ebaõnnestus.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setActiveImage(img, label) {
+      state.image = img;
+      state.imageName = label;
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      state.rotation = 0;
+      state.flipX = false;
+      state.compareOriginal = false;
+
+      document.getElementById('slider-zoom').value = '1';
+      document.getElementById('val-zoom').textContent = '100%';
+      document.getElementById('source-info').textContent = label;
+      document.getElementById('empty-drop-overlay').classList.add('hidden');
+      document.getElementById('compare-badge').classList.add('hidden');
+      document.getElementById('btn-compare').dataset.active = 'false';
+
+      scheduleRender();
+    }
+
+    /* =========================================================================
+     * 7. KADREERIMISE GEOMEETRIA (Tagab, et pilt katab alati kogu 1:1 ruudu)
+     * ========================================================================= */
+    function getDrawGeometry(targetSize) {
+      const img = state.image;
+      const rotated = state.rotation === 90 || state.rotation === 270;
+      const effW = rotated ? img.naturalHeight : img.naturalWidth;
+      const effH = rotated ? img.naturalWidth : img.naturalHeight;
+
+      // Algne skaala täidab ruudu servast servani (object-fit: cover)
+      const baseScale = Math.max(targetSize / effW, targetSize / effH);
+      const scale = baseScale * state.zoom;
+      const drawW = effW * scale;
+      const drawH = effH * scale;
+
+      const maxPanX = Math.max(0, (drawW - targetSize) / 2);
+      const maxPanY = Math.max(0, (drawH - targetSize) / 2);
+      const offsetX = clamp(state.panX, -1, 1) * maxPanX;
+      const offsetY = clamp(state.panY, -1, 1) * maxPanY;
+
+      return { scale, drawW, drawH, maxPanX, maxPanY, offsetX, offsetY, effW, effH };
+    }
+
+    /* =========================================================================
+     * 8. PÕHILINE PILDITÖÖTLUS JA PLAADIKAANE KIHISTUS
+     *    Kasutab sama funktsiooni nii eelvaates kui täisresolutsiooniga ekspordis.
+     * ========================================================================= */
+    function renderAlbumCover(destCanvas, size, isPreview = true) {
+      if (!state.image) return;
+      destCanvas.width = size;
+      destCanvas.height = size;
+      const ctx = destCanvas.getContext('2d');
+
+      workCanvas.width = size;
+      workCanvas.height = size;
+      const geo = getDrawGeometry(size);
+
+      // 1. Joonista kadreeritud ja pööratud lähtefoto töökanvasele
+      workCtx.save();
+      workCtx.fillStyle = '#141413';
+      workCtx.fillRect(0, 0, size, size);
+      workCtx.translate(size / 2 + geo.offsetX, size / 2 + geo.offsetY);
+      workCtx.rotate((state.rotation * Math.PI) / 180);
+      if (state.flipX) workCtx.scale(-1, 1);
+
+      const unrotDrawW = state.image.naturalWidth * geo.scale;
+      const unrotDrawH = state.image.naturalHeight * geo.scale;
+      workCtx.drawImage(state.image, -unrotDrawW / 2, -unrotDrawH / 2, unrotDrawW, unrotDrawH);
+      workCtx.restore();
+
+      // Kui kasutaja võrdleb originaaliga, näita puhast kadreeritud pilti
+      if (isPreview && state.compareOriginal) {
+        ctx.drawImage(workCanvas, 0, 0);
+        if (state.showGrid) drawCropGrid(ctx, size);
+        return;
+      }
+
+      // 2. Pikslipõhine toonimine (S-kurv, gradient map / matte color / riso xerox)
+      const preset = getCurrentPreset();
+      const mix = state.intensity / 100;
+      const brightShift = state.brightness * 1.9;
+      const contrastVal = state.contrast * 2.15;
+      const cFactor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
+
+      try {
+        const imgData = workCtx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+
+        for (let i = 0; i < d.length; i += 4) {
+          const origR = d[i];
+          const origG = d[i + 1];
+          const origB = d[i + 2];
+
+          // Säri ja kontrast
+          let r = clamp(cFactor * (origR + brightShift - 128) + 128, 0, 255);
+          let g = clamp(cFactor * (origG + brightShift - 128) + 128, 0, 255);
+          let b = clamp(cFactor * (origB + brightShift - 128) + 128, 0, 255);
+
+          // Tajumuslik heledus [0..1]
+          let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          let tr = r, tg = g, tb = b;
+
+          if (preset.mode === 'gradient') {
+            // Õrn filmilik S-kurv sügavama musta ja pehme paberihelguse jaoks
+            lum = clamp(lum * lum * (3 - 2 * lum) * 0.65 + lum * 0.35, 0, 1);
+            if (lum < 0.5) {
+              const t = lum * 2;
+              tr = lerp(preset.shadow[0], preset.mid[0], t);
+              tg = lerp(preset.shadow[1], preset.mid[1], t);
+              tb = lerp(preset.shadow[2], preset.mid[2], t);
+            } else {
+              const t = (lum - 0.5) * 2;
+              tr = lerp(preset.mid[0], preset.highlight[0], t);
+              tg = lerp(preset.mid[1], preset.highlight[1], t);
+              tb = lerp(preset.mid[2], preset.highlight[2], t);
+            }
+          } else if (preset.mode === 'muted-color') {
+            // Mahe toimetuslik värvitoon: tõstetud varjud ja vähendatud küllastus
+            const gray = lum * 255;
+            const sat = preset.saturation;
+            const mr = lerp(gray, r, sat);
+            const mg = lerp(gray, g, sat);
+            const mb = lerp(gray, b, sat);
+            // Lisa õrn soe paberihõng heledusse ja tušši varjudesse
+            tr = lerp(preset.shadow[0], preset.highlight[0], mr / 255);
+            tg = lerp(preset.shadow[1], preset.highlight[1], mg / 255);
+            tb = lerp(preset.shadow[2], preset.highlight[2], mb / 255);
+          } else if (preset.mode === 'xerox') {
+            // Järsk pungikseroks / risograafiline jaotus peene üleminekuga
+            const shaped = clamp((lum - 0.48) * 3.1 + 0.5, 0, 1);
+            const t = shaped * shaped * (3 - 2 * shaped);
+            tr = lerp(preset.shadow[0], preset.highlight[0], t);
+            tg = lerp(preset.shadow[1], preset.highlight[1], t);
+            tb = lerp(preset.shadow[2], preset.highlight[2], t);
+          }
+
+          d[i] = lerp(origR, tr, mix);
+          d[i + 1] = lerp(origG, tg, mix);
+          d[i + 2] = lerp(origB, tb, mix);
+        }
+        workCtx.putImageData(imgData, 0, 0);
+      } catch (err) {
+        console.warn('Pikslitöötluse viga:', err);
+      }
+
+      ctx.drawImage(workCanvas, 0, 0);
+
+      // 3. Paberitekstuur (multiply kiht)
+      if (state.paper > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = (state.paper / 100) * 0.48;
+        const pPat = ctx.createPattern(paperTile, 'repeat');
+        if (pPat) {
+          ctx.fillStyle = pPat;
+          ctx.fillRect(0, 0, size, size);
+        }
+        ctx.restore();
+      }
+
+      // 4. Filmiteralisus (overlay kiht)
+      if (state.grain > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.globalAlpha = (state.grain / 100) * 0.32;
+        const gPat = ctx.createPattern(grainTile, 'repeat');
+        if (gPat) {
+          ctx.fillStyle = gPat;
+          ctx.fillRect(0, 0, size, size);
+        }
+        ctx.restore();
+      }
+
+      // 5. Pehme vinjett
+      if (state.vignette > 0) {
+        ctx.save();
+        const vg = ctx.createRadialGradient(size / 2, size / 2, size * 0.28, size / 2, size / 2, size * 0.76);
+        vg.addColorStop(0, 'rgba(20, 20, 19, 0)');
+        vg.addColorStop(1, `rgba(14, 14, 13, ${(state.vignette / 100) * 0.62})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, size, size);
+        ctx.restore();
+      }
+
+      // 6. Plaadikaane graafiline kihistus (kataloogisildid, orbiit, 1982 lõige jne)
+      drawCoverOverlay(ctx, size);
+
+      // 7. Kolmandike ruudustik ainult eelvaates (ekspordile kunagi ei lähe)
+      if (isPreview && state.showGrid) {
+        drawCropGrid(ctx, size);
+      }
+    }
+
+    /* Hindab keskmist heledust tekstiribal, et valida automaatselt loetav tindi toon */
+    function sampleRegionLuminance(ctx, x, y, w, h) {
+      try {
+        const data = ctx.getImageData(Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y)), Math.max(1, Math.floor(w)), Math.max(1, Math.floor(h))).data;
+        let sum = 0;
+        const step = 16; // võta iga 4. piksel kiiruse huvides
+        let count = 0;
+        for (let i = 0; i < data.length; i += step) {
+          sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          count++;
+        }
+        return count > 0 ? sum / count : 100;
+      } catch (err) {
+        return 90;
+      }
+    }
+
+    function drawCoverOverlay(ctx, size) {
+      const ex = getCurrentExhibit();
+      const s = size / 600; // proportsionaalne skaleerimine kõigil resolutsioonidel
+      const pad = 34 * s;
+      const accent = '#CC3A21';
+
+      const drawTextLabel = (text, x, y, align, forceColor = null, hasScrim = false) => {
+        if (!text) return;
+        let isLight = true;
+        if (forceColor) {
+          isLight = forceColor === 'light';
+        } else if (state.labelTone === 'light') {
+          isLight = true;
+        } else if (state.labelTone === 'dark') {
+          isLight = false;
+        } else {
+          const sampleY = y < size / 2 ? 0 : size - 90 * s;
+          const lum = sampleRegionLuminance(ctx, 0, sampleY, size, 90 * s);
+          isLight = lum < 142;
+        }
+
+        if (hasScrim) {
+          ctx.save();
+          const scrim = y < size / 2
+            ? ctx.createLinearGradient(0, 0, 0, 120 * s)
+            : ctx.createLinearGradient(0, size - 130 * s, 0, size);
+          if (isLight) {
+            if (y < size / 2) {
+              scrim.addColorStop(0, 'rgba(14, 14, 13, 0.52)');
+              scrim.addColorStop(1, 'rgba(14, 14, 13, 0)');
+            } else {
+              scrim.addColorStop(0, 'rgba(14, 14, 13, 0)');
+              scrim.addColorStop(1, 'rgba(14, 14, 13, 0.62)');
+            }
+          } else {
+            if (y < size / 2) {
+              scrim.addColorStop(0, 'rgba(243, 240, 232, 0.62)');
+              scrim.addColorStop(1, 'rgba(243, 240, 232, 0)');
+            } else {
+              scrim.addColorStop(0, 'rgba(243, 240, 232, 0)');
+              scrim.addColorStop(1, 'rgba(243, 240, 232, 0.68)');
+            }
+          }
+          ctx.fillStyle = scrim;
+          ctx.fillRect(0, y < size / 2 ? 0 : size - 130 * s, size, 130 * s);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.font = `500 ${17.5 * s}px "IBM Plex Mono", ui-monospace, monospace`;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isLight ? 'rgba(243, 240, 232, 0.90)' : 'rgba(20, 20, 19, 0.88)';
+        ctx.fillText(text.toUpperCase(), x, y);
+        ctx.restore();
+      };
+
+      const style = state.overlay;
+      if (style === 'none') {
+        if (state.innerFrame) drawHairlineFrame(ctx, size, s, 'rgba(243, 240, 232, 0.25)');
+        return;
+      }
+
+      if (style === 'catalog') {
+        if (state.innerFrame) drawHairlineFrame(ctx, size, s);
+        drawTextLabel(state.topLabel, pad, pad + 6 * s, 'left', null, true);
+        drawTextLabel(state.bottomLabel, pad, size - pad - 4 * s, 'left', null, true);
+        // Väike kinaverpunane signaalitäpp paremas ülanurgas
+        ctx.save();
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(size - pad - 4 * s, pad + 6 * s, 5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      if (style === 'ecm') {
+        // Klassikaline ECM Recordsi laadis puhas pabeririba allservas
+        const bandH = 112 * s;
+        ctx.save();
+        ctx.fillStyle = '#F3F0E8';
+        ctx.fillRect(0, size - bandH, size, bandH);
+        ctx.fillStyle = 'rgba(20, 20, 19, 0.14)';
+        ctx.fillRect(0, size - bandH, size, 1.5 * s);
+
+        // Pealkiri + kataloogikood riba sees
+        ctx.fillStyle = accent;
+        ctx.font = `500 ${14.5 * s}px "IBM Plex Mono", monospace`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText((state.topLabel || `${ex.cat} / ${ex.year}`).toUpperCase(), pad, size - bandH + 22 * s);
+
+        ctx.fillStyle = '#141413';
+        ctx.font = `400 ${42 * s}px "Instrument Serif", Georgia, serif`;
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(ex.name, pad, size - 20 * s);
+
+        ctx.fillStyle = '#6B665D';
+        ctx.font = `400 ${13.5 * s}px "IBM Plex Mono", monospace`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText((state.bottomLabel || ex.band).toUpperCase(), size - pad, size - 26 * s);
+
+        if (state.innerFrame) {
+          ctx.strokeStyle = 'rgba(20, 20, 19, 0.18)';
+          ctx.lineWidth = 1.5 * s;
+          ctx.strokeRect(0.75 * s, 0.75 * s, size - 1.5 * s, size - 1.5 * s);
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (style === 'orbit') {
+        // Astroloogiline / astronoomiline peen ellips ümber portree (May / Öpik / Valter)
+        ctx.save();
+        ctx.translate(size / 2, size * 0.52);
+        ctx.rotate(-16 * Math.PI / 180);
+        ctx.strokeStyle = 'rgba(243, 240, 232, 0.56)';
+        ctx.lineWidth = 1.6 * s;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size * 0.43, size * 0.145, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Väike kinaverpunane satelliit orbiidil
+        const px = Math.cos(-0.48) * size * 0.43;
+        const py = Math.sin(-0.48) * size * 0.145;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (state.innerFrame) drawHairlineFrame(ctx, size, s);
+        drawTextLabel(state.topLabel, pad, pad + 6 * s, 'left', null, true);
+        drawTextLabel(state.bottomLabel, pad, size - pad - 4 * s, 'left', null, true);
+        return;
+      }
+
+      if (style === 'cut1982') {
+        // Ajutine Valitsus 1982 voolukatkestuse motiiv: pooleks lõigatud kaanepilt
+        const cutX = size * 0.62;
+        ctx.save();
+        // Parempoolne kergelt tumendatud/vaigistatud „katkenud“ ala
+        ctx.fillStyle = 'rgba(20, 20, 19, 0.32)';
+        ctx.fillRect(cutX, 0, size - cutX, size);
+        // Punane lõikejoon
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3 * s;
+        ctx.beginPath();
+        ctx.moveTo(cutX, 28 * s);
+        ctx.lineTo(cutX, size - 28 * s);
+        ctx.stroke();
+        // Punktiirne katkenud helijoon
+        ctx.strokeStyle = 'rgba(243, 240, 232, 0.55)';
+        ctx.lineWidth = 1.6 * s;
+        ctx.setLineDash([5 * s, 7 * s]);
+        ctx.beginPath();
+        ctx.moveTo(cutX, size * 0.52);
+        ctx.lineTo(size - 28 * s, size * 0.52);
+        ctx.stroke();
+        ctx.restore();
+
+        if (state.innerFrame) drawHairlineFrame(ctx, size, s);
+        drawTextLabel(state.topLabel, pad, pad + 6 * s, 'left', 'light', true);
+        drawTextLabel(state.bottomLabel, cutX + 14 * s, size * 0.56, 'left', 'light', false);
+        return;
+      }
+
+      if (style === 'crosshair') {
+        // Labori/arhiivi nurgamärgid ja peen skaala
+        const m = 28 * s;
+        const l = 22 * s;
+        ctx.save();
+        ctx.strokeStyle = state.labelTone === 'dark' ? 'rgba(20,20,19,0.58)' : 'rgba(243,240,232,0.68)';
+        ctx.lineWidth = 1.8 * s;
+        // Ülemine vasak
+        ctx.beginPath(); ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m); ctx.stroke();
+        // Ülemine parem
+        ctx.beginPath(); ctx.moveTo(size - m - l, m); ctx.lineTo(size - m, m); ctx.lineTo(size - m, m + l); ctx.stroke();
+        // Alumine vasak
+        ctx.beginPath(); ctx.moveTo(m, size - m - l); ctx.lineTo(m, size - m); ctx.lineTo(m + l, size - m); ctx.stroke();
+        // Alumine parem
+        ctx.beginPath(); ctx.moveTo(size - m - l, size - m); ctx.lineTo(size - m, size - m); ctx.lineTo(size - m, size - m - l); ctx.stroke();
+        // Keskmine rist
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.6 * s;
+        ctx.beginPath(); ctx.moveTo(size - m - 10 * s, pad + 6 * s); ctx.lineTo(size - m + 4 * s, pad + 6 * s); ctx.stroke();
+        ctx.restore();
+
+        drawTextLabel(state.topLabel, m + 12 * s, m + 18 * s, 'left', null, true);
+        drawTextLabel(state.bottomLabel, m + 12 * s, size - m - 16 * s, 'left', null, true);
+      }
+    }
+
+    function drawHairlineFrame(ctx, size, s, forceStroke = null) {
+      const lum = sampleRegionLuminance(ctx, 0, 0, size, 40 * s);
+      ctx.save();
+      ctx.strokeStyle = forceStroke || (lum < 140 ? 'rgba(243, 240, 232, 0.34)' : 'rgba(20, 20, 19, 0.24)');
+      ctx.lineWidth = 1.4 * s;
+      const m = 18 * s;
+      ctx.strokeRect(m, m, size - m * 2, size - m * 2);
+      ctx.restore();
+    }
+
+    function drawCropGrid(ctx, size) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(243, 240, 232, 0.32)';
+      ctx.lineWidth = 1;
+      for (const frac of [1 / 3, 2 / 3]) {
+        const pos = Math.round(size * frac) + 0.5;
+        ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(size, pos); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function scheduleRender() {
+      if (rafRenderPending) return;
+      rafRenderPending = true;
+      requestAnimationFrame(() => {
+        rafRenderPending = false;
+        if (state.image) renderAlbumCover(previewCanvas, 600, true);
+      });
+    }
+
+    /* =========================================================================
+     * 9. EKSPORT (Täisresolutsiooniga PNG / WebP / JPEG + komplekti salvestamine)
+     * ========================================================================= */
+    function exportCanvasToData(size, format) {
+      const outCanvas = document.createElement('canvas');
+      renderAlbumCover(outCanvas, size, false);
+      const mime = format === 'png' ? 'image/png' : format === 'jpeg' ? 'image/jpeg' : 'image/webp';
+      const quality = format === 'png' ? undefined : 0.9;
+      return {
+        dataUrl: outCanvas.toDataURL(mime, quality),
+        canvas: outCanvas,
+        mime
+      };
+    }
+
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function ensureFontsAndExport() {
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+      } catch (err) {
+        console.warn('Fondikontroll:', err);
+      }
+      return exportCanvasToData(state.exportSize, state.format);
+    }
+
+    async function saveCurrentToBatch() {
+      if (!state.image) {
+        showToast('Laadi enne foto üles (või klõpsa „Proovi näidisfotot“).');
+        return;
+      }
+      const ex = getCurrentExhibit();
+      const filename = getExportFilename(ex);
+      try {
+        const result = await ensureFontsAndExport();
+        state.batch[ex.id] = {
+          dataUrl: result.dataUrl,
+          filename,
+          presetId: state.presetId,
+          overlay: state.overlay,
+          size: state.exportSize,
+          format: state.format
+        };
+        renderBatchGrid();
+        showToast(`„${ex.name}“ kaas salvestati komplekti (${filename}).`);
+      } catch (err) {
+        console.error('Komplekti salvestamise viga:', err);
+        showToast('Pildi töötlemine ebaõnnestus.');
+      }
+    }
+
+    async function downloadCurrentCover() {
+      if (!state.image) {
+        showToast('Laadi enne foto üles (või klõpsa „Proovi näidisfotot“).');
+        return;
+      }
+      const ex = getCurrentExhibit();
+      const filename = getExportFilename(ex);
+      try {
+        const result = await ensureFontsAndExport();
+        triggerDownload(result.dataUrl, filename);
+        showToast(`Laeti alla: ${filename} (${state.exportSize}×${state.exportSize} px).`);
+      } catch (err) {
+        console.error('Allalaadimise viga:', err);
+        showToast('Faili allalaadimine ebaõnnestus.');
+      }
+    }
+
+    function downloadAllBatch() {
+      const entries = Object.values(state.batch);
+      if (entries.length === 0) {
+        showToast('Komplektis pole veel ühtegi valmis kaant.');
+        return;
+      }
+      entries.forEach((item, idx) => {
+        setTimeout(() => triggerDownload(item.dataUrl, item.filename), idx * 240);
+      });
+      showToast(`Alustan ${entries.length} valmis kaane allalaadimist.`);
+    }
+
+    function copyBatchManifest() {
+      const mapping = {};
+      EXHIBITS.forEach(ex => {
+        if (state.batch[ex.id]) {
+          mapping[ex.id] = {
+            file: state.batch[ex.id].filename,
+            preset: state.batch[ex.id].presetId,
+            overlay: state.batch[ex.id].overlay,
+            size: state.batch[ex.id].size
+          };
+        }
+      });
+      const text = JSON.stringify(mapping, null, 2);
+      // Kasuta iFrame-kindlat document.execCommand('copy') meetodit
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          const count = Object.keys(mapping).length;
+          showToast(count > 0 ? `Kopeerisin ${count} kaane JSON-failikaardi lõikelauale.` : 'Kopeerisin tühja JSON-malli (lisa enne kaaned komplekti).');
+        } else {
+          showToast('Lõikelauale kopeerimine ei õnnestunud.');
+        }
+      } catch (err) {
+        console.warn('Kopeerimise viga:', err);
+        showToast('Lõikelauale kopeerimine ei õnnestunud.');
+      }
+    }
+
+    /* =========================================================================
+     * 10. KASUTAJALIIDESE JOONISTAMINE (Filtrid, Eksponaatide nimekiri, Komplekt)
+     * ========================================================================= */
+    function populateExhibitSelect() {
+      const sel = document.getElementById('exhibit-select');
+      sel.innerHTML = EXHIBITS.map(ex => {
+        const done = state.batch[ex.id] ? ' ✓' : '';
+        return `<option value="${ex.id}">${ex.cat} · ${ex.name} — ${ex.track}${done}</option>`;
+      }).join('');
+      sel.value = state.selectedExhibitId;
+    }
+
+    function selectExhibit(id, applyRecommended = false) {
+      const ex = EXHIBITS.find(e => e.id === id);
+      if (!ex) return;
+      state.selectedExhibitId = ex.id;
+      state.topLabel = ex.top;
+      state.bottomLabel = ex.bottom;
+
+      document.getElementById('exhibit-select').value = ex.id;
+      document.getElementById('input-top-label').value = ex.top;
+      document.getElementById('input-bottom-label').value = ex.bottom;
+
+      if (applyRecommended) {
+        applyPreset(ex.recPreset, false);
+        setOverlay(ex.recOverlay);
+      }
+
+      updateFilenamePreview();
+      highlightSelectedBatchCard();
+      scheduleRender();
+    }
+
+    function renderPresetButtons() {
+      const grid = document.getElementById('preset-grid');
+      grid.innerHTML = PRESETS.map(p => `
+        <button type="button" data-preset="${p.id}" data-active="${state.presetId === p.id}"
+                class="preset-btn p-2.5 text-left flex flex-col gap-2">
+          <div class="flex h-3 w-full rule-all overflow-hidden">
+            ${p.swatches.map(hex => `<span class="flex-1 h-full" style="background-color: ${hex};"></span>`).join('')}
+          </div>
+          <div>
+            <p class="font-display text-xl leading-none">${p.label}</p>
+            <p class="font-mono text-[8.5px] uppercase tracking-[0.08em] mt-1 truncate" style="color: var(--ink-faint);">${p.sub}</p>
+          </div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset, true));
+      });
+    }
+
+    function applyPreset(presetId, updateSliders = true) {
+      const p = PRESETS.find(item => item.id === presetId);
+      if (!p) return;
+      state.presetId = p.id;
+      if (updateSliders) {
+        state.intensity = 100;
+        state.brightness = 0;
+        state.contrast = p.contrast;
+        state.grain = p.grain;
+        state.vignette = p.vignette;
+        state.paper = p.paper;
+        syncSlidersFromState();
+      } else {
+        state.contrast = p.contrast;
+        state.grain = p.grain;
+        state.vignette = p.vignette;
+        state.paper = p.paper;
+        syncSlidersFromState();
+      }
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.dataset.active = b.dataset.preset === p.id ? 'true' : 'false';
+      });
+      scheduleRender();
+    }
+
+    function setOverlay(overlayId) {
+      state.overlay = overlayId;
+      document.querySelectorAll('.overlay-btn').forEach(b => {
+        b.dataset.active = b.dataset.overlay === overlayId ? 'true' : 'false';
+      });
+      document.getElementById('overlay-text-fields').classList.toggle('opacity-45', overlayId === 'none');
+      scheduleRender();
+    }
+
+    function syncSlidersFromState() {
+      const map = [
+        ['intensity', state.intensity, `${state.intensity}%`],
+        ['brightness', state.brightness, state.brightness > 0 ? `+${state.brightness}` : `${state.brightness}`],
+        ['contrast', state.contrast, state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`],
+        ['grain', state.grain, `${state.grain}%`],
+        ['vignette', state.vignette, `${state.vignette}%`],
+        ['paper', state.paper, `${state.paper}%`]
+      ];
+      map.forEach(([key, val, text]) => {
+        const el = document.getElementById(`slider-${key}`);
+        const lbl = document.getElementById(`val-${key}`);
+        if (el) el.value = String(val);
+        if (lbl) lbl.textContent = text;
+      });
+    }
+
+    function renderBatchGrid() {
+      const grid = document.getElementById('batch-grid');
+      const count = Object.keys(state.batch).length;
+      document.getElementById('header-progress').textContent = `${count} / ${EXHIBITS.length}`;
+      document.getElementById('batch-count-label').textContent = `${count} / ${EXHIBITS.length} kaant valmis`;
+      populateExhibitSelect();
+
+      grid.innerHTML = EXHIBITS.map(ex => {
+        const saved = state.batch[ex.id];
+        const selected = state.selectedExhibitId === ex.id;
+        return `
+          <article data-exid="${ex.id}" data-selected="${selected}" class="preview-card p-4 sm:p-5 flex flex-col justify-between cursor-pointer"
+                   onclick="onBatchCardClick('${ex.id}')">
+            <div>
+              <div class="aspect-square w-full mb-4 rule-all overflow-hidden relative flex items-center justify-center" style="background-color: var(--bg-subtle);">
+                ${saved
+                  ? `<img src="${saved.dataUrl}" alt="${ex.name} plaadikaas" class="w-full h-full object-cover block" />
+                     <button type="button" onclick="event.stopPropagation(); downloadBatchItem('${ex.id}')"
+                             class="absolute bottom-2.5 right-2.5 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] rule-all"
+                             style="background-color: var(--bg-elevated); color: var(--ink);">
+                       Laadi ↓
+                     </button>`
+                  : `<div class="p-4 text-center">
+                       <p class="font-mono text-[9.5px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">${ex.cat} · ${ex.region}</p>
+                       <div class="w-8 h-px mx-auto my-3" style="background-color: var(--rule-strong);"></div>
+                       <p class="font-serif italic text-[13.5px]" style="color: var(--ink-faint);">Foto lisamata</p>
+                     </div>`
+                }
+              </div>
+              <div class="flex items-baseline justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">
+                <span class="truncate">${ex.cat} · ${ex.field}</span>
+                <span class="shrink-0" style="color: ${saved ? 'var(--accent)' : 'var(--ink-faint)'};">${saved ? 'Valmis ✓' : 'Ootel'}</span>
+              </div>
+              <h3 class="font-display text-[1.75rem] leading-[1.04] mt-1.5">${ex.name}</h3>
+              <p class="font-mono text-[9.5px] uppercase tracking-[0.1em] mt-1 truncate" style="color: var(--ink-muted);">
+                ${ex.band} — „${ex.track}“
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function highlightSelectedBatchCard() {
+      document.querySelectorAll('.preview-card').forEach(card => {
+        card.dataset.selected = card.dataset.exid === state.selectedExhibitId ? 'true' : 'false';
+      });
+    }
+
+    function onBatchCardClick(id) {
+      selectExhibit(id, false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const ex = getCurrentExhibit();
+      showToast(`Valitud: ${ex.cat} · ${ex.name}. Laadi foto või klõpsa „Soovitatud stiil“.`);
+    }
+
+    function downloadBatchItem(id) {
+      const item = state.batch[id];
+      if (item) triggerDownload(item.dataUrl, item.filename);
+    }
+
+    /* =========================================================================
+     * 11. SÜNDMUSKUULAJAD (Hiir, Puuteekraan, Pinch-Zoom, Drag&Drop, Paste)
+     * ========================================================================= */
+    function setupCropInteractions() {
+      const stage = document.getElementById('crop-stage');
+      let isDragging = false;
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = null;
+      let pinchStartZoom = 1;
+
+      const applyDelta = (dx, dy) => {
+        if (!state.image) return;
+        const rect = stage.getBoundingClientRect();
+        const scaleToCanvas = 600 / Math.max(1, rect.width);
+        const geo = getDrawGeometry(600);
+        if (geo.maxPanX > 0.5) {
+          state.panX = clamp(state.panX + (dx * scaleToCanvas) / geo.maxPanX, -1, 1);
+        }
+        if (geo.maxPanY > 0.5) {
+          state.panY = clamp(state.panY + (dy * scaleToCanvas) / geo.maxPanY, -1, 1);
+        }
+        scheduleRender();
+      };
+
+      // Hiir: pan
+      stage.addEventListener('mousedown', e => {
+        if (!state.image || e.button !== 0) return;
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        stage.classList.add('dragging-pan');
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        applyDelta(e.clientX - lastX, e.clientY - lastY);
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        stage.classList.remove('dragging-pan');
+      });
+
+      // Hiireratas: suum
+      stage.addEventListener('wheel', e => {
+        if (!state.image) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        state.zoom = clamp(Number((state.zoom + delta).toFixed(2)), 1, 3.5);
+        document.getElementById('slider-zoom').value = String(state.zoom);
+        document.getElementById('val-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+        scheduleRender();
+      }, { passive: false });
+
+      // Puuteekraan: 1-sõrme lohistus ja 2-sõrme näpistus-suum
+      stage.addEventListener('touchstart', e => {
+        if (!state.image) return;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          pinchStartDist = null;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartZoom = state.zoom;
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', e => {
+        if (!state.image) return;
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          applyDelta(e.touches[0].clientX - lastX, e.touches[0].clientY - lastY);
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2 && pinchStartDist) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          state.zoom = clamp(Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2)), 1, 3.5);
+          document.getElementById('slider-zoom').value = String(state.zoom);
+          document.getElementById('val-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+          scheduleRender();
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', () => {
+        isDragging = false;
+        pinchStartDist = null;
+      });
+
+      // Drag & drop faili otse lõuendile
+      ['dragenter', 'dragover'].forEach(evt => {
+        stage.addEventListener(evt, e => {
+          e.preventDefault();
+          stage.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        stage.addEventListener(evt, e => {
+          e.preventDefault();
+          stage.classList.remove('drag-over');
+        });
+      });
+      stage.addEventListener('drop', e => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) handleImageFile(files[0]);
+      });
+    }
+
+    function setupEventListeners() {
+      // Teema lüliti (Paber / Öö)
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.dataset.theme === 'dark' ? 'paper' : 'dark';
+        html.dataset.theme = next;
+        document.getElementById('btn-theme-toggle').textContent = next === 'dark' ? 'Paber' : 'Öö';
+      });
+
+      // Faili üleslaadimine & näidisfoto
+      document.getElementById('file-input').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-load-sample').addEventListener('click', loadSamplePortrait);
+      document.getElementById('empty-sample-btn').addEventListener('click', loadSamplePortrait);
+
+      // Kleebi lõikelaualt (Ctrl+V / Cmd+V)
+      window.addEventListener('paste', e => {
+        const items = (e.clipboardData || {}).items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              handleImageFile(file);
+              break;
+            }
+          }
+        }
+      });
+
+      // Eksponaadi valik
+      document.getElementById('exhibit-select').addEventListener('change', e => selectExhibit(e.target.value, false));
+      document.getElementById('btn-apply-rec').addEventListener('click', () => {
+        const ex = getCurrentExhibit();
+        applyPreset(ex.recPreset, false);
+        setOverlay(ex.recOverlay);
+        showToast(`Rakendatud „${ex.name}“ soovitatud stiil.`);
+      });
+      document.getElementById('btn-prev-ex').addEventListener('click', () => {
+        const idx = EXHIBITS.findIndex(e => e.id === state.selectedExhibitId);
+        selectExhibit(EXHIBITS[(idx - 1 + EXHIBITS.length) % EXHIBITS.length].id, false);
+      });
+      document.getElementById('btn-next-ex').addEventListener('click', () => {
+        const idx = EXHIBITS.findIndex(e => e.id === state.selectedExhibitId);
+        selectExhibit(EXHIBITS[(idx + 1) % EXHIBITS.length].id, false);
+      });
+
+      // Suumi juhtelemendid
+      document.getElementById('slider-zoom').addEventListener('input', e => {
+        state.zoom = parseFloat(e.target.value);
+        document.getElementById('val-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+        scheduleRender();
+      });
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        state.zoom = clamp(Number((state.zoom + 0.15).toFixed(2)), 1, 3.5);
+        document.getElementById('slider-zoom').value = String(state.zoom);
+        document.getElementById('val-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+        scheduleRender();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        state.zoom = clamp(Number((state.zoom - 0.15).toFixed(2)), 1, 3.5);
+        document.getElementById('slider-zoom').value = String(state.zoom);
+        document.getElementById('val-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+        scheduleRender();
+      });
+
+      // Pööramine, peegeldamine, ruudustik, keskenda, võrdle
+      document.getElementById('btn-rotate').addEventListener('click', () => {
+        state.rotation = (state.rotation + 90) % 360;
+        state.panX = 0;
+        state.panY = 0;
+        scheduleRender();
+      });
+      document.getElementById('btn-flip').addEventListener('click', () => {
+        state.flipX = !state.flipX;
+        scheduleRender();
+      });
+      document.getElementById('btn-grid').addEventListener('click', e => {
+        state.showGrid = !state.showGrid;
+        e.currentTarget.dataset.active = state.showGrid ? 'true' : 'false';
+        scheduleRender();
+      });
+      document.getElementById('btn-reset-crop').addEventListener('click', () => {
+        state.zoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        state.rotation = 0;
+        state.flipX = false;
+        document.getElementById('slider-zoom').value = '1';
+        document.getElementById('val-zoom').textContent = '100%';
+        scheduleRender();
+      });
+      document.getElementById('btn-compare').addEventListener('click', e => {
+        if (!state.image) return;
+        state.compareOriginal = !state.compareOriginal;
+        e.currentTarget.dataset.active = state.compareOriginal ? 'true' : 'false';
+        document.getElementById('compare-badge').classList.toggle('hidden', !state.compareOriginal);
+        scheduleRender();
+      });
+
+      // Peenhäälestuse liugurid
+      ['intensity', 'brightness', 'contrast', 'grain', 'vignette', 'paper'].forEach(key => {
+        document.getElementById(`slider-${key}`).addEventListener('input', e => {
+          state[key] = parseInt(e.target.value, 10);
+          syncSlidersFromState();
+          scheduleRender();
+        });
+      });
+
+      document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        applyPreset(state.presetId, true);
+        showToast('Filtri seaded lähtestatud vaikeväärtustele.');
+      });
+
+      // Kaanegraafika stiil & sildid
+      document.querySelectorAll('.overlay-btn').forEach(btn => {
+        btn.addEventListener('click', () => setOverlay(btn.dataset.overlay));
+      });
+      document.getElementById('input-top-label').addEventListener('input', e => {
+        state.topLabel = e.target.value;
+        scheduleRender();
+      });
+      document.getElementById('input-bottom-label').addEventListener('input', e => {
+        state.bottomLabel = e.target.value;
+        scheduleRender();
+      });
+      document.querySelectorAll('.tone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.labelTone = btn.dataset.labeltone;
+          document.querySelectorAll('.tone-btn').forEach(b => {
+            b.dataset.active = b.dataset.labeltone === state.labelTone ? 'true' : 'false';
+          });
+          scheduleRender();
+        });
+      });
+      document.getElementById('check-frame').addEventListener('change', e => {
+        state.innerFrame = e.target.checked;
+        scheduleRender();
+      });
+
+      // Eksportvorming ja resolutsioon
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.format = btn.dataset.format;
+          document.querySelectorAll('.fmt-btn').forEach(b => {
+            b.dataset.active = b.dataset.format === state.format ? 'true' : 'false';
+          });
+          updateFilenamePreview();
+        });
+      });
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.exportSize = parseInt(btn.dataset.size, 10);
+          document.querySelectorAll('.size-btn').forEach(b => {
+            b.dataset.active = b.dataset.size === String(state.exportSize) ? 'true' : 'false';
+          });
+        });
+      });
+
+      // Salvestamine & allalaadimine
+      document.getElementById('btn-save-batch').addEventListener('click', saveCurrentToBatch);
+      document.getElementById('btn-download-one').addEventListener('click', downloadCurrentCover);
+      document.getElementById('btn-download-all').addEventListener('click', downloadAllBatch);
+      document.getElementById('btn-copy-manifest').addEventListener('click', copyBatchManifest);
+
+      // Teavituse sulgemine
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-banner').dataset.visible = 'false';
+      });
+    }
+
+    /* Rakenduse käivitus */
+    window.onload = function () {
+      try {
+        populateExhibitSelect();
+        renderPresetButtons();
+        syncSlidersFromState();
+        document.getElementById('input-top-label').value = state.topLabel;
+        document.getElementById('input-bottom-label').value = state.bottomLabel;
+        updateFilenamePreview();
+        renderBatchGrid();
+        setupCropInteractions();
+        setupEventListeners();
+      } catch (err) {
+        console.error('Plaadikaane stuudio käivitamise viga:', err);
+      }
+    };
+  </script>
+</body>
+</html>

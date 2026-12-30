@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sissenõudmiskulude nõuete tulemused maakohtute kaupa</title>
+  <!-- Google Fonts: Fira Sans Condensed (ainult regulaarne kaal 400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* Baas- ja lähtestusreeglid: kõikjal font-weight: 400 */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fira Sans Condensed', sans-serif;
+      font-weight: 400;
+    }
+
+    html, body {
+      background: transparent;
+      color: #181c20;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ERR-i stiiliraamatu kohane kaart */
+    .chart-card {
+      position: relative;
+      width: 100%;
+      max-width: 670px;
+      background-color: #ffffff;
+      border: 1px solid #dfe4e8;
+      border-radius: 6px;
+      padding: 16px 18px 14px;
+      overflow: hidden;
+    }
+
+    /* Pealkiri ja alapealkiri */
+    .chart-header {
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 15pt;
+      line-height: 1.22;
+      color: #181c20;
+      margin-bottom: 3px;
+    }
+
+    .chart-subtitle {
+      font-size: 12.5pt;
+      line-height: 1.25;
+      color: #4a525a;
+    }
+
+    /* Legend */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+      line-height: 1.2;
+      color: #181c20;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Diagrammi read ja paigutus */
+    .chart-body {
+      position: relative;
+    }
+
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 0;
+    }
+
+    /* Kokkuvõtterea eraldus */
+    .chart-row.is-total {
+      margin-top: 4px;
+      padding: 8px 6px 6px;
+      margin-left: -6px;
+      margin-right: -6px;
+      border-top: 1px solid #d5dce2;
+      background-color: #f6f8fa;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .row-label {
+      font-size: 10.5pt;
+      line-height: 1.18;
+      color: #181c20;
+      text-align: right;
+      padding-right: 2px;
+    }
+
+    .row-label .row-count {
+      display: block;
+      font-size: 9pt;
+      color: #636c75;
+      margin-top: 1px;
+    }
+
+    /* Horisontaalne 100% riba */
+    .bar-track {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 28px;
+      border-radius: 3px;
+      overflow: hidden;
+      background-color: #eef1f4;
+    }
+
+    .bar-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9pt;
+      line-height: 1;
+      cursor: pointer;
+      transition: opacity 0.16s ease, filter 0.16s ease;
+      position: relative;
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+      user-select: none;
+    }
+
+    .bar-segment:last-child {
+      border-right: none;
+    }
+
+    .bar-segment:focus {
+      outline: 2px solid #181c20;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+
+    /* Aktiivse rea teiste osade tuhmustamine */
+    .bar-track.has-active .bar-segment:not(.is-active) {
+      opacity: 0.56;
+    }
+
+    .bar-track.has-active .bar-segment.is-active {
+      filter: brightness(1.03);
+    }
+
+    /* X-telg */
+    .axis-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 12px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .x-axis {
+      position: relative;
+      height: 18px;
+      border-top: 1px solid #d5dce2;
+    }
+
+    .x-tick {
+      position: absolute;
+      top: 4px;
+      font-size: 9.5pt;
+      color: #636c75;
+      line-height: 1;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .x-tick.is-first {
+      transform: translateX(0);
+    }
+
+    .x-tick.is-last {
+      transform: translateX(-100%);
+    }
+
+    .x-tick::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 1px;
+      height: 4px;
+      background-color: #c7d0d8;
+      transform: translateX(-50%);
+    }
+
+    .x-tick.is-first::before {
+      left: 0;
+      transform: none;
+    }
+
+    .x-tick.is-last::before {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    /* Jalus */
+    .chart-footer {
+      font-size: 9.5pt;
+      line-height: 1.28;
+      color: #636c75;
+      border-top: 1px solid #eef1f4;
+      padding-top: 8px;
+    }
+
+    /* Moodne hele hüpikaken (tooltip) */
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid #d8e0e7;
+      border-radius: 8px;
+      padding: 8px 11px;
+      box-shadow:
+        0 2px 6px rgba(24, 28, 32, 0.06),
+        0 8px 20px rgba(24, 28, 32, 0.11);
+      min-width: 195px;
+      max-width: 245px;
+      color: #181c20;
+    }
+
+    .chart-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tt-header {
+      font-size: 10.5pt;
+      line-height: 1.2;
+      color: #181c20;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #eaedf0;
+    }
+
+    .tt-total {
+      font-size: 9pt;
+      color: #636c75;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 9.5pt;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .tt-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #181c20;
+    }
+
+    .tt-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tt-pct {
+      font-size: 10.5pt;
+      color: #181c20;
+      white-space: nowrap;
+    }
+
+    .tt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9pt;
+      color: #4a525a;
+      margin-top: 2px;
+    }
+
+    .tt-diff {
+      color: #636c75;
+      white-space: nowrap;
+    }
+
+    /* Mobiilne kohanduvus */
+    @media (max-width: 520px) {
+      .chart-card {
+        padding: 14px 12px 12px;
+      }
+
+      .chart-row,
+      .axis-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .row-label {
+        text-align: left;
+      }
+
+      .row-label .row-count {
+        display: inline;
+        margin-left: 5px;
+      }
+
+      .chart-row.is-total {
+        margin-left: -4px;
+        margin-right: -4px;
+        padding: 6px 4px;
+      }
+
+      .axis-spacer {
+        display: none;
+      }
+
+      .bar-track {
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chart-card" id="chartCard" role="region" aria-label="Sissenõudmiskulude nõuete tulemused maakohtute kaupa">
+    <header class="chart-header">
+      <h1 class="chart-title">Sissenõudmiskulude nõuete tulemused maakohtute kaupa</h1>
+      <p class="chart-subtitle">Esimese astme lahendite jaotus tulemuse järgi (4 179 lahendit)</p>
+    </header>
+
+    <div class="chart-legend" id="chartLegend" aria-label="Diagrammi legend"></div>
+
+    <div class="chart-body">
+      <div class="chart-rows" id="chartRows"></div>
+
+      <div class="axis-row" aria-hidden="true">
+        <div class="axis-spacer"></div>
+        <div class="x-axis" id="xAxis"></div>
+      </div>
+    </div>
+
+    <footer class="chart-footer">
+      Allikas: esimese astme lahendite analüüs. Tabel koondab 4 179 lahendit (algtekst märgib 4 189 lahendit ja 148 kohtunikku). Keskmine kaalub tulemusi lahendite arvuga. Liigu kursoriga ribaosale, et näha täpset hinnangulist lahendite arvu ja vahet keskmisest.
+    </footer>
+
+    <!-- Dünaamiline hüpikaken -->
+    <div class="chart-tooltip" id="chartTooltip" role="tooltip" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Kategooriad ja ERR-i stiiliraamatu murtud värvipalett
+      const categories = [
+        {
+          id: 'rahuldati',
+          label: 'Nõue rahuldati',
+          color: '#2E7464',
+          textColor: '#FFFFFF'
+        },
+        {
+          id: 'osaliselt',
+          label: 'Nõuet ei rahuldatud täies ulatuses',
+          color: '#DFAC63',
+          textColor: '#181C20'
+        },
+        {
+          id: 'ei_rahuldatud',
+          label: 'Nõuet ei rahuldatud',
+          color: '#AD4747',
+          textColor: '#FFFFFF'
+        }
+      ];
+
+      // Kaalutud keskmine võrdluseks (protsendipunktide vahe arvutamiseks)
+      const avgPct = [55.9, 20.0, 24.1];
+
+      // Täpsed algandmed
+      const rows = [
+        {
+          name: 'Harju Maakohus',
+          total: 1392,
+          pct: [40.0, 23.5, 36.5],
+          counts: [557, 327, 508],
+          isTotal: false
+        },
+        {
+          name: 'Tartu Maakohus',
+          total: 894,
+          pct: [47.4, 24.2, 28.4],
+          counts: [424, 216, 254],
+          isTotal: false
+        },
+        {
+          name: 'Pärnu Maakohus',
+          total: 841,
+          pct: [72.5, 11.7, 15.8],
+          counts: [610, 98, 133],
+          isTotal: false
+        },
+        {
+          name: 'Viru Maakohus',
+          total: 1052,
+          pct: [71.0, 18.5, 10.5],
+          counts: [747, 195, 110],
+          isTotal: false
+        },
+        {
+          name: 'Kokku (keskmine)',
+          total: 4179,
+          pct: [55.9, 20.0, 24.1],
+          counts: [2338, 836, 1005],
+          isTotal: true
+        }
+      ];
+
+      const cardEl = document.getElementById('chartCard');
+      const legendEl = document.getElementById('chartLegend');
+      const rowsEl = document.getElementById('chartRows');
+      const xAxisEl = document.getElementById('xAxis');
+      const tooltipEl = document.getElementById('chartTooltip');
+
+      // Abifunktsioonid eestikeelseks vormindamiseks
+      function formatInt(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function formatPct(num) {
+        return num.toFixed(1).replace('.', ',') + '%';
+      }
+
+      function formatDiff(val, avg, isTotal) {
+        if (isTotal) {
+          return 'Kaalutud keskmine';
+        }
+        const diff = Math.round((val - avg) * 10) / 10;
+        const absStr = Math.abs(diff).toFixed(1).replace('.', ',');
+        if (diff > 0) return '+' + absStr + ' pp keskmisest';
+        if (diff < 0) return '−' + absStr + ' pp keskmisest';
+        return '0,0 pp keskmisest';
+      }
+
+      // 1. Legendi joonistamine
+      categories.forEach(function (cat) {
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML =
+          '<span class="legend-swatch" style="background-color:' + cat.color + ';"></span>' +
+          '<span>' + cat.label + '</span>';
+        legendEl.appendChild(item);
+      });
+
+      // 2. X-telje skaala (0%–100%)
+      [0, 20, 40, 60, 80, 100].forEach(function (tick, idx, arr) {
+        const tickEl = document.createElement('span');
+        tickEl.className = 'x-tick';
+        if (idx === 0) tickEl.classList.add('is-first');
+        if (idx === arr.length - 1) tickEl.classList.add('is-last');
+        tickEl.style.left = tick + '%';
+        tickEl.textContent = tick + '%';
+        xAxisEl.appendChild(tickEl);
+      });
+
+      // 3. Hüpikakna positsioneerimine kaardi piirides
+      function positionTooltip(clientX, clientY, anchorEl) {
+        const cardRect = cardEl.getBoundingClientRect();
+        const ttRect = tooltipEl.getBoundingClientRect();
+        const margin = 8;
+
+        let targetX;
+        let targetY;
+
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          targetX = clientX - cardRect.left + 12;
+          targetY = clientY - cardRect.top - ttRect.height - 12;
+        } else if (anchorEl) {
+          const segRect = anchorEl.getBoundingClientRect();
+          targetX = segRect.left - cardRect.left + segRect.width / 2 - ttRect.width / 2;
+          targetY = segRect.top - cardRect.top - ttRect.height - 10;
+        }
+
+        // Horisontaalne piiride kontroll
+        if (targetX + ttRect.width > cardRect.width - margin) {
+          targetX = cardRect.width - ttRect.width - margin;
+        }
+        if (targetX < margin) {
+          targetX = margin;
+        }
+
+        // Vertikaalne piiride kontroll (kui üles ei mahu, kuva alla)
+        if (targetY < margin) {
+          if (typeof clientY === 'number') {
+            targetY = clientY - cardRect.top + 16;
+          } else if (anchorEl) {
+            const segRect = anchorEl.getBoundingClientRect();
+            targetY = segRect.bottom - cardRect.top + 8;
+          }
+        }
+        if (targetY + ttRect.height > cardRect.height - margin) {
+          targetY = cardRect.height - ttRect.height - margin;
+        }
+
+        tooltipEl.style.left = targetX + 'px';
+        tooltipEl.style.top = targetY + 'px';
+      }
+
+      function showTooltip(row, cat, catIdx, segEl, trackEl, event) {
+        trackEl.classList.add('has-active');
+        segEl.classList.add('is-active');
+
+        const pctVal = row.pct[catIdx];
+        const countVal = row.counts[catIdx];
+        const diffText = formatDiff(pctVal, avgPct[catIdx], row.isTotal);
+
+        tooltipEl.innerHTML =
+          '<div class="tt-header">' +
+            row.name +
+            '<span class="tt-total">' + formatInt(row.total) + ' lahendit kokku</span>' +
+          '</div>' +
+          '<div class="tt-row">' +
+            '<span class="tt-category">' +
+              '<span class="tt-dot" style="background-color:' + cat.color + ';"></span>' +
+              '<span>' + cat.label + '</span>' +
+            '</span>' +
+            '<span class="tt-pct">' + formatPct(pctVal) + '</span>' +
+          '</div>' +
+          '<div class="tt-meta">' +
+            '<span>~' + formatInt(countVal) + ' lahendit</span>' +
+            '<span class="tt-diff">' + diffText + '</span>' +
+          '</div>';
+
+        tooltipEl.classList.add('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+
+        const cx = event && typeof event.clientX === 'number' && event.clientX > 0 ? event.clientX : null;
+        const cy = event && typeof event.clientY === 'number' && event.clientY > 0 ? event.clientY : null;
+        positionTooltip(cx, cy, segEl);
+      }
+
+      function hideTooltip(segEl, trackEl) {
+        trackEl.classList.remove('has-active');
+        segEl.classList.remove('is-active');
+        tooltipEl.classList.remove('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      // 4. Ridade ja segmentide loomine
+      rows.forEach(function (row) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'chart-row' + (row.isTotal ? ' is-total' : '');
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'row-label';
+        labelEl.innerHTML =
+          row.name +
+          '<span class="row-count">' + formatInt(row.total) + ' lahendit</span>';
+
+        const trackEl = document.createElement('div');
+        trackEl.className = 'bar-track';
+
+        row.pct.forEach(function (val, idx) {
+          const cat = categories[idx];
+          const segEl = document.createElement('div');
+          segEl.className = 'bar-segment';
+          segEl.style.width = val + '%';
+          segEl.style.backgroundColor = cat.color;
+          segEl.style.color = cat.textColor;
+          segEl.setAttribute('tabindex', '0');
+          segEl.setAttribute('role', 'img');
+          segEl.setAttribute(
+            'aria-label',
+            row.name + ', ' + cat.label + ': ' + formatPct(val) + ', umbes ' + formatInt(row.counts[idx]) + ' lahendit'
+          );
+
+          // Kuva sisesilt, kui riba on piisavalt lai
+          if (val >= 8) {
+            segEl.textContent = formatPct(val);
+          }
+
+          // Hiire sündmused
+          segEl.addEventListener('mouseenter', function (e) {
+            showTooltip(row, cat, idx, segEl, trackEl, e);
+          });
+          segEl.addEventListener('mousemove', function (e) {
+            positionTooltip(e.clientX, e.clientY, segEl);
+          });
+          segEl.addEventListener('mouseleave', function () {
+            hideTooltip(segEl, trackEl);
+          });
+
+          // Klaviatuuri fookus
+          segEl.addEventListener('focus', function () {
+            showTooltip(row, cat, idx, segEl, trackEl, null);
+          });
+          segEl.addEventListener('blur', function () {
+            hideTooltip(segEl, trackEl);
+          });
+
+          trackEl.appendChild(segEl);
+        });
+
+        rowEl.appendChild(labelEl);
+        rowEl.appendChild(trackEl);
+        rowsEl.appendChild(rowEl);
+      });
+    })();
+  </script>
+</body>
+</html>

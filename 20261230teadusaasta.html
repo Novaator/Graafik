@@ -1,86 +1,106 @@
 <!DOCTYPE html>
 <html lang="et">
 <head>
-  <!-- Põhimetainfo ja mobiilisõbralik vaateava -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Novaator – Teadusaasta 2026: olulisemad ja parimad palad</title>
+  <title>Teadusaasta kokkuvõte 2026</title>
 
-  <!-- Google Fonts: Fira Sans perekond -->
+  <!-- Fira Sans ja Fira Sans Condensed fondid -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Kohandame Tailwind teemat Novaatori rohelise (#28902d) ja Fira Sans fontidega
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             nova: {
               DEFAULT: '#28902d',
-              dark: '#1f7223',
-              deep: '#154f18',
+              deep: '#1d6f21',
+              darkest: '#154f18',
+              soft: '#3aa640',
               light: '#eaf5eb',
               mist: '#f4f8f4',
-              border: '#cde2ce'
+              border: '#c6dfc8'
             },
             ink: {
-              DEFAULT: '#161e17',
-              body: '#263027',
-              muted: '#576459'
+              DEFAULT: '#1a241b',
+              body: '#2a352b',
+              muted: '#536254'
             }
           },
           fontFamily: {
             sans: ['"Fira Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            condensed: ['"Fira Sans Condensed"', '"Fira Sans"', 'sans-serif']
-          },
-          boxShadow: {
-            editorial: '0 2px 12px rgba(20, 48, 22, 0.06), 0 1px 3px rgba(20, 48, 22, 0.04)',
-            panel: '0 8px 30px rgba(20, 48, 22, 0.08)'
+            condensed: ['"Fira Sans Condensed"', '"Fira Sans"', 'system-ui', 'sans-serif']
           }
         }
       }
     };
   </script>
 
-  <!-- Minimaalsed kohandatud stiilid sujuvate üleminekute ja täisekraani varuvariandi jaoks -->
   <style>
+    /* Põhisätted ja sujuv kerimine */
     html {
       scroll-behavior: smooth;
       font-family: "Fira Sans", system-ui, -apple-system, sans-serif;
+      background-color: #f3f6f3;
+      color: #1a241b;
     }
-
     body {
       margin: 0;
       padding: 0;
-      background-color: #f4f7f4;
-      color: #161e17;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Sujuv "Loe edasi" tekstilõikude avanemine grid-rows animatsiooniga */
-    .collapsible-wrap {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      opacity: 0;
-    }
-    .collapsible-wrap.is-open {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-    .collapsible-inner {
-      overflow: hidden;
+    /* 670 px konteiner iframe'i jaoks, täisekraanis laieneb */
+    .app-shell {
+      width: 100%;
+      max-width: 670px;
+      margin: 0 auto;
+      transition: max-width 0.25s ease, padding 0.25s ease;
     }
 
-    /* Sujuv paneelivahetuse ja slaidivahetuse efekt */
-    @keyframes fadeSlideIn {
+    /* Natiivne ja CSS-varuvariandi täisekraanirežiim */
+    .app-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      max-width: 100% !important;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: #f3f6f3;
+      padding: 18px 16px 40px;
+    }
+    .app-shell.is-fullscreen .app-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    :fullscreen.app-shell {
+      max-width: 100% !important;
+      overflow-y: auto;
+      background-color: #f3f6f3;
+      padding: 18px 16px 40px;
+    }
+    :fullscreen.app-shell .app-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* 16:10 pildiala kindlustus */
+    .media-ratio-16x10 {
+      aspect-ratio: 16 / 10;
+    }
+
+    /* Teksti sujuv sisenemisanimatsioon slaidi/paneeli vahetusel */
+    @keyframes fadeSlide {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
       }
       to {
         opacity: 1;
@@ -88,58 +108,43 @@
       }
     }
     .animate-fade-slide {
-      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: fadeSlide 0.26s ease-out;
     }
 
-    /* Varuvariant täisekraaniks (nt kui iframe keelab natiivse Fullscreen API) */
-    .is-pseudo-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 9999 !important;
-      overflow-y: auto !important;
-      background-color: #eef3ee !important;
-      padding: 0 !important;
+    /* Sujuv "Loe edasi" lahtirullumine (CSS grid rows) */
+    .expand-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.34s ease, opacity 0.26s ease, margin-top 0.3s ease;
+      margin-top: 0;
+    }
+    .expand-grid > div {
+      overflow: hidden;
+    }
+    .expand-grid.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.9rem;
     }
 
-    /* Täisekraanis laiendame lugemiskonteinerit mugavama vaate jaoks */
-    .app-container {
-      width: 100%;
-      max-width: 670px;
-      margin-left: auto;
-      margin-right: auto;
-      transition: max-width 0.25s ease;
-    }
-    body.is-expanded .app-container {
-      max-width: 960px;
-    }
-
-    /* Väldime liigseid animatsioone kasutajatele, kes eelistavad vähemat liikumist */
-    @media (prefers-reduced-motion: reduce) {
-      .collapsible-wrap,
-      .animate-fade-slide,
-      .app-container {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
-
-    /* Peened lingid kokkuvõtete sees */
+    /* Lingid edetabeli tekstis */
     .inline-story-link {
-      color: #1f7223;
+      color: #1d6f21;
       text-decoration: underline;
       text-decoration-color: rgba(40, 144, 45, 0.42);
       text-underline-offset: 2px;
+      text-decoration-thickness: 1.5px;
       font-weight: 500;
-      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 3px;
     }
-    .inline-story-link:hover {
+    .inline-story-link:hover,
+    .inline-story-link:focus-visible {
       color: #154f18;
       text-decoration-color: #28902d;
-    }
-
-    /* Numbrite ühtlane laius edetabelis */
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+      background-color: #eaf5eb;
+      outline: none;
     }
 
     /* Kohandatud kerimisriba kitsas vaates */
@@ -150,31 +155,142 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Interaktiivne küsimärgi-mõistenupp tekstis */
+    .glossary-trigger,
+    .glossary-sub-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 0.2em;
+      margin-right: 0.06em;
+      border-radius: 9999px;
+      border: 1px solid #9fd0a2;
+      background-color: #eaf5eb;
+      color: #154f18;
+      font-family: "Fira Sans", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      vertical-align: middle;
+      transform: translateY(-1px);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .glossary-sub-trigger {
+      width: 16px;
+      height: 16px;
+      font-size: 10px;
+      margin-left: 0.18em;
+      transform: translateY(-0.5px);
+    }
+    /* Suurem nähtamatu puuteala mobiilis mugavamaks tabamiseks */
+    .glossary-trigger::after,
+    .glossary-sub-trigger::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 9999px;
+    }
+    .glossary-trigger:hover,
+    .glossary-sub-trigger:hover,
+    .glossary-trigger:focus-visible,
+    .glossary-sub-trigger:focus-visible {
+      background-color: #28902d;
+      border-color: #28902d;
+      color: #ffffff;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(40, 144, 45, 0.18);
+    }
+    .glossary-trigger[aria-expanded="true"],
+    .glossary-sub-trigger[aria-expanded="true"] {
+      background-color: #28902d;
+      border-color: #1d6f21;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(40, 144, 45, 0.22);
+    }
+
+    /* Mõisteselgituse ujuv hüpikaken (#slideStage sees) */
+    @keyframes glossaryPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .glossary-popover {
+      position: absolute;
+      z-index: 30;
+      width: min(340px, calc(100% - 24px));
+      background-color: #ffffff;
+      border: 1px solid #b9d7bb;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(18, 46, 20, 0.18), 0 3px 10px rgba(18, 46, 20, 0.08);
+    }
+    .glossary-popover.animate-pop {
+      animation: glossaryPopIn 0.16s ease-out;
+    }
+    .glossary-caret {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background-color: #ffffff;
+      transform: translateX(-50%) rotate(45deg);
+      pointer-events: none;
+    }
+    .glossary-popover[data-placement="bottom"] .glossary-caret {
+      top: -6.5px;
+      border-left: 1px solid #b9d7bb;
+      border-top: 1px solid #b9d7bb;
+      background-color: #f4f8f4;
+    }
+    .glossary-popover[data-placement="top"] .glossary-caret {
+      bottom: -6.5px;
+      border-right: 1px solid #b9d7bb;
+      border-bottom: 1px solid #b9d7bb;
+      background-color: #f8fbf8;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-slide,
+      .glossary-popover.animate-pop {
+        animation: none !important;
+      }
+      .expand-grid {
+        transition: none !important;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen overflow-x-hidden">
+<body class="bg-[#f3f6f3] text-ink">
+  <!-- Peamine 670 px rakenduse kest (toetab täisekraani) -->
+  <div id="appShell" class="app-shell p-2 sm:p-3">
+    <div class="app-inner space-y-6">
 
-  <!-- Peamine konteiner: vaikimisi täpselt kuni 670px iframe'i jaoks, täisekraanis kuni 960px -->
-  <div id="galleryRoot" class="app-container bg-transparent px-0 sm:px-2 py-0 sm:py-3">
-
-    <!-- Ülemine päiseriba: bränding, kiirlingid ja täisekraani lüliti -->
-    <header class="bg-white border-b sm:border border-[#d8e3d9] sm:rounded-2xl shadow-editorial px-4 py-3 mb-3 sm:mb-4 sticky top-0 z-30">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Päise pealkiri -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-1.5 h-8 sm:h-9 rounded-full bg-nova shrink-0" aria-hidden="true"></span>
-          <h1 class="font-condensed font-extrabold text-[22px] sm:text-[26px] text-ink leading-tight truncate">
+      <!-- ÜLEMINE PÄIS -->
+      <header class="bg-white rounded-2xl border border-[#dce6dd] shadow-sm px-4 py-4 sm:px-5 sm:py-5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="font-condensed font-extrabold text-[24px] sm:text-[32px] leading-[1.08] tracking-tight text-ink">
             Teadusaasta kokkuvõte 2026
           </h1>
         </div>
 
-        <!-- Paremal: sektsiooni ankrulingid (nähtavad alates sm:) + Täisekraan nupp -->
+        <!-- Kiirnavigatsioon ja täisekraani nupp -->
         <div class="flex items-center gap-2 shrink-0">
-          <nav class="hidden sm:flex items-center gap-1 bg-nova-mist p-1 rounded-xl border border-[#dce7dd]" aria-label="Sisujuhis">
-            <a href="#olulisemad" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-white hover:text-nova transition-colors">
+          <nav class="hidden sm:flex items-center gap-1 bg-nova-mist p-1 rounded-xl border border-[#dce6dd]" aria-label="Osade kiirvalik">
+            <a href="#olulisemad" class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-ink hover:bg-white hover:text-nova transition-colors">
               Olulisemad
             </a>
-            <a href="#parimad" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-white hover:text-nova transition-colors">
+            <a href="#parimad" class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-ink hover:bg-white hover:text-nova transition-colors">
               Parimad
             </a>
           </nav>
@@ -182,9 +298,8 @@
           <button
             id="fullscreenBtn"
             type="button"
-            aria-label="Ava täisekraanil"
-            aria-pressed="false"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-nova text-white hover:bg-nova-dark active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+            aria-label="Lülita täisekraanivaade sisse või välja"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-nova text-white hover:bg-nova-deep active:bg-nova-darkest text-[12px] sm:text-[13px] font-semibold shadow-sm transition-colors cursor-pointer"
           >
             <svg id="fsIconExpand" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -198,119 +313,62 @@
               <line x1="14" y1="10" x2="21" y2="3"></line>
               <line x1="3" y1="21" x2="10" y2="14"></line>
             </svg>
-            <span id="fsBtnLabel" class="hidden xs:inline sm:inline">Täisekraan</span>
+            <span id="fsBtnLabel">Täisekraan</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      <!-- Kitsa mobiiliekraani ankrulingid -->
-      <nav class="flex sm:hidden items-center gap-2 mt-2.5 pt-2.5 border-t border-[#e8efe8]" aria-label="Mobiili sisujuhis">
-        <a href="#olulisemad" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-nova-mist text-ink hover:text-nova transition-colors">
-          I · Olulisemad palad
-        </a>
-        <a href="#parimad" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-nova-mist text-ink hover:text-nova transition-colors">
-          II · Parimad palad
-        </a>
-      </nav>
-    </header>
-
-    <main class="space-y-4 sm:space-y-6">
-
-      <!-- =================================================================== -->
-      <!-- OSA 1: OLULISEMAD PALAD (7 slaidi, 16:10 foto, 2 lõiku + Loe edasi) -->
-      <!-- =================================================================== -->
-      <section
-        id="olulisemad"
-        aria-label="Olulisemad palad: maailma seitse tähtsaimat teadussaavutust"
-        class="bg-white border-y sm:border border-[#d8e3d9] sm:rounded-2xl shadow-editorial overflow-hidden"
-      >
-        <!-- Sektsiooni päis ja peamised nooled -->
-        <div class="px-4 sm:px-6 pt-5 pb-3.5 border-b border-[#e5ede5] bg-gradient-to-b from-nova-mist/70 to-white">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[11px] font-bold uppercase tracking-[0.09em] text-nova mb-1">
-                Osa I · Maailma teadusaasta
-              </p>
-              <h2 class="font-condensed font-extrabold text-2xl sm:text-[26px] text-ink leading-tight">
-                Olulisemad palad
-              </h2>
-              <p class="text-[13px] text-ink-muted mt-0.5">
-                Seitse trendi, mis kujundasid 2026. aasta teadus- ja tehnikamaailma.
-              </p>
-            </div>
-
-            <!-- Slaidide loendur ja nooled -->
-            <div class="flex items-center gap-1.5 shrink-0 pt-1">
-              <span id="slideCounter" class="text-xs font-bold tabular-nums text-nova-deep bg-nova-light border border-nova-border px-2.5 py-1.5 rounded-lg mr-1">
-                1 / 7
-              </span>
-              <button
-                id="prevSlideBtn"
-                type="button"
-                aria-label="Eelmine slaid"
-                class="w-9 h-9 rounded-xl border border-[#cfdcd0] bg-white text-ink hover:border-nova hover:bg-nova-light hover:text-nova-deep active:scale-95 transition-all flex items-center justify-center cursor-pointer"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-              <button
-                id="nextSlideBtn"
-                type="button"
-                aria-label="Järgmine slaid"
-                class="w-9 h-9 rounded-xl border border-[#cfdcd0] bg-white text-ink hover:border-nova hover:bg-nova-light hover:text-nova-deep active:scale-95 transition-all flex items-center justify-center cursor-pointer"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
+      <!-- ================================================================= -->
+      <!-- OSA 1: OLULISEMAD PALAD (7 SLAIDI, 16:10 PILDID + LOE EDASI)      -->
+      <!-- ================================================================= -->
+      <section id="olulisemad" aria-labelledby="olulisemadHeading" class="space-y-3">
+        <!-- Sektsiooni pealkirjariba -->
+        <div class="flex flex-wrap items-end justify-between gap-2 px-1">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.09em] text-nova">I osa · Maailma teadus</p>
+            <h2 id="olulisemadHeading" class="font-condensed font-extrabold text-[23px] sm:text-[26px] leading-tight text-ink">
+              Olulisemad palad
+            </h2>
+            <p class="text-[13px] text-ink-muted mt-0.5">
+              Seitse trendi, mis kujundasid 2026. aasta teadus- ja tehnikamaailma.
+            </p>
           </div>
-
-          <!-- Numbriline slaidivalik 1–7 -->
-          <div id="slideDots" class="grid grid-cols-7 gap-1.5 mt-4" role="tablist" aria-label="Slaidide valik">
-            <!-- Genereeritakse JavaScriptiga -->
+          <div class="flex items-center gap-2">
+            <span id="slideCounter" class="text-[13px] font-bold tabular-nums text-nova-deep bg-nova-light border border-nova-border px-2.5 py-1 rounded-lg">
+              1 / 7
+            </span>
           </div>
         </div>
 
-        <!-- Aktiivse slaidi ala (puutega viibatav) -->
-        <div id="slideStage" class="relative" aria-live="polite">
-          <!-- 16:10 fotoplokk: ilma tekstimürata, ainult küljenooled -->
-          <div class="relative w-full aspect-[16/10] bg-[#142716] overflow-hidden select-none">
-            <img
-              id="slideImage"
-              src=""
-              alt=""
-              class="w-full h-full object-cover transition-opacity duration-300"
-              loading="eager"
-            >
-            <!-- Varuvaade juhuks, kui väline foto URL ei laadi -->
-            <div id="slideImageFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-[#193b1c] via-[#1f5523] to-[#112413] text-white">
-              <svg class="w-10 h-10 text-white/70 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <polyline points="21 15 16 10 5 21"></polyline>
-              </svg>
-              <p class="font-condensed font-bold text-lg tracking-wide">Foto koht (16:10)</p>
-              <p class="text-xs text-white/75 mt-1 max-w-xs">Lisa väline pildi URL faili index.html muutuja <code class="bg-white/15 px-1.5 py-0.5 rounded">SLIDES</code> vastavasse kirjes.</p>
-            </div>
+        <!-- Edenemisriba -->
+        <div class="w-full h-1.5 bg-[#dfe7df] rounded-full overflow-hidden" aria-hidden="true">
+          <div id="slideProgressBar" class="h-full bg-nova rounded-full transition-all duration-300" style="width: 14.2857%;"></div>
+        </div>
 
-            <!-- Kerged küljenooled otse pildiserval mugavaks vahetuseks -->
+        <!-- Slaidikaart (overflow nähtav, et küsimärgi hüpikaken kunagi ei lõikuks) -->
+        <div id="slideStage" class="relative bg-white rounded-2xl border border-[#dce6dd] shadow-sm">
+          <!-- Ülemine slaidinavigatsioon (nooled + numbrinupud 1–7) -->
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-nova-mist rounded-t-[15px] border-b border-[#e3ebe3]">
             <button
-              id="imgPrevBtn"
+              id="slidePrevTopBtn"
               type="button"
-              aria-label="Eelmine foto"
-              class="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-nova text-white backdrop-blur-sm border border-white/25 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
+              aria-label="Eelmine slaid"
+              class="w-9 h-9 rounded-xl bg-white border border-[#cfe0d0] text-ink hover:border-nova hover:text-nova hover:bg-nova-light flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
             </button>
+
+            <div id="slideNumberDots" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 px-1" role="tablist" aria-label="Vali slaid">
+              <!-- Täidetakse JavaScriptis -->
+            </div>
+
             <button
-              id="imgNextBtn"
+              id="slideNextTopBtn"
               type="button"
-              aria-label="Järgmine foto"
-              class="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-nova text-white backdrop-blur-sm border border-white/25 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
+              aria-label="Järgmine slaid"
+              class="w-9 h-9 rounded-xl bg-white border border-[#cfe0d0] text-ink hover:border-nova hover:text-nova hover:bg-nova-light flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -318,37 +376,87 @@
             </button>
           </div>
 
-          <!-- Pildiallkiri, autor ja allikas (ERR-i stiilis riba) -->
-          <div id="slideCaptionBar" class="bg-nova-mist border-b border-[#e2eae2] px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-[12px] leading-snug text-ink-muted">
-            <span id="slideCaptionText" class="italic sm:not-italic"></span>
-            <span id="slideCreditWrap" class="shrink-0 font-medium text-[#3c4a3e]"></span>
-          </div>
+          <!-- 16:10 fotokonteiner -->
+          <div class="relative w-full media-ratio-16x10 bg-gradient-to-br from-[#19331c] via-[#1f5623] to-[#28902d] overflow-hidden">
+            <img
+              id="slideMediaImg"
+              src=""
+              alt=""
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              class="w-full h-full object-cover opacity-0 transition-opacity duration-300"
+            >
 
-          <!-- Slaidi tekstiosa -->
-          <article id="slideBody" class="px-4 sm:px-6 py-5 sm:py-6 animate-fade-slide">
-            <div class="flex flex-wrap items-center gap-2 mb-2.5">
-              <span id="slideTag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-nova-light text-nova-deep border border-nova-border"></span>
-            </div>
-
-            <h3 id="slideTitle" class="font-condensed font-extrabold text-[24px] sm:text-[28px] leading-[1.16] text-ink mb-4"></h3>
-
-            <!-- Esimesed kaks lõiku (alati nähtavad) -->
-            <div id="slideLeadParagraphs" class="space-y-3.5 text-[15.5px] leading-[1.68] text-ink-body"></div>
-
-            <!-- Ülejäänud lõigud (avanevad nupuga "Loe edasi") -->
-            <div id="slideMoreWrap" class="collapsible-wrap">
-              <div class="collapsible-inner">
-                <div id="slideMoreParagraphs" class="space-y-3.5 pt-3.5 text-[15.5px] leading-[1.68] text-ink-body"></div>
+            <!-- Kujundatud 16:10 vaikekate, kuni väline pildi-URL laeb või kui seda pole -->
+            <div id="slideMediaPlaceholder" class="absolute inset-0 flex items-center justify-center text-center p-6 bg-gradient-to-br from-[#19331c] via-[#1f5623] to-[#28902d]">
+              <div class="relative z-10 flex flex-col items-center max-w-md">
+                <div id="slidePlaceholderIcon" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center text-white mb-3 shadow-lg">
+                  <!-- Ikoon JavaScriptist -->
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-white/95 text-[11px] font-semibold uppercase tracking-[0.08em] mb-2">
+                  Foto 16:10 · Slaid <span id="slidePlaceholderNum">1</span>/7
+                </span>
+                <p id="slidePlaceholderLabel" class="font-condensed font-bold text-white text-[19px] sm:text-[23px] leading-snug drop-shadow-sm">
+                  <!-- Teema pealkiri -->
+                </p>
               </div>
             </div>
 
-            <!-- Nupp "Loe edasi" / "Näita vähem" -->
-            <div id="readMoreRow" class="mt-4 pt-1">
+            <!-- Küljenoole nupud foto peal laiemal vaatel -->
+            <button
+              type="button"
+              data-slide-step="-1"
+              aria-label="Eelmine teaduslugu"
+              class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-nova text-white border border-white/25 items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-slide-step="1"
+              aria-label="Järgmine teaduslugu"
+              class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-nova text-white border border-white/25 items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Pildiallkiri, fotoautor ja allikas -->
+          <div id="slideCaptionBar" class="hidden px-4 py-2 bg-[#f7faf7] border-b border-[#e5ede5] text-[12px] leading-snug text-ink-muted flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span id="slideCaptionText" class="text-ink-body"></span>
+            <span id="slideCreditText" class="text-[11.5px] text-ink-muted font-medium"></span>
+          </div>
+
+          <!-- Slaidi tekstiosa -->
+          <article id="slideBody" class="px-4 py-5 sm:px-6 sm:py-6">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="slideTag" class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-nova-light text-nova-deep border border-nova-border text-[11px] font-bold uppercase tracking-wider"></span>
+            </div>
+
+            <h3 id="slideTitle" class="font-condensed font-extrabold text-[24px] sm:text-[29px] leading-[1.15] text-ink mb-4"></h3>
+
+            <!-- Esimesed kaks lõiku (alati nähtavad) -->
+            <div id="slideLeadParagraphs" class="space-y-3.5 text-[15px] sm:text-[15.5px] leading-[1.64] text-ink-body"></div>
+
+            <!-- Ülejäänud lõigud ("Loe edasi" all) -->
+            <div id="slideMoreWrap" class="expand-grid">
+              <div>
+                <div id="slideMoreParagraphs" class="space-y-3.5 text-[15px] sm:text-[15.5px] leading-[1.64] text-ink-body pt-0.5"></div>
+              </div>
+            </div>
+
+            <!-- "Loe edasi" / "Näita vähem" nupp -->
+            <div id="readMoreRow" class="mt-5 pt-4 border-t border-[#e7efe7] flex items-center justify-between gap-3">
               <button
                 id="readMoreBtn"
                 type="button"
                 aria-expanded="false"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13.5px] font-semibold bg-nova-light text-nova-deep border border-nova-border hover:bg-nova hover:text-white hover:border-nova transition-all active:scale-[0.98] cursor-pointer"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-nova-light hover:bg-nova text-nova-deep hover:text-white border border-nova-border hover:border-nova text-[13.5px] font-semibold transition-colors cursor-pointer"
               >
                 <span id="readMoreLabel">Loe edasi</span>
                 <svg id="readMoreChevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -358,12 +466,12 @@
             </div>
           </article>
 
-          <!-- Alumine eelvaateriba järgmise ja eelmise slaidiga -->
-          <div class="border-t border-[#e5ede5] bg-[#f8fbf8] px-4 sm:px-6 py-3 grid grid-cols-2 gap-3">
+          <!-- Alumine slaidivahetuse riba eelvaadetega -->
+          <div class="px-3 py-3 sm:px-4 bg-nova-mist rounded-b-[15px] border-t border-[#e3ebe3] grid grid-cols-2 gap-2">
             <button
               id="footerPrevBtn"
               type="button"
-              class="text-left group flex items-center gap-2.5 p-2 -ml-2 rounded-xl hover:bg-white hover:shadow-sm transition-all cursor-pointer min-w-0"
+              class="text-left group flex items-center gap-2.5 p-2 rounded-xl hover:bg-white hover:shadow-sm transition-all cursor-pointer min-w-0"
             >
               <span class="w-7 h-7 rounded-lg bg-white border border-[#d6e2d7] group-hover:border-nova group-hover:bg-nova group-hover:text-white text-ink flex items-center justify-center shrink-0 transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -379,7 +487,7 @@
             <button
               id="footerNextBtn"
               type="button"
-              class="text-right group flex items-center justify-end gap-2.5 p-2 -mr-2 rounded-xl hover:bg-white hover:shadow-sm transition-all cursor-pointer min-w-0"
+              class="text-right group flex items-center justify-end gap-2.5 p-2 rounded-xl hover:bg-white hover:shadow-sm transition-all cursor-pointer min-w-0"
             >
               <span class="min-w-0">
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">Järgmine slaid</span>
@@ -392,152 +500,225 @@
               </span>
             </button>
           </div>
+
+          <!-- Ujuv selgituskaart matemaatikamõistete küsimärginuppude jaoks -->
+          <div
+            id="glossaryPopover"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="glossaryPopoverTitle"
+            hidden
+            class="glossary-popover"
+            data-placement="top"
+          >
+            <span id="glossaryCaret" class="glossary-caret" aria-hidden="true"></span>
+
+            <!-- Kaardi päis -->
+            <div class="flex items-start justify-between gap-2 px-3.5 py-2.5 bg-nova-mist rounded-t-[13px] border-b border-[#e2ece3]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-nova">Selgitus</span>
+                  <span id="glossaryCounter" class="text-[10px] font-semibold tabular-nums text-ink-muted">1 / 8</span>
+                </div>
+                <h4 id="glossaryPopoverTitle" class="font-condensed font-bold text-[16px] leading-snug text-ink"></h4>
+              </div>
+              <button
+                id="glossaryCloseBtn"
+                type="button"
+                aria-label="Sulge selgitus"
+                class="w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-white border border-transparent hover:border-[#cfe0d0] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Kaardi sisu -->
+            <div class="px-3.5 py-3 text-[13.5px] leading-[1.52] text-ink-body">
+              <p id="glossaryPopoverBody"></p>
+
+              <!-- Avanev lisaselgitus (nt P vs. NP probleem VP ≠ VNP sees) -->
+              <div id="glossarySubBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-nova-light/70 border border-nova-border text-[12.5px] leading-[1.48]">
+                <p id="glossarySubTitle" class="font-condensed font-bold text-[13.5px] text-nova-deep mb-0.5"></p>
+                <p id="glossarySubBody" class="text-ink-body"></p>
+              </div>
+            </div>
+
+            <!-- Kaardi alumine sirvimisriba -->
+            <div class="px-3 py-2 bg-[#f8fbf8] rounded-b-[13px] border-t border-[#e5ede5] flex items-center justify-between gap-2 text-[11.5px] font-semibold">
+              <button
+                id="glossaryPrevBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-ink-muted hover:text-nova-deep hover:bg-nova-light transition-colors cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Eelmine</span>
+              </button>
+              <button
+                id="glossaryNextBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-ink-muted hover:text-nova-deep hover:bg-nova-light transition-colors cursor-pointer"
+              >
+                <span>Järgmine</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- OSA 2: PARIMAD PALAD (2 paneeli: Popimad lood & Tähelepanumagnetid) -->
-      <!-- =================================================================== -->
-      <section
-        id="parimad"
-        aria-label="Parimad palad: Novaatori 2026. aasta loetumad lood"
-        class="bg-white border-y sm:border border-[#d8e3d9] border-t-4 border-t-nova sm:rounded-2xl shadow-editorial overflow-hidden"
-      >
-        <!-- Sektsiooni päis koos üldise sissejuhatusega -->
-        <div class="px-4 sm:px-6 pt-5 pb-4 border-b border-[#e5ede5] bg-gradient-to-b from-nova-mist/70 to-white">
-          <p class="text-[11px] font-bold uppercase tracking-[0.09em] text-nova mb-1">
-            Osa II · Eesti lugeja valik
-          </p>
-          <h2 class="font-condensed font-extrabold text-2xl sm:text-[26px] text-ink leading-tight">
+      <!-- ================================================================= -->
+      <!-- OSA 2: PARIMAD PALAD (2 PANEELI: KLÕPSUD VS. MINUTID)              -->
+      <!-- ================================================================= -->
+      <section id="parimad" aria-labelledby="parimadHeading" class="space-y-3 pt-2">
+        <div class="px-1">
+          <p class="text-[11px] font-bold uppercase tracking-[0.09em] text-nova">II osa · Novaatori lugejate edetabelid</p>
+          <h2 id="parimadHeading" class="font-condensed font-extrabold text-[23px] sm:text-[26px] leading-tight text-ink">
             Parimad palad
           </h2>
-          <p class="text-[14.5px] leading-[1.6] text-ink-body mt-2">
+          <p class="text-[14px] leading-[1.58] text-ink-body mt-1.5 bg-white border border-[#dce6dd] rounded-2xl p-4 shadow-sm">
             Lõppeva aasta Novaatori loetumate lugude põhjal köidab Eesti inimest üle kõige see, kui loodus, kosmos või ajalugu talle kergelt kuklasse hingab ning kui vahepeal saab emakeelepäeva viktoriiniga kontrollida, kas ta enne maailmalõppu ikka õigesti kirjutada oskab.
           </p>
+        </div>
 
-          <!-- Paneelivahetaja: nooled + klikitavad paneelide sakid -->
-          <div class="mt-4 flex items-center gap-2">
+        <!-- Paneelide vahetamise kaart -->
+        <div class="bg-white rounded-2xl border border-[#dce6dd] shadow-sm overflow-hidden">
+          <!-- Ülemine vahetusriba: vasak nool | sakid | parem nool -->
+          <div class="p-3 bg-nova-mist border-b border-[#e3ebe3] flex items-center justify-between gap-2">
             <button
               id="panelPrevBtn"
               type="button"
-              aria-label="Vaheta eelmisele paneelile"
-              class="w-10 h-10 rounded-xl border border-[#cfdcd0] bg-white text-ink hover:border-nova hover:bg-nova-light hover:text-nova-deep active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Vaheta edetabeli paneeli (eelmine)"
+              class="w-9 h-9 rounded-xl bg-white border border-[#cfe0d0] text-ink hover:border-nova hover:text-nova hover:bg-nova-light flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
-              <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
             </button>
 
-            <div class="flex-1 grid grid-cols-2 gap-1.5 bg-[#eaf0ea] p-1 rounded-xl border border-[#d6e2d7]" role="tablist" aria-label="Edetabelite vahetaja">
+            <div class="flex-1 grid grid-cols-2 gap-1.5 bg-white/80 p-1 rounded-xl border border-[#dce6dd]" role="tablist" aria-label="Edetabeli valik">
               <button
                 id="tabPopimad"
                 type="button"
                 role="tab"
                 aria-selected="true"
-                class="px-2 sm:px-3 py-2 rounded-lg text-center transition-all cursor-pointer bg-nova text-white shadow-sm"
+                class="px-2.5 py-2 rounded-lg text-[12px] sm:text-[13px] font-bold leading-tight transition-all cursor-pointer bg-nova text-white shadow-sm"
               >
-                <span class="block font-condensed font-bold text-[14px] sm:text-[15px] leading-tight">Popimad lood</span>
-                <span class="block text-[10.5px] sm:text-[11px] opacity-90 leading-tight mt-0.5">Klõpsude edetabel</span>
+                <span class="block">Popimad lood</span>
+                <span class="block text-[10.5px] font-medium opacity-90">Klõpsude edetabel</span>
               </button>
               <button
                 id="tabMagnetid"
                 type="button"
                 role="tab"
                 aria-selected="false"
-                class="px-2 sm:px-3 py-2 rounded-lg text-center transition-all cursor-pointer text-ink hover:bg-white/70"
+                class="px-2.5 py-2 rounded-lg text-[12px] sm:text-[13px] font-bold leading-tight transition-all cursor-pointer text-ink hover:bg-nova-light hover:text-nova-deep"
               >
-                <span class="block font-condensed font-bold text-[14px] sm:text-[15px] leading-tight">Suurimad tähelepanumagnetid</span>
-                <span class="block text-[10.5px] sm:text-[11px] text-ink-muted leading-tight mt-0.5">Kulutatud minutid</span>
+                <span class="block">Tähelepanumagnetid</span>
+                <span class="block text-[10.5px] font-medium opacity-80">Kulutatud minutid</span>
               </button>
             </div>
 
             <button
               id="panelNextBtn"
               type="button"
-              aria-label="Vaheta järgmisele paneelile"
-              class="w-10 h-10 rounded-xl border border-[#cfdcd0] bg-white text-ink hover:border-nova hover:bg-nova-light hover:text-nova-deep active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Vaheta edetabeli paneeli (järgmine)"
+              class="w-9 h-9 rounded-xl bg-white border border-[#cfe0d0] text-ink hover:border-nova hover:text-nova hover:bg-nova-light flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
-              <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </button>
           </div>
-        </div>
 
-        <!-- Aktiivse paneeli sisuala -->
-        <div id="panelContent" aria-live="polite" class="animate-fade-slide">
-          <!-- Aktiivse paneeli info- ja mõõdikuriba -->
-          <div class="px-4 sm:px-6 py-3 bg-[#f7faf7] border-b border-[#e5ede5] flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="panelIconWrap" class="w-7 h-7 rounded-lg bg-nova-light text-nova-deep border border-nova-border flex items-center justify-center shrink-0"></span>
-              <div class="min-w-0">
-                <h3 id="panelTitle" class="font-condensed font-bold text-[17px] text-ink leading-tight"></h3>
-                <p id="panelSubtitle" class="text-[12px] text-ink-muted leading-snug"></p>
+          <!-- Aktiivse paneeli päis ja edetabeli read -->
+          <div id="rankingStage" class="p-4 sm:p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-3 border-b border-[#e7efe7]">
+              <div>
+                <h3 id="rankingPanelTitle" class="font-condensed font-extrabold text-[22px] sm:text-[24px] leading-tight text-ink">
+                  Popimad lood
+                </h3>
+                <p id="rankingPanelSubtitle" class="text-[13px] text-ink-muted mt-0.5">
+                  Lugejate enim klõpsatud lood 2026. aastal (kohad 1–20)
+                </p>
               </div>
+              <span id="panelCounter" class="text-[12px] font-bold text-nova-deep bg-nova-light border border-nova-border px-2.5 py-0.5 rounded-lg tabular-nums">
+                Paneel 1 / 2
+              </span>
             </div>
-            <span id="panelBadge" class="text-[11px] font-bold uppercase tracking-wider text-nova-deep bg-white border border-nova-border px-2.5 py-1 rounded-full shrink-0"></span>
-          </div>
 
-          <!-- Edetabeli read (vaikimisi 1–10, nupuga laieneb 1–20) -->
-          <ol id="rankingList" class="divide-y divide-[#e6eee6]"></ol>
+            <!-- Edetabeli nimekiri -->
+            <ol id="rankingList" class="divide-y divide-[#edf2ed]">
+              <!-- Täidetakse JavaScriptis -->
+            </ol>
 
-          <!-- Nupp ülejäänud 10 loo avamiseks/sulgemiseks -->
-          <div class="px-4 sm:px-6 py-4 bg-[#f8fbf8] border-t border-[#e5ede5] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <button
-              id="toggleMoreStoriesBtn"
-              type="button"
-              aria-expanded="false"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-[13.5px] font-semibold bg-white text-nova-deep border border-nova hover:bg-nova hover:text-white transition-all active:scale-[0.98] shadow-sm cursor-pointer"
-            >
-              <span id="toggleMoreStoriesLabel">Näita ülejäänud 10 lugu (11–20)</span>
-              <svg id="toggleMoreStoriesChevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
+            <!-- Nupp "Näita ülejäänud 10 lugu" -->
+            <div id="rankingToggleWrap" class="mt-5 pt-4 border-t border-[#e7efe7] flex flex-wrap items-center justify-between gap-3">
+              <button
+                id="rankingToggleBtn"
+                type="button"
+                aria-expanded="false"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-nova hover:bg-nova-deep text-white text-[13.5px] font-semibold shadow-sm transition-colors cursor-pointer"
+              >
+                <span id="rankingToggleLabel">Näita ülejäänud 10 lugu (11–20)</span>
+                <svg id="rankingToggleChevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
 
-            <button
-              id="bottomSwitchPanelBtn"
-              type="button"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-ink bg-[#eaf0ea] hover:bg-nova-light hover:text-nova-deep border border-[#d6e2d7] transition-all cursor-pointer"
-            >
-              <span id="bottomSwitchPanelLabel">Vaata: Suurimad tähelepanumagnetid</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
+              <button
+                id="bottomSwitchPanelBtn"
+                type="button"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-nova-light hover:bg-[#dcefdc] text-nova-deep border border-nova-border text-[13px] font-semibold transition-colors cursor-pointer"
+              >
+                <span id="bottomSwitchPanelLabel">Vaata tähelepanumagneteid</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
-    </main>
 
-    <!-- Tagasihoidlik jalus -->
-    <footer class="hidden sm:block px-4 py-4 text-center text-[11.5px] text-ink-muted">
-      <p>Slaide saab vahetada ka nooleklahvidega või viibates</p>
-    </footer>
+      <!-- JALUS (nähtav ainult laiematel ekraanidel klaviatuurivihjena) -->
+      <footer class="hidden sm:block text-center text-[11.5px] text-ink-muted py-1 px-2">
+        Klaviatuur: ← → slaidide (või avatud selgituste) vahetamine · Esc sulgemine / väljumine · mobiilis saab viibata
+      </footer>
+
+    </div>
   </div>
 
   <script>
     /* =====================================================================
-       === PILTIDE, ALLIKATE JA TEKSTIDE SEADISTUS (LIHTNE UUENDADA!) ===
-       Iga slaidi juures piisab väliste URL-ide lisamisest väljadele:
-         - imageUrl:    16:10 väline pildiaadress (nt ERR-i pildiserver, Unsplash jne)
-         - imageAlt:    pildi kirjeldus ekraanilugejale
-         - caption:     lühike pildiallkiri
-         - photoAuthor: foto autor (tühjana peidetakse)
-         - photoSource: allika nimi (nt "AFP/Scanpix", "NASA", "ERR")
-         - sourceUrl:   valikuline link algallikale / autorile
+       === FOTODE SEADISTAMINE (OSA 1: OLULISEMAD PALAD) ===
+       Lisa iga slaidi juurde väline 16:10 pildi-URL ja soovi korral
+       pildiallkiri, autor ja allikas:
+         imageUrl: "https://naide.ee/pilt.jpg",
+         imageAlt: "Pildi lühikirjeldus ekraanilugejale",
+         imageCaption: "Pildiallkiri, mis kuvatakse foto all.",
+         imageAuthor: "Foto autor",
+         imageSource: "Allika nimi (nt NASA)",
+         imageSourceUrl: "https://allikas.ee" // valikuline link allikale
        ===================================================================== */
     const SLIDES = [
       {
         id: 1,
-        tag: "Matemaatika ja tehisaru",
+        tag: "Tehisaru ja matemaatika",
         title: "Tehisaru pööre matemaatikas",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"></path></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/11/11/3879172h2fa0.jpg",
-        imageAlt: "Tehisaru pööre matemaatikas – illustratiivse 16:10 foto koht",
-        caption: "",
-        photoAuthor: "IQLECT/",
-        photoSource: "CC BY-SA 2.0 DEED",
-        sourceUrl: "",
+        imageAlt: "Tehisaru pööre matemaatikas",
+        imageCaption: "",
+        imageAuthor: "IQLECT",
+        imageSource: "CC BY-SA 2.0 DEED",
+        imageSourceUrl: "",
         paragraphs: [
           "Mõne aasta eest jäid keelemudelid hätta isegi põhikooli aritmeetikaga ega suutnud teinekord tähti korralikult kokku lugeda. Alates käesoleva aasta teisest poolest hakkasid need lahendama aga järjepanu probleeme, mis on vaevanud matemaatikuid aastakümneid ja isegi sajandeid. Mudelid suudavad koostada pikki tõestuskette ja valada neid automaatselt teoreemide tõestamise keelde Lean, mis toimib justkui loogika õigekirjakontrollina. Nii on see hakanud muutma matemaatika kui teadusharu enda olemust.",
           "Saavutuste jada kujunes tihedaks. Septembris vormis Anthropicu Claude 11 päevaga Leani koodi Fermat’ viimase <span class=\"whitespace-nowrap\">teoreemi<button type=\"button\" class=\"glossary-trigger\" data-term=\"fermat\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Fermat’ viimane teoreem\">?</button>.</span> OpenAI esitas aga tõestuse, et välisjõuga mõjutatud Navier’–Stokesi <span class=\"whitespace-nowrap\">võrrandites<button type=\"button\" class=\"glossary-trigger\" data-term=\"navier\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Navier–Stokesi probleem\">?</button></span> tekib lõpliku ajaga singulaarsus. Oktoobris avaldas OpenAI üle 700 käsikirja 372 lahtise ülesande kohta ja teatas, et kummutas eksponentsiaalse aja hüpoteesi <span class=\"whitespace-nowrap\">(ETH)<button type=\"button\" class=\"glossary-trigger\" data-term=\"eth\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Eksponentsiaalse aja hüpotees (ETH)\">?</button>,</span> andes tulemuse sõltumatutele teadlastele kontrolliks. Novembris esitas Anthropicu matemaatik Levent Alpöge Claude’i abiga umbes 17 miljoni rea pikkuse Leani tõestuse Riemanni <span class=\"whitespace-nowrap\">hüpoteesile<button type=\"button\" class=\"glossary-trigger\" data-term=\"riemann\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Riemanni hüpotees\">?</button>.</span> Samal kuul avaldasid Anthropic ja OpenAI oma tõestusväited 47 aastat tõestamata hüpoteesile VP ≠ <span class=\"whitespace-nowrap\">VNP<button type=\"button\" class=\"glossary-trigger\" data-term=\"vp_vnp\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: VP ≠ VNP hüpotees\">?</button>.</span> Detsembris lisas OpenAI laiendatud Riemanni <span class=\"whitespace-nowrap\">hüpoteesi<button type=\"button\" class=\"glossary-trigger\" data-term=\"grh\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Laiendatud (ja üldistatud) Riemanni hüpotees\">?</button></span> ja Birchi–Swinnerton-Dyeri <span class=\"whitespace-nowrap\">astmeosa<button type=\"button\" class=\"glossary-trigger\" data-term=\"bsd\" aria-expanded=\"false\" aria-controls=\"glossaryPopover\" aria-label=\"Selgitus: Birchi ja Swinnerton-Dyeri hüpotees (astmeosa)\">?</button></span> väited, mille Leani failid läbisid välised kontrollid.",
@@ -548,19 +729,20 @@
       },
       {
         id: 2,
-        tag: "Alusfüüsika",
+        tag: "Füüsika",
         title: "Alusfüüsika: tuumakellad ja liimipallid",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.8"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"></ellipse></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/12/31/3937825h2b4e.jpg",
-        imageAlt: "Tuumakellad ja liimipallid – illustratiivse 16:10 foto koht",
-        caption: "",
-        photoAuthor: "",
-        photoSource: "Viini Tehnoloogiaülikool",
-        sourceUrl: "",
+        imageAlt: "Alusfüüsika: tuumakellad ja liimipallid",
+        imageCaption: "",
+        imageAuthor: "",
+        imageSource: "Viini Tehnoloogiaülikool",
+        imageSourceUrl: "",
         paragraphs: [
           "Tuumafüüsikud tegid tänavu kaks suurt avastust: üks aitab aega täpsemini mõõta, teine selgitab, millest nähtav aine koosneb.",
           "Ajakiri <em>Physics World</em> valis aasta suurimaks saavutuseks esimesed püsivalt tiksuvad tuumakellad. Praegused aatomkellad loevad aatomi väliskestas tiirlevate elektronide võnkeid. Neid võivad mõjutada aga nii magnetväljad kui ka välistemperatuur. Aatomist umbes sada tuhat korda pisem aatomituum peitub aga elektronpilve varjus. Tavaliselt läheb selles muutuste esilekutsumiseks tuhandeid kordi rohkem energiat, kui kiirgab tavaline laser. Üks erand on toorium-229, mille rütmi saab suunata erilise ultraviolettlaseriga.",
           "Pärast enam kui 20 aastat tehtud katseid panid teadlased taolise kella tänavu esimest korda pikemaks ajaks käima. Euroopa teadlased lukustasid triljonid tooriumituumad pisikesse kristalli ja jätsid kella terveks ööpäevaks iseseisvalt tiksuma. Hiina meeskond näitas samal ajal sünkroonis tiksuvat tuumakella. Kuigi esimeste laboriseadmete täpsus jääb veel parimatele optilistele aatomkelladele alla, loodavad füüsikud luua pikemas vaates umbes kümme korda täpsema kella. Tänu pisikesele kristallile mahub tulevikukell väiksesse ja vastupidavasse korpusesse. See teeks lihtsamaks süvakosmoselennud ja satelliidita asukohamäärangu ning võimaldaks jälgida maapinna kõrgust millimeetri täpsusega.",
-          "Ühtlasi reageerib toorium-229 ülitundlikult pisimalegi nihkele loodusjõudude tasakaalus. See aitaks kontrollida, kas looduskonstandid püsivad ajas muutumatuna, ning otsida nähtamatut tumeainet. Miinuspoolena leidub maailmas toorium-229 kokku umbes 40 grammi.",
+          "Ühtlasi reageerib toorium-229 ülitundlikult pisimalegi nihkele loodusjõudude tasakaalus. See aitaks kontrollida, kas looduskonstandid püsivad ajas muutumatuna, ning otsida nähtamatut tumeainet. Miinuspoolena leidub maailmas toorium-229-t kokku umbes 40 grammi.",
           "Teise suursaavutuse, mille tõstsid esile nii <em>Science</em> kui ka <em>Physics World</em>, tõi Pekingis asuv BESIII osakestekiirendi. Aatomituuma ehituskive ehk kvarke hoiavad koos gluuonid – tugeva jõu massita vahendajad, mille nimi viitab ingliskeelsele liimisõnale (<em>glue</em>). Erinevalt valgusosakestest kleepuvad gluuonid ka omavahel kokku. Teoreetiliselt võivad need moodustada osakesi ka kvarkide ehk aatomituuma ehituskivideta.",
           "Teadlased eesotsas Huang Yanpingiga esitasid pärast enam kui 15 aastat tööd seni veenvaima tõendusahela, et osake X(2370) võib olla kaua otsitud liimipall. Hiina teadlased sõelusid läbi ligi kümme miljardit osakestelagu ning näitasid, et X(2370) mass ja laguviisid klapivad teoreetiliste ennustustega. Kuna samade tunnustega tavalised osakesed võivad sellega siiski seguneda, nimetavad füüsikud leidu veel ettevaatlikult tugevaimaks kandidaadiks.",
           "Sisuliselt viib liimipall lähemale vastusele, kust tuleb nähtava aine mass. Gluuonid ise ei kaalu midagi, kuid nende sideenergia moodustab suurema osa prootonite, neutronite ja ühtlasi inimese keha massist."
@@ -568,33 +750,35 @@
       },
       {
         id: 3,
-        tag: "Kosmos ja tehnoloogia",
+        tag: "Kosmos",
         title: "Uue kosmoseajastu helgem ja tumedam külg",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/04/08/3294270h449d.jpg",
-        imageAlt: "Uue kosmoseajastu helgem ja tumedam külg – illustratiivse 16:10 foto koht",
-        caption: "Illustratiivne foto (asenda muutuja SLIDES kolmandas kirjes välise pildi URL-iga).",
-        photoAuthor: "",
-        photoSource: "NASA",
-        sourceUrl: "",
+        imageAlt: "Uue kosmoseajastu helgem ja tumedam külg",
+        imageCaption: "",
+        imageAuthor: "",
+        imageSource: "NASA",
+        imageSourceUrl: "",
         paragraphs: [
           "Aprillis saatis NASA enam kui 50 aasta järel inimesed taas Kuu lähedale. Enam kui üheksa päeva väldanud Artemis II lennul tiirutasid neli astronauti kapslis Orion ümber kaaslase ja jõudsid 6. aprillil Maast rekordilise 406 771 kilomeetri kaugusele, lüües Apollo 13 1970. aasta saavutust. Ajakiri <em>Nature</em> valis missiooni teadusjuhi Kelsey Youngi aasta kümne mõjukaima teadlase sekka. Youngi meeskond töötas välja töövõtted, mis aitavad astronautidel ka edasistel Kuu-lendudel sisukat teadust teha. Ainuüksi Artemis II missiooni käigus kogusid teadlased üle 800 gigabaidi andmeid ja fotosid.",
-          "Edusammudele vaatamata on USA Kuu-programm aga algsest ajakavast neli aastat maas. Esialgse plaani järgi pidid astronaudid Kuu pinnale laskuma juba 2024. aasta lõpus Artemis III lennul, kuid erafirmade maandurid ja skafandrid ei saanud õigeks ajaks valmis. NASA värske kava järgi harjutavad nad 2027. aastal Maa madalal orbiidil üksnes seda, kuidas Orion maanduritega põkkub, ning katsetavad uut skafandrit. Inimesed peaksid esimest korda pärast 1972. aastat Kuule astuma 2028. aastal Artemis IV missioonil.",
+          "Edusammudele vaatamata on USA Kuu-programm aga algsest ajakavast neli aastat maas. Esialgse plaani järgi pidid astronaudid Kuu pinnale laskuma juba 2024. aasta lõpus Artemis III lennul. Suuresti seetõttu, et erafirmade maandurid ja skafandrid ei saanud õigeks ajaks valmis. NASA värske kava järgi harjutavad nad 2027. aastal Maa madalal orbiidil üksnes seda, kuidas Orion maanduritega põkkub, ning katsetavad uut skafandrit. Inimesed peaksid esimest korda pärast 1972. aastat Kuule astuma 2028. aastal Artemis IV missioonil.",
           "Ühtlasi pani NASA märtsis pausile Kuu orbiidijaama Lunar Gateway, et suunata umbes 20 miljardit dollarit otse kaaslase pinnal asuva baasi ehitusse. Samal ajal püsib Hiina graafikus ja tahab uue võimsa kanderaketi Long March 10 abil kaks astronauti Kuule viia enne 2030. aastat. Kuna 2027. aasta on Hiinale otsustav katseaasta ja 2029. aastal tähistab riik oma 80. aastapäeva, langeb kahe suurriigi teravaim võidujooks aastatesse 2027–2029.",
-          "Aasta lõpus astus eraettevõte SpaceX Texases suure sammu selle poole, et saaks oma suuremat kanderaketti korduvalt kasutada. Novembris püüdis starditorn Mechazilla esimest korda kinni orbiidilt naasnud Starshipi ülemise astme. Paar nädalat hiljem, 21.–22. detsembril õnnestus 16. katselennul aga juba esimene täielik „topeltpüük“: torni haarade vahele laskusid nii kanderakett kui ka 24 Starlinki satelliiti orbiidile viinud kosmoselaev. Inseneride jaoks on see siiski alles pool võitu, sest ees seisavad nii raketi kiire korduvkasutus kui ka kütuse orbiidil ümberpumpamine, mida on vaja Kuu-lennuks.",
+          "Aasta lõpus astus eraettevõte SpaceX Texases suure sammu selle poole, et saaks oma suuremat kanderaketti korduvalt kasutada. Novembris püüdis starditorn Mechazilla esimest korda kinni orbiidilt naasnud Starshipi ülemise astme. Paar nädalat hiljem, 21.–22. detsembril õnnestus 16. katselennul aga juba esimene täielik „topeltpüük“: torni haarade vahele laskusid nii kanderakett kui ka 24 Starlinki satelliiti orbiidile viinud kosmoselaev. Inseneride jaoks on see siiski alles pool võitu, sest ees seisab nii raketi kiire korduvkasutus kui ka Kuu-lennuks vajalik kütuse ümberpumpamine orbiidil.",
           "Starshipi edu toetab ka Elon Muski suurplaani saata orbiidile kuni miljon satelliiti tehisaru andmekeskuste tarbeks. USA sideregulaator FCC andis Starmindi süsteemile 25. novembril tingimusliku loa, mille järgi peavad moodulid orbiidile jõudma aastatel 2033–2040. Põhjalikku keskkonnamõju FCC siiski ei hinnanud, sest amet ei pea kosmost USA territooriumiks. Analüütikute hinnangul läheks kosmoseandmekeskus maa peal asuvast üle kolme korra kallimaks ning keegi pole ka veel näidanud, et taoline tehnoloogia toimib.",
-          "Astronoomid said otsuse peale aga maruvihaseks. Miljon uut moodulit kasvataks töötavate satelliitide hulka ligi 50–60 korda. Euroopa Lõunaobservatooriumi mudelite järgi võivad suured teleskoobid kaotada kuni 28 protsenti oma vaatlusväljast. Lisaks hoiatavad teadlased soojuskiirguse, raadiolekete ning ülaatmosfääri tahma- ja metallisaaste eest, mis segavad ka ohtlike asteroidide jahti. Omaette mure on kosmoseprügi: kui satelliidid enam pidevalt oma trajektoore ei korrigeeriks, võiks juhtuda tõsine kokkupõrge juba vähem kui nelja päevaga."
+          "Astronoomid said otsuse peale aga maruvihaseks. Miljon uut moodulit kasvataks töötavate satelliitide hulka ligi 50–60 korda. Euroopa Lõunaobservatooriumi mudelite järgi võivad suured teleskoobid kaotada kuni 28 protsenti oma vaatlusväljast. Lisaks hoiatavad teadlased soojuskiirguse, raadiolekete ja ülaatmosfääri tahma- ning metallisaaste eest, mis segavad ka ohtlike asteroidide jahti. Omaette mure on kosmoseprügi: kui satelliidid enam pidevalt oma trajektoore ei korrigeeriks, võiks juhtuda tõsine kokkupõrge juba vähem kui nelja päevaga."
         ]
       },
       {
         id: 4,
         tag: "Meditsiin",
         title: "Edusammud vähiravis",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16c1.5-1.5 3-1.5 4.5 0"></path><path d="M7 2c3 4 7 4 10 0"></path><path d="M7 22c3-4 7-4 10 0"></path><path d="M7 2c0 8 10 12 10 20"></path><path d="M17 2c0 8-10 12-10 20"></path></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/06/03/3605536h1ea6.jpg",
-        imageAlt: "Edusammud vähiravis – illustratiivse 16:10 foto koht",
-        caption: "",
-        photoAuthor: "Scientific Animations",
-        photoSource: "Wikimedia Commons (CC BY-SA 4.0)",
-        sourceUrl: "",
+        imageAlt: "Edusammud vähiravis",
+        imageCaption: "",
+        imageAuthor: "Scientific Animations",
+        imageSource: "Wikimedia Commons (CC BY-SA 4.0)",
+        imageSourceUrl: "",
         paragraphs: [
           "Lõppeval aastal tõusid vähiravis esile kaks suurt läbimurret, mis näitavad, kuidas teadus liigub üha täpsema ja isikupärasema ravi poole.",
           "Esiteks sai augustis USA ravimiametilt heakskiidu daraksonrasiib, mis pidurdab seni ravimitega tabamatuks peetud KRAS-valku kaugelearenenud kõhunäärmevähis. Kliinilises uuringus osalenud patsiendid elasid uue raviga kaks korda kauem, ilma et haigus edasi areneks, ja nende elukvaliteet paranes. Teiseks andis paljutõotavaid tulemusi personaalne mRNA-vaktsiin intismeran, mis valmib iga patsiendi kasvaja mutatsioonide järgi. Kolmanda faasi uuring INTerpath-001 kinnitas, et koos immunoteraapiaga vähendas vaktsiin kõrge riskiga melanoomi tagasituleku või surma ohtu 42 protsenti. Lootustandvaid märke kogunes ka põievähi uuringutes.",
@@ -604,18 +788,19 @@
       },
       {
         id: 5,
-        tag: "Kliima ja keskkond",
+        tag: "Kliima",
         title: "Kliimamuutuse sünge verstapost",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/12/31/3937831h2d31.jpg",
-        imageAlt: "Kliimamuutuse sünge verstapost – illustratiivse 16:10 foto koht",
-        caption: "Illustratiivne foto (asenda muutuja SLIDES viiendas kirjes välise pildi URL-iga).",
-        photoAuthor: "ROMAIN PERROCHEAU",
-        photoSource: "SCANPIX/AFP",
-        sourceUrl: "",
+        imageAlt: "Kliimamuutuse sünge verstapost",
+        imageCaption: "",
+        imageAuthor: "ROMAIN PERROCHEAU",
+        imageSource: "SCANPIX/AFP",
+        imageSourceUrl: "",
         paragraphs: [
           "Lõppev aasta nihutas maailma kliima sünge verstapostini. Euroopa Copernicuse kliimateenistuse andmetel kujunes 2026. aasta november ajaloo esimeseks kuuks, mil planeedi keskmine õhutemperatuur ületas tööstuseelse taseme enam kui kahe kraadiga – 2,05 kraadini. Aasta esimese 11 kuu põhjal on üle 70-protsendiline tõenäosus, et 2026. aasta kordab 2024. aasta kuumarekordit või ületab selle. Briti ilmateenistuse prognoosi järgi tuleb 2027. aasta aga veelgi kuumem – Vaikse ookeani erakordne kuumalaine kandub edasi järgmisse aastasse ja kergitab aasta keskmise õhutemperatuuri umbes 1,7 kraadi üle tööstuseelse taseme.",
           "Sügiskuumuse taga oli kaks ajutist võimendit, mis langesid kokku kasvuhoonegaaside kergitatud kuuma fooniga. Vaikse ookeani troopilises kesk- ja idaosas tugevnes El Niño, paisudes vähemalt viimase 76 aasta võimsaimaks. Novembri esimeses pooles lõi sellele lisaks Arktika kohal sassi stratosfääri tuultesüsteem, mis suunas ebaharilikult sooja õhu Kanadasse ja Siberisse. Sealsed temperatuurinäidud olid kohati normist kaheksa kraadi kõrgemad.",
-          "El Niñoga kaasnevalt ookeanist atmosfääri paiskunud tohutu soojushulk levis üle terve planeedi, tekitades ränki põudu kolmel mandril ja metsapõlenguid, mattes osa Kagu-Aasia riikidest mürgise suitsuvine sisse ning tuues Prantsusmaale raskeima põlengusuve alates 1949. aastast.",
+          "El Niño tõttu ookeanist atmosfääri paiskunud tohutu soojushulk levis üle terve planeedi, tekitades ränki põudu kolmel mandril ja metsapõlenguid, mattes osa Kagu-Aasia riikidest mürgise suitsuvine sisse ning tuues Prantsusmaale raskeima põlengusuve alates 1949. aastast.",
           "Seda teravamalt paistis silma kliimapoliitika jõuetus. Türgis Antalyas novembris peetud ÜRO kliimakonverents COP31 venis ligi 50 tundi üle aja ja sai ajaloo pikimaks, kuid jooksis lõpuks liiva. Riigid ei jõudnud üldkokkuleppeni, sest lõpptekst vältis Venemaa ja Saudi Araabia survel selget viidet fossiilkütustele ega viinud edasi kava neist loobuda. Märgilise pöördena tõmbasid seekord pidurit just ambitsioonikamad riigid eesotsas Euroopa Liidu, Suurbritannia ja haavatavate saareriikidega, kes leidsid, et sisutu paber on halvem kui leppeta laiali minna."
         ]
       },
@@ -623,14 +808,15 @@
         id: 6,
         tag: "Rahvatervis",
         title: "Rahvatervise võidud ja tagasilangus",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.28"></path></svg>`,
         imageUrl: "https://s.err.ee/photo/orig/2026/05/06/3525364h30f2.jpg",
-        imageAlt: "Rahvatervise võidud ja tagasilangus – illustratiivse 16:10 foto koht",
-        caption: "",
-        photoAuthor: "Dave Haygarth",
-        photoSource: "Flickr (CC BY 2.0)",
-        sourceUrl: "",
+        imageAlt: "Rahvatervise võidud ja tagasilangus",
+        imageCaption: "",
+        imageAuthor: "Dave Haygarth",
+        imageSource: "Flickr (CC BY 2.0)",
+        imageSourceUrl: "",
         paragraphs: [
-          "Rahvatervises tõi 2026. aasta terava kontrasti. Ühelt poolt tegid võidukäiku uue põlvkonna ainevahetusravimid, teiselt poolt naasid haigused, mida inimkond pidas juba võidetuks.",
+          "Rahvatervises tõi 2026. aasta kaasa terava kontrasti. Ühelt poolt tegid võidukäiku uue põlvkonna ainevahetusravimid, teiselt poolt naasid haigused, mida inimkond pidas juba võidetuks.",
           "Kaaluravis sai tänavu läbi aeg, mil GLP-1 retseptoritele mõjuvad ravimid tähendasid vaid iganädalast süsti. Jaanuaris jõudis USA apteekidesse esimene Wegovy kaalutablett ja aprillis sai rohelise tule Eli Lilly suukaudne ravim Foundayo (orforgliproon). Detsembris kiitis USA ravimiamet FDA heaks ka Novo Nordiski uue kombineeritud süsti Glemway, mis sihib korraga nii GLP-1 kui ka amüliini hormooni. Kliinilistes uuringutes osalenud kaotasid keskmiselt üle viiendiku kehakaalust. Veelgi kaugemale nihutas piire Eli Lilly kolmele hormooniretseptorile mõjuv retatrutiid, millega kahanes patsientide kehakaal kolmanda faasi uuringus ligi 28 protsenti.",
           "Ühtlasi muutus arusaam, milleks neid ravimeid üldse kasutada. Kliinilistes uuringutes on nende ravimite kasutajatel täheldatud paremaid südametervise näitajaid, suuremat füüsilist võimekust ja väiksemat varajase suremuse riski ka raskete psüühikahäiretega inimeste seas.",
           "Samas tõi aasta vaimustuse kõrvale ka kainestavaid sõnumeid. Jaanuaris ajakirjas <em>The BMJ</em> ilmunud suur metaanalüüs näitas, et ravi katkestanud patsientidel tuleb kaotatud kaal bioloogilise vastureaktsiooni tõttu kiiresti tagasi – sageli juba kahe aastaga. Peale selle täiendasid Briti ja USA ravimiametid ravimite ohutushoiatusi, juhtides tähelepanu haruldastele, kuid tõsistele kõrvaltoimetele, nagu äge kõhunäärmepõletik ja nägemisnärvi kahjustus.",
@@ -640,14 +826,15 @@
       },
       {
         id: 7,
-        tag: "Arheoloogia ja ajalugu",
+        tag: "Arheoloogia",
         title: "Eelajalooline nupukus",
+        placeholderIcon: `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>`,
         imageUrl: "https://www.pnas.org/cms/10.1073/pnas.2515479123/asset/d6a87195-175c-4c20-9c09-8d80e8e00ce4/assets/images/large/pnas.2515479123fig02.jpg",
-        imageAlt: "Eelajalooline nupukus – illustratiivse 16:10 foto koht",
-        caption: "",
-        photoAuthor: "Annemieke Milks jt",
-        photoSource: "PNAS",
-        sourceUrl: "",
+        imageAlt: "Eelajalooline nupukus",
+        imageCaption: "",
+        imageAuthor: "Annemieke Milks jt",
+        imageSource: "PNAS",
+        imageSourceUrl: "",
         paragraphs: [
           "Selle aasta arheoloogialeiud näitasid, et varajaste inimlaste tehnilised oskused olid arvatust mitmekesisemad. Nii puidust tööriistade, mürgijahi, hambaravi kui ka kaugmeresõidu teadaolev algus nihkus tänavu senisest kaugemale minevikku.",
           "Kõige kaugemale ajas viis jaanuaris ajakirjas <em>PNAS</em> ilmunud uuring Kreekast Marathousa 1 leiukohast. Teadlased kirjeldasid seal kaht 430 000 aasta vanust puidust eset – lepatüvest voolitud kaevamiskeppi ja väiksemat tööriista, millel leidus kivitööriistade raie- ja voolimisjälgi. Praeguse seisuga on need maailma vanimad teadaolevad käeshoitavad puidust tööriistad. Sambiast leitud 476 000 aasta vanune puit on küll vanem, ent seda kasutati ehituseks. Kreeka esemed lebasid tükeldatud elevandi luude juures ja aitasid tõenäoliselt toitu hankida.",
@@ -659,267 +846,311 @@
     ];
 
     /* =====================================================================
-       === OSA 2: PARIMAD PALAD (POPIMAD LOOD & TÄHELEPANUMAGNETID) ===
-       Põhilink on pealkirjal, täiendavad lingid tekstis sobivatel sõnadel.
+       === MATEMAATIKAMÕISTETE SELGITUSED (SLAID 1) ===
        ===================================================================== */
-    const PANELS = [
+    const MATH_GLOSSARY_ORDER = [
+      'riemann',
+      'grh',
+      'bsd',
+      'navier',
+      'eth',
+      'vp_vnp',
+      'p_np',
+      'fermat'
+    ];
+
+    const MATH_GLOSSARY = {
+      riemann: {
+        title: "Riemanni hüpotees",
+        bodyHtml: "Oletus, et esmapilgul kaootiliselt paiknevad algarvud (arvud, mis jaguvad vaid ühe ja iseendaga) alluvad arvureal tegelikult kindlale peidetud korrale."
+      },
+      grh: {
+        title: "Laiendatud (ja üldistatud) Riemanni hüpotees",
+        bodyHtml: "Riemanni hüpoteesi kaugemale ulatuv sugulane, mis väidab sama peidetud korra kehtivat ka keerulisemates arvusüsteemides (ja üldistatud kujul näiteks kindlate vahedega arvujadades, nagu iga neljas arv)."
+      },
+      bsd: {
+        title: "Birchi ja Swinnerton-Dyeri hüpotees (astmeosa)",
+        bodyHtml: "Oletus, mis pakub lihtsama võtte otsustamaks, kas kindlat tüüpi kõvervõrranditel leidub piiratud hulk või lõputult palju täis- ja murdarvulisi lahendeid – astmeosa küsib just seda piiri, millest alates tekib lahendeid lõputult."
+      },
+      navier: {
+        title: "Navier–Stokesi probleem (sh jõuvaba juhtum)",
+        bodyHtml: "Küsimus, kas vee ja õhu voolu kirjeldavad võrrandid püsivad alati sujuvate ja lõplikena või võib vedelik järsku „katki minna“ ja lõpmatu kiirusega pöörisesse hüpata; jõuvaba juhtum uurib olukorda, kus ükski väline jõud vedelikku tagant ei lükka."
+      },
+      eth: {
+        title: "Eksponentsiaalse aja hüpotees (ETH)",
+        bodyHtml: "Arvutiteadlaste eeldus, et teatud keerukate sobivusülesannete korral pole kavalaid otseteid – ülesande mahu kasvades paisub arvutusaeg nii järsult, et isegi maailma võimsaimad arvutid jäävad ruttu hätta."
+      },
+      vp_vnp: {
+        title: "VP ≠ VNP hüpotees",
+        bodyHtml: "Arvutiteaduse kuulsaima <span class=\"whitespace-nowrap\"><strong>P vs. NP</strong><button type=\"button\" class=\"glossary-sub-trigger\" data-sub-term=\"p_np\" aria-expanded=\"false\" aria-controls=\"glossarySubBox\" aria-label=\"Selgitus: P vs. NP probleem\">?</button></span> küsimuse algebraline sugulane, mille järgi ei suuda ükski algoritm osa keerukamaid valemiavaldisi (näiteks maatriksi permanenti) sama kiiresti kokku arvutada kui lihtsaid."
+      },
+      p_np: {
+        title: "P vs. NP probleem",
+        bodyHtml: "Arvutiteaduse suurim mõistatus, mis küsib, kas arvuti oskab iga ülesande, mille õiget lahendust ta hetkega kontrollib (nagu valmis sudoku), sama nobedalt ka nullist ise ära lahendada."
+      },
+      fermat: {
+        title: "Fermat’ viimane teoreem",
+        bodyHtml: "Tuntud arvuteooria väide (Andrew Wiles tõestas selle juba 1995. aastal), et kui aste <em>n</em> ületab kahte, puuduvad võrrandil <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = <em>z</em><sup><em>n</em></sup> positiivsed täisarvulised lahendid – tänavu valas Claude selle 11 päevaga arvutikontrolliks Leani-koodi."
+      }
+    };
+
+    /* =====================================================================
+       === OSA 2: PARIMAD PALAD (2 PANEELI, KUMMASKI 20 LUGU) ===
+       ===================================================================== */
+    const RANKING_PANELS = [
       {
         key: "popimad",
-        tabLabel: "Popimad lood",
         title: "Popimad lood",
-        subtitle: "2026. aasta klõpsude edetabel Novaatoris",
-        badge: "TOP 20 · Klõpsud",
-        iconSvg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>`,
+        subtitle: "Klõpsude edetabel – 2026. aasta loetumad lood (kohad 1–20)",
+        switchLabel: "Vaata tähelepanumagneteid",
         items: [
           {
             rank: 1,
             title: "12. augusti päikesevarjutus",
             url: "https://novaator.err.ee/1610108158/videod-taielik-paikesevarjutus-laane-euroopas",
-            bodyHtml: `Aasta absoluutne klõpsukuningas sündis 12. augusti õhtul, kui <a class="inline-story-link" href="https://novaator.err.ee/1610108653/galerii-paikesevarjutus-tallinnas" target="_blank" rel="noopener noreferrer">Kuu varjas Eestis kuni 83 protsenti päikesekettast</a>, samas kui Hispaania, Islandi ja Gröönimaa elanikud said nautida täisvarjutust. Tartu Ülikooli astronoom Tõnis Eenmäe selgitas lugejatele, kuidas taevanähtust spetsiaalsete prillide, keevitusklaasi või papist projektoriga ohutult jälgida. Kuigi järgmist osalist päikesevarjutust näeb Eestis 2. augustil 2027 ja täielikku päikesevarjutust alles 16. oktoobril 2126, kuluvad silmad ka muuks marjaks ära.`
+            bodyHtml: "Aasta absoluutne klõpsukuningas sündis 12. augusti õhtul, kui Kuu varjas <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1610108653/galerii-paikesevarjutus-tallinnas\" target=\"_blank\" rel=\"noopener noreferrer\">Eestis</a> kuni 83 protsenti päikesekettast, samas kui Hispaania, Islandi ja Gröönimaa elanikud said nautida täisvarjutust. Tartu Ülikooli astronoom Tõnis Eenmäe selgitas lugejatele, kuidas taevanähtust spetsiaalsete prillide, keevitusklaasi või papist projektoriga ohutult jälgida. Kuigi järgmist osalist päikesevarjutust näeb Eestis 2. augustil 2027 ja täielikku päikesevarjutust alles 16. oktoobril 2126, kuluvad silmad ka muuks marjaks ära."
           },
           {
             rank: 2,
             title: "Keeleviktoriin eesti keele kujundlikest väljenditest",
             url: "https://novaator.err.ee/1609963469/keeleviktoriin-kui-hasti-tunned-eesti-keele-kujundlikke-valjendeid",
-            bodyHtml: `Emakeelepäeva eel koostas Tallinna Ülikooli nooremteadur Loviisa Mänd viktoriini, kus kümned tuhanded lugejad said proovile panna, kui hästi nad tunnevad vanu kujundlikke väljendeid alates lepase ree ja lõpetades lahtise käega. See oli aasta üks ohutumaid viise tunda end korraks harituna või avastada õudusega, et emakeele arhailisemad nüansid hakkavad mattuma vaikselt tehnoloogiamaailma uuskeelendite alla.`
+            bodyHtml: "Emakeelepäeva eel koostas Tallinna Ülikooli nooremteadur Loviisa Mänd viktoriini, kus kümned tuhanded lugejad said proovile panna, kui hästi nad tunnevad vanu kujundlikke väljendeid alates lepase ree ja lõpetades lahtise käega. See oli aasta üks ohutumaid viise tunda end korraks harituna või avastada õudusega, et emakeele arhailisemad nüansid hakkavad mattuma vaikselt tehnoloogiamaailma uuskeelendite alla."
           },
           {
             rank: 3,
             title: "2026. aasta karm talvepakane ja selle lõpp",
             url: "https://novaator.err.ee/1609924244/vanemteadur-temperatuur-voib-langeda-veebruari-alguseks-30-kulmakraadini",
-            bodyHtml: `Jaanuari lõpus hoiatas Tallinna Ülikooli vanemteadur Hannes Tõnisson, et veebruari alguseks võib termomeeter langeda 30 külmakraadini, ning kuu hiljem kinnitas keskkonnaagentuuri juhtivsünoptik Taimi Paljak, et <a class="inline-story-link" href="https://novaator.err.ee/1609585386/paljak-tanavu-tuleb-valmis-olla-kulmaks-kevadeks" target="_blank" rel="noopener noreferrer">nädalaid kestnud pakane ja lumesajud annavad viimaks alla</a>. Lisaks pidid Tallinna Tehnikaülikooli teadlased jaanuari alguses jagama selgitusi, <a class="inline-story-link" href="https://novaator.err.ee/1609899535/teadlased-selgitavad-miks-jattis-haruldane-loodusnahtus-tallinna-veeta" target="_blank" rel="noopener noreferrer">miks osa Tallinnast ilma veeta jäi</a>. Eesti lugeja paistab lugevat samasuguse isuga nii sellest, kuidas ta kohe ära külmub, kui ka sellest, et ta seekord ehk ikka ellu jääb.`
+            bodyHtml: "Jaanuari lõpus hoiatas Tallinna Ülikooli vanemteadur Hannes Tõnisson, et veebruari alguseks võib termomeeter langeda 30 külmakraadini, ning kuu hiljem kinnitas keskkonnaagentuuri juhtivsünoptik Taimi Paljak, et <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1609585386/paljak-tanavu-tuleb-valmis-olla-kulmaks-kevadeks\" target=\"_blank\" rel=\"noopener noreferrer\">nädalaid kestnud pakane ja lumesajud annavad viimaks alla</a>. Lisaks pidid Tallinna Tehnikaülikooli teadlased jaanuari alguses jagama selgitusi, <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1609899535/teadlased-selgitavad-miks-jattis-haruldane-loodusnahtus-tallinna-veeta\" target=\"_blank\" rel=\"noopener noreferrer\">miks osa Tallinnast ilma veeta jäi</a>. Eesti lugeja paistab lugevat samasuguse isuga nii sellest, kuidas ta kohe ära külmub, kui ka sellest, et ta seekord ehk ikka ellu jääb."
           },
           {
             rank: 4,
             title: "Ajalooline super-El Niño ja Lõuna-Euroopa põlengute saaste",
             url: "https://novaator.err.ee/1610088970/vaikses-ookeanis-kupseb-ajalooline-el-ni-o",
-            bodyHtml: `Suvel selgitasid kliimafüüsik Piia Post ja sünoptik Taimi Paljak Vaikses ookeanis paisuva erakordselt tugeva El Niño tekkepõhjuseid, mis ähvardas ületada 1997. ja 2015. aasta rekordid ning kergitada maailma keskmise temperatuuri tööstusajastueelsest tasemest kuni 1,7 kraadi kõrgemale. Detsembri lõpuks oli nähtus paisunud tõeliseks super-El Niñoks, mis purustas kõik eelnevad temperatuurirekordid. Ajalooline ja indeksipõhine koht sõltub aga sellest, kas arvestada juurde ka maailmamere üldist soojenemist. Et kliimamuutus liiga kaugeks ei jääks, tõi õhuvool suvel Eestisse ka <a class="inline-story-link" href="https://www.err.ee/1610101807/eestisse-jouab-saaste-louna-euroopa-polengutest-hoogu-kogub-super-el-ni-o" target="_blank" rel="noopener noreferrer">Lõuna-Euroopa maastikupõlengute suitsu</a> neile, kes ise sel suvel kaugemale puhkama ei jõudnud.`
+            bodyHtml: "Suvel selgitasid kliimafüüsik Piia Post ja sünoptik Taimi Paljak Vaikses ookeanis paisuva erakordselt tugeva El Niño tekkepõhjuseid, mis ähvardas ületada 1997. ja 2015. aasta rekordid ning kergitada maailma keskmise temperatuuri tööstusajastueelsest tasemest kuni 1,7 kraadi kõrgemale. Detsembri lõpuks oli nähtus paisunud tõeliseks super-El Niñoks, mis purustas kõik eelnevad temperatuurirekordid. Ajalooline ja indeksipõhine koht sõltub aga sellest, kas arvestada juurde ka maailmamere üldine soojenemine. Et kliimamuutus liiga kaugeks ei jääks, tõi õhuvool suvel Eestisse ka <a class=\"inline-story-link\" href=\"https://www.err.ee/1610101807/eestisse-jouab-saaste-louna-euroopa-polengutest-hoogu-kogub-super-el-ni-o\" target=\"_blank\" rel=\"noopener noreferrer\">Lõuna-Euroopa maastikupõlengute suitsu</a> neile, kes ise sel suvel kaugemale puhkama ei jõudnud."
           },
           {
             rank: 5,
             title: "Suur lugu ATH diagnooside plahvatuslikust kasvust",
             url: "https://novaator.err.ee/1610195428/suur-lugu-ath-plahvatuse-tagant-paistavad-paris-mured-ja-kasvavad-ootused",
-            bodyHtml: `Aasta üks mõjukamaid artikleid lahkas, miks sai Eestis 2025. aastal ATH diagnoosi üle 20 korra rohkem noori ja täiskasvanuid kui viis aastat varem. Naiste seas kasvas uute diagnooside arv suisa ligi 40 korda. Arstid ja teadlased eesotsas Kelli Lehtoga tõid põhjustena esile nii päriselt kurnatud inimesed, 2023. aasta ravimisoodustuse kui ka ühiskonna karmid ootused tootlikkusele. Pika loo lugesid hoolega läbi ka tuhanded inimesed, kes muidu kurdavad, et ei suuda kahte lõikugi järjest keskenduda.`
+            bodyHtml: "Aasta üks mõjukamaid artikleid lahkas, miks sai Eestis 2025. aastal ATH diagnoosi üle 20 korra rohkem noori ja täiskasvanuid kui viis aastat varem. Naiste seas kasvas uute diagnooside arv suisa ligi 40 korda. Arstid ja teadlased eesotsas Kelli Lehtoga tõid põhjustena esile nii päriselt kurnatud inimesed, 2023. aasta ravimisoodustuse kui ka ühiskonna karmid ootused tootlikkusele. Pika loo lugesid hoolega läbi ka tuhanded inimesed, kes muidu kurdavad, et ei suuda kahte lõikugi järjest keskenduda."
           },
           {
             rank: 6,
             title: "Naissaare maavärin ja Läänemere aluskorra rabakivi",
             url: "https://novaator.err.ee/1610104024/naissaare-maavarina-pohjustas-laanemere-miinivalja-all-peituv-rabakivi",
-            bodyHtml: `Augusti alguses rappus Tallinna lahes maapind. Eesti Geoloogiateenistuse seismoloog Heidi Soosalu kinnitas, et tõuge ei tulnud mereväe miinilõhketöödest, vaid settekivimite all peituvast rabakivist ja laamtektoonika pingetest. Geoloogidele aitavad sellised mikrovärinad kaardistada Eesti aluskorra varjatud murranguvööndeid. Kohalikele tuletas sündmus kainestavalt meelde, et isegi rahulik Põhjamaa suudab soovi korral jalgealuse värisema panna, olgugi et tavainimestele märkamatult.`
+            bodyHtml: "Augusti alguses rappus Tallinna lahes maapind. Eesti Geoloogiateenistuse seismoloog Heidi Soosalu kinnitas, et tõuge ei tulnud mereväe miinilõhketöödest, vaid settekivimite all peituvast rabakivist ja laamtektoonika pingetest. Geoloogidele aitavad sellised mikrovärinad kaardistada Eesti aluskorra varjatud murranguvööndeid. Kohalikele tuletas sündmus kainestavalt meelde, et isegi rahulik Põhjamaa suudab soovi korral jalgealuse värisema panna, olgugi et tavainimestele märkamatult."
           },
           {
             rank: 7,
             title: "Saksamaa parke räsiv mürgine ööliblikas",
             url: "https://novaator.err.ee/1610087566/saksamaa-parke-rasib-inimestele-ohtlik-ooliblikas",
-            bodyHtml: `Saksamaa parkides levis laialdaselt invasiivne tamme-võrgenditutlane (<em>Thaumetopoea processionea</em>), kelle röövikute mikroskoopilised mürgised karvad tekitavad inimestel tugevaid lööbeid ja õhupuudust. Lugejate vererõhku tõstis teadlaste hoiatus, et putukas võib nakatunud tammeistikutega jõuda ka Eestisse, nagu Hispaania teetigudest, verevast lemmmaltsast ja arlekiinlepatriinudest juba ei piisaks.`
+            bodyHtml: "Saksamaa parkides levis laialdaselt invasiivne tamme-võrgenditutlane (<em>Thaumetopoea processionea</em>), kelle röövikute mikroskoopilised mürgised karvad tekitavad inimestel tugevaid lööbeid ja õhupuudust. Lugejate vererõhku tõstis teadlaste hoiatus, et putukas võib nakatunud tammeistikutega jõuda ka Eestisse, nagu Hispaania teetigudest, verevast lemmmaltsast ja arlekiinlepatriinudest juba ei piisaks."
           },
           {
             rank: 8,
             title: "NASA Artemis II esimesed fotod kuulennult",
             url: "https://www.err.ee/1609986588/nasa-avaldas-esimesed-kuulennult-tehtud-pildid",
-            bodyHtml: `Ainus üleilmne teadus- ja tehnoloogialäbimurre, mis murdis Novaatori esikümnesse. Enam kui poole sajandi järel <a class="inline-story-link" href="https://novaator.err.ee/1609983633/nasa-mehitatud-rakett-asus-teele-kuu-suunas" target="_blank" rel="noopener noreferrer">lendasid neli astronauti kosmoselaeva Orion pardal taas Kuu poole</a>, jõudsid Maast 406 771 kilomeetri kaugusele, pildistasid kaaslase tagumist külge ja saatsid koduplaneedile esimesed illuminaatorist tehtud fotod.`
+            bodyHtml: "Ainus üleilmne teadus- ja tehnoloogialäbimurre, mis murdis Novaatori esikümnesse. Enam kui poole sajandi järel <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1609983633/nasa-mehitatud-rakett-asus-teele-kuu-suunas\" target=\"_blank\" rel=\"noopener noreferrer\">lendasid neli astronauti kosmoselaeva Orion pardal taas Kuu poole</a>, jõudsid Maast 406 771 kilomeetri kaugusele, pildistasid kaaslase tagumist külge ja saatsid koduplaneedile esimesed illuminaatorist tehtud fotod."
           },
           {
             rank: 9,
             title: "Läänemere jääkate kasvas 90 000 ruutkilomeetrini",
             url: "https://novaator.err.ee/1609925954/satelliidifoto-laanemere-jaakate-on-kasvanud-90-000-ruutkilomeetrini",
-            bodyHtml: `NASA Terra satelliidi jaanuaris tehtud ülesvõte näitas, et Läänemeri oli 90 000 ruutkilomeetri ulatuses jää all. <a class="inline-story-link" href="https://novaator.err.ee/1610018515/moodunud-talve-jaaolud-olid-viimase-kumne-aasta-koige-karmimad" target="_blank" rel="noopener noreferrer">Jääkatte maksimaalne ulatus küündis 20. veebruariks 181 000 ruutkilomeetrini</a>, ületades ka ajaloolist 170 000 km² keskmist. Paksem jää aitab poegivatel viigerhüljestel paremini ellu jääda ja hoiab kevadise vetikaõitsengu vaos, ning mõjus ühtlasi värskendavalt neile, kes samal hommikul auto esiklaasilt kolme millimeetrit jääd kraapisid. Võrdlusena peab praegu merejääle tähelepanu pöörama vaid Botnia lahe põhjaosas ja Peterburi kandis.`
+            bodyHtml: "NASA Terra satelliidi jaanuaris tehtud ülesvõte näitas, et Läänemeri oli 90 000 ruutkilomeetri ulatuses jää all. Jääkatte maksimaalne ulatus <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1610018515/moodunud-talve-jaaolud-olid-viimase-kumne-aasta-koige-karmimad\" target=\"_blank\" rel=\"noopener noreferrer\">küündis 20. veebruariks 181 000 ruutkilomeetrini</a>, ületades ka ajaloolist 170 000 km² keskmist. Paksem jää aitab poegivatel viigerhüljestel paremini ellu jääda ja hoiab kevadise vetikaõitsengu vaos, ning mõjus ühtlasi värskendavalt neile, kes samal hommikul auto esiklaasilt kolme millimeetrit jääd kraapisid. Võrdlusena peab praegu merejääle tähelepanu pöörama vaid Botnia lahe põhjaosas ja Peterburi kandis."
           },
           {
             rank: 10,
             title: "Haruldane boliid Eesti ja Läti taevas",
             url: "https://novaator.err.ee/1609911658/eesti-ja-lati-taevas-sahvatas-kolmapaeva-ohtul-haruldane-boliid",
-            bodyHtml: `14. jaanuari õhtul kella üheksa paiku lõikas üle Eesti ja Läti pimeda taeva erakordselt hele tulekera, mille olemust selgitas astronoom Tõnis Eenmäe: atmosfääris põles ära suuremat sorti boliid. Universum tuletas sellega aasta alguses viisakalt meelde, et satelliitide kõrval lendab üle peade endiselt ka kosmilisi kive.`
+            bodyHtml: "14. jaanuari õhtul kella üheksa paiku lõikas üle Eesti ja Läti pimeda taeva erakordselt hele tulekera, mille olemust selgitas astronoom Tõnis Eenmäe: atmosfääris põles ära suuremat sorti boliid. Universum tuletas sellega aasta alguses viisakalt meelde, et satelliidi kõrval lendab üle peade endiselt ka kosmilisi kive."
           },
           {
             rank: 11,
             title: "Venemaa hagi Balti riikide vastu ja õigussõda",
             url: "https://novaator.err.ee/1610223970/venemaa-voib-balti-riikide-kohtusse-kaebamisest-voita-ka-kohtus-kaotades",
-            bodyHtml: `Detsembri keskpaiga hittlugu avas Venemaa sammu kaevata Eesti, Läti ja Leedu ÜRO Rahvusvahelisse Kohtusse ning selgitas õigussõja (<em>lawfare</em>) strateegilist loogikat. Moskva ei peagi hagiga kohtusaalis võitma, et sellest poliitilist kasu lõigata. Plaan arvestab juba eos juriidilise kaotusega, peaasi et protsess külvaks segadust ja määriks vastaste mainet.`
+            bodyHtml: "Detsembri keskpaiga hittlugu avas Venemaa sammu kaevata Eesti, Läti ja Leedu ÜRO Rahvusvahelisse Kohtusse ning selgitas õigussõja (<em>lawfare</em>) strateegilist loogikat. Moskva ei peagi hagiga kohtusaalis võitma, et sellest poliitilist kasu lõigata. Plaan arvestab juba eos juriidilise kaotusega, peaasi et protsess külvaks segadust ja määriks vastaste mainet."
           },
           {
             rank: 12,
             title: "Lihtne pesuvahend teeb puuviljad putukamürgist puhtaks",
             url: "https://novaator.err.ee/1610007486/lihtne-pesuvahend-teeb-puuviljad-putukamurgist-puhtaks",
-            bodyHtml: `Teadlased lõid tärklisel, raual ja tanniinhappel põhineva pesulahuse, mis eemaldab puuviljadelt kordades rohkem pestitsiidijääke kui vesi või sooda ning jätab viljale söödava biolaguneva kaitsekihi. Viinamarjad püsisid katses toatemperatuuril värskena üle kahe nädala. Töörühma tulemused võivad tulla halva uudisena neile, kes uskusid siiani, et piisab juba puuviljade lühikesest kraanivee alla panekust.`
+            bodyHtml: "Teadlased lõid tärklisel, raual ja tanniinhappel põhineva pesulahuse, mis eemaldab puuviljadelt kordades rohkem pestitsiidijääke kui vesi või sooda ning jätab viljale söödava biolaguneva kaitsekihi. Viinamarjad püsisid katses toatemperatuuril värskena üle kahe nädala. Töörühma tulemused võivad tulla halva uudisena neile, kes uskusid siiani, et piisab juba puuviljade lühikesest kraanivee alla panekust."
           },
           {
             rank: 13,
             title: "Uute kaalulangetusravimite tugevad kõrvalmõjud",
             url: "https://novaator.err.ee/1610082136/uute-kaalulangetusravimitega-kaivad-kaasas-tugevad-korvalmojud",
-            bodyHtml: `Ajakirjas <em>BMJ</em> ilmunud mahukas uuring jahutas imesüstide ümber keerlevat vaimustust. Mida tõhusamalt uued kaalulangetusravimid kilosid sulatavad, seda sagedamini tabavad kasutajaid kurnav väsimus ja rängad seedehäired, mille tõttu paljud ravi pooleli jätavad. Inimkeha on kangekaelne: kui teda näljutada, ei saa vastu tänusõnu, vaid see maksab kõik WC-s kätte.`
+            bodyHtml: "Ajakirjas <em>BMJ</em> ilmunud mahukas uuring jahutas imesüstide ümber keerlevat vaimustust. Mida tõhusamalt uued kaalulangetusravimid kilosid sulatavad, seda sagedamini tabavad kasutajaid kurnav väsimus ja rängad seedehäired, mille tõttu paljud ravi pooleli jätavad. Inimkeha on kangekaelne: kui teda näljutada, ei saa vastu tänusõnu, vaid see maksab kõik WC-s kätte."
           },
           {
             rank: 14,
             title: "Boliivia varjupaigakass osutus uueks metsikuks kaslaseliigiks",
             url: "https://novaator.err.ee/1610142094/tavaliseks-peetud-varjupaigakass-osutus-taiesti-uueks-metsikuks-liigiks",
-            bodyHtml: `Teadlased kirjeldasid üle saja aasta ametlikult täiesti uut ja elavat kaslaseliiki – <em>Leopardus tilcayo</em>. Lugu sai alguse kümmekond aastat varem Boliivia varjupaika sattunud kassist, keda eksperdid pidasid kaua tavaliseks kohalikuks metskassiks. Kui kodune varjupaigakass järgmisel korral diivani ribadeks tõmbab ja põlglikult jõllitab, võib esimese DNA-analüüsini lohutuseks mõelda, et äkki kasvatad isegi seni kirjeldamata kiskjaliiki.`
+            bodyHtml: "Teadlased kirjeldasid üle saja aasta ametlikult täiesti uut ja elavat kaslaseliiki – <em>Leopardus tilcayo</em>. Lugu sai alguse kümmekond aastat varem Boliivia varjupaika sattunud kassist, keda eksperdid pidasid kaua tavaliseks kohalikuks metskassiks. Kui kodune varjupaigakass järgmine kord diivani ribadeks tõmbab ja põlglikult jõllitab, võib esimese DNA-analüüsini lohutuseks mõelda, et äkki kasvatad isegi seni kirjeldamata kiskjaliiki."
           },
           {
             rank: 15,
             title: "Ainulaadne muinaslinnuse asupaik Kambja lähistel",
             url: "https://novaator.err.ee/1609980054/kambja-lahistelt-leiti-eestis-ainulaadse-muinaslinnuse-asupaik",
-            bodyHtml: `Tartu Ülikooli arheoloogid eesotsas Heiki Valguga avastasid Tartumaal Köstrimäel ligi 2000 aasta vanuse (41 eKr – 9 pKr) ja 4800-ruutmeetrise platooga muinaslinnuse, millel olid Eestis ainulaadsed kontsentrilised vallid. Muistsel ajal hävis linnus tulekahjus, kuid tänapäeval päästis kultuurimälestise kaitse selle viimasel hetkel veel proosalisemast saatusest – esivanemate kantsist ei saanud maanteetäidet.`
+            bodyHtml: "Tartu Ülikooli arheoloogid eesotsas Heiki Valguga avastasid Tartumaal Köstrimäel ligi 2000 aasta vanuse (41 eKr – 9 pKr) ja 4800-ruutmeetrise platooga muinaslinnuse, millel olid Eestis ainulaadsed kontsentrilised vallid. Muistsel ajal hävis linnus tulekahjus, kuid tänapäeval päästis kultuurimälestise kaitse selle viimasel hetkel veel proosalisemast saatusest – esivanemate kantsist ei saanud maanteetäidet."
           },
           {
             rank: 16,
             title: "Tehisaru leidis Eestist 10 000 kaardistamata põllusaart",
             url: "https://novaator.err.ee/1610127031/tehisaru-leidis-eestist-tuhandeid-seni-kaardistamata-pollusaari",
-            bodyHtml: `Tartu Ülikooli teadlased Afif Fauzan, Holger Virro ja Evelyn Uuemaa õpetasid tehisaru aerofotodelt põllusaari otsima. Mudel tuvastas üle Eesti ligi 38 000 saarekest ehk umbes 10 000 rohkem, kui seisis PRIA ametlikus registris. Vähemalt üks näide sellest, kus tehisaru ei hallutsineerinud uusi fakte juurde, vaid leidis päriselt üles puud ja põõsad, mille olemasolust riigil aimugi polnud.`
+            bodyHtml: "Tartu Ülikooli teadlased Afif Fauzan, Holger Virro ja Evelyn Uuemaa õpetasid tehisaru aerofotodelt põllusaari otsima. Mudel tuvastas üle Eesti ligi 38 000 saarekest ehk umbes 10 000 rohkem, kui seisis PRIA ametlikus registris. Vähemalt üks näide sellest, kus tehisaru ei hallutsineerinud uusi fakte juurde, vaid leidis päriselt üles puud ja põõsad, mille olemasolust riigil aimugi polnud."
           },
           {
             rank: 17,
             title: "Hiiumaa ranniku sajandivanused kütteõliga laevavrakid",
             url: "https://novaator.err.ee/1610171014/hiiumaa-rannikul-tiksub-sajandivanune-keskkonnapomm",
-            bodyHtml: `Ajakirjas <em>Heritage</em> ilmunud uuring tõi päevavalgele 1916. aasta novembris miiniväljal uppunud sõjalaevad, mis puhkavad Hiiumaa lähistel koos tuhandete liitrite raske kütteõliga. Läänemere külm ja magedavõitu vesi on kered seni koos hoidnud. Pikas vaates pole aga roostest pääsu. Spetsialistid soovitavad vrakid tühjaks pumbata enne, kui meri selle kingituse ise lahti pakib.`
+            bodyHtml: "Ajakirjas <em>Heritage</em> ilmunud uuring tõi päevavalgele 1916. aasta novembris miiniväljal uppunud sõjalaevad, mis puhkavad Hiiumaa lähistel koos tuhandete liitrite raske kütteõliga. Läänemere külm ja magedavõitu vesi on kered seni koos hoidnud. Pikas vaates pole aga roostest pääsu. Spetsialistid soovitavad vrakid tühjaks pumbata enne, kui meri selle kingituse ise lahti pakib."
           },
           {
             rank: 18,
             title: "Iraani füüsikud Fermi paradoksist ja tsivilisatsioonide elueast",
             url: "https://novaator.err.ee/1610008420/iraani-fuusikud-naevad-kosmilise-vaikuse-taga-tsivilisatsiooni-kiiret-loppu",
-            bodyHtml: `Kristjan Port vahendas R2 Portaalis Iraani Sharifi ülikooli füüsikute arutlust selle üle, miks kosmos on nii kahtlaselt vaikne: kõrgtehnoloogilised tsivilisatsioonid kipuvad lihtsalt liiga ruttu otsa saama, enne kui keegi nendega jutule jõuab. Vaadates 2026. aasta ülejäänud uudisvoogu, ei kõla see hüpotees paraku isegi eriti ulmeliselt.`
+            bodyHtml: "Kristjan Port vahendas R2 Portaalis Iraani Sharifi ülikooli füüsikute arutlust selle üle, miks kosmos on nii kahtlaselt vaikne: kõrgtehnoloogilised tsivilisatsioonid kipuvad lihtsalt liiga ruttu otsa saama, enne kui keegi nendega jutule jõuab. Vaadates 2026. aasta ülejäänud uudisvoogu, ei kõla see hüpotees paraku isegi eriti ulmeliselt."
           },
           {
             rank: 19,
             title: "Rein Taagepera intervjuu tulevikust, tehisarust ja feodaalajast",
             url: "https://novaator.err.ee/1610054092/taagepera-praeguste-suundumuste-jatkudes-hakkab-tulevik-meenutama-feodaalaega",
-            bodyHtml: `Kui klõpsutabelis jäi politoloog Rein Taagepera pikk usutlus 19. kohale, siis lugejate pühendatud aja poolest edestas see pikk intervjuu kõiki teisi. Taagepera arutles ülerahvastatuse, tormaka tehisaru, kibestuva ühiskonna ja Eesti poliitilise küpsuse üle ning hoiatas, et praeguste suundumuste jätkudes meenutab tulevik peagi uut feodaalaega. Hea uudisena jaksas paarkümmend tuhat inimest enne uut keskaega veel ühe targa jutu otsast lõpuni läbi lugeda.`
+            bodyHtml: "Kui siinses klõpsutabelis jäi politoloog Rein Taagepera pikk usutlus 19. kohale, siis lugejate pühendatud aja poolest edestas see pikk intervjuu kõiki teisi. Taagepera arutles ülerahvastatuse, tormaka tehisaru, kibestuva ühiskonna ja Eesti poliitilise küpsuse üle ning hoiatas, et praeguste suundumuste jätkudes meenutab tulevik peagi uut feodaalaega. Hea uudisena jaksas paarkümmend tuhat inimest enne uut keskaega veel ühe targa jutu otsast lõpuni läbi lugeda."
           },
           {
             rank: 20,
             title: "Hüdroinformaatik: Pärnut tabas sajandi vihm",
             url: "https://novaator.err.ee/1610128591/hudroinformaatik-parnut-tabas-sajandi-vihm",
-            bodyHtml: `Aasta ilmasaaga lõpetas 4. septembri paduvihm, mis kallas Pärnule üle 100–120 millimeetri jagu vett (tunnis 33 mm, kahe tunniga 56 mm) ja sundis linna hädaolukorda välja kuulutama. Eesti Maaülikooli nooremprofessor Ottar Tamm hindas saju statistiliselt sajandi vihmaks ning rõhutas, et kanalisatsioon üksi sellist uputust ei neela – kliimamuutuste ajastul kipub „sajandi vihm“ aga külla tulema pigem iga viie aasta tagant. Vaid paar kuud varem sai Tamm nentida, et <a class="inline-story-link" href="https://novaator.err.ee/1610076217/emu-teadlased-torva-paisudele-sai-saatuslikuks-kumnendi-vihm" target="_blank" rel="noopener noreferrer">Tõrva paisude purunemist</a> ei saa ajada pelgalt erakorralise ilma kaela.`
+            bodyHtml: "Aasta ilmasaaga lõpetas 4. septembri paduvihm, mis kallas Pärnule üle 100–120 millimeetri jagu vett (tunnis 33 mm, kahe tunniga 56 mm) ja sundis linna hädaolukorda välja kuulutama. Eesti Maaülikooli nooremprofessor Ottar Tamm hindas saju statistiliselt sajandi vihmaks ning rõhutas, et kanalisatsioon üksi sellist uputust ei neela – kliimamuutuste ajastul kipub „sajandi vihm“ aga külla tulema pigem iga viie aasta tagant. Vaid paar kuud varem sai Tamm nentida, et <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1610076217/emu-teadlased-torva-paisudele-sai-saatuslikuks-kumnendi-vihm\" target=\"_blank\" rel=\"noopener noreferrer\">Tõrva paisude purunemist</a> ei saa ajada pelgalt erakorralise ilma kaela."
           }
         ]
       },
       {
         key: "magnetid",
-        tabLabel: "Suurimad tähelepanumagnetid",
         title: "Suurimad tähelepanumagnetid",
-        subtitle: "Lood, mille lugemiseks kulutati enim minuteid",
-        badge: "TOP 20 · Minutid",
-        iconSvg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+        subtitle: "Kulutatud minutite edetabel – süvalugemise lemmikud (kohad 1–20)",
+        switchLabel: "Vaata popimaid lugusid",
         items: [
           {
             rank: 1,
             title: "Rein Taagepera intervjuu tulevikust, tehisarust ja feodaalajast",
             url: "https://novaator.err.ee/1610054092/taagepera-praeguste-suundumuste-jatkudes-hakkab-tulevik-meenutama-feodaalaega",
-            bodyHtml: `Aasta vaieldamatu süvalugemishitt: pikk usutlus politoloog Rein Taageperaga, kes arutles ülerahvastatuse, liiga kiiresti areneva tehisaru, kibestuva ühiskonna ja Eesti poliitilise küpsuse üle ning hoiatas, et praeguste suundumuste jätkudes hakkab tulevik meenutama uut feodaalaega.`
+            bodyHtml: "Aasta vaieldamatu süvalugemishitt: pikk usutlus politoloog Rein Taageperaga, kes arutles ülerahvastatuse, liiga kiiresti areneva tehisaru, kibestuva ühiskonna ja Eesti poliitilise küpsuse üle ning hoiatas, et praeguste suundumuste jätkudes hakkab tulevik meenutama uut feodaalaega."
           },
           {
             rank: 2,
             title: "Suur lugu ATH diagnooside plahvatuslikust kasvust",
             url: "https://novaator.err.ee/1610195428/suur-lugu-ath-plahvatuse-tagant-paistavad-paris-mured-ja-kasvavad-ootused",
-            bodyHtml: `Põhjalik analüüs sellest, miks sai Eestis 2025. aastal ATH diagnoosi üle 20 korra rohkem noori ja täiskasvanuid kui viis aastat varem (naiste seas kasvas uute diagnooside arv ligi 40 korda). Teadlased ja arstid eesotsas Kelli Lehtoga tõid esile nii tegeliku vaimse kurnatuse, 2023. aasta ravimisoodustuse kui ka ühiskonna karmid ootused.`
+            bodyHtml: "Põhjalik analüüs sellest, miks sai Eestis 2025. aastal ATH diagnoosi üle 20 korra rohkem noori ja täiskasvanuid kui viis aastat varem (naiste seas kasvas uute diagnooside arv ligi 40 korda). Teadlased ja arstid eesotsas Kelli Lehtoga tõid esile nii tegeliku vaimse kurnatuse, 2023. aasta ravimisoodustuse kui ka ühiskonna karmid ootused."
           },
           {
             rank: 3,
             title: "Vaikses ookeanis küpsev ajalooline super-El Niño",
             url: "https://novaator.err.ee/1610088970/vaikses-ookeanis-kupseb-ajalooline-el-ni-o",
-            bodyHtml: `Kliimafüüsik Piia Post ja sünoptik Taimi Paljak selgitasid Vaikses ookeanis hoogu kogunud erakordselt tugevat El Niñot, mis ähvardas ületada 1997. ja 2015. aasta rekordid ning kergitada maailma keskmise temperatuuri tööstusajastueelsest tasemest kuni 1,7 kraadi kõrgemale.`
+            bodyHtml: "Kliimafüüsik Piia Post ja sünoptik Taimi Paljak selgitasid Vaikses ookeanis hoogu kogunud erakordselt tugevat El Niñot, mis ähvardas ületada 1997. ja 2015. aasta rekordid ning kergitada maailma keskmise temperatuuri tööstusajastueelsest tasemest kuni 1,7 kraadi kõrgemale."
           },
           {
             rank: 4,
             title: "USA ajaloolane Peter Slezkine lääne müüdist ja „vabast maailmast“",
             url: "https://novaator.err.ee/1609966811/usa-ajaloolane-laane-muut-vabast-maailmast-pusib-vaid-valisohu-toel",
-            bodyHtml: `USA mõttekoja Stimsoni keskuse Venemaa uurimisprogrammi juht Peter Slezkine leidis Novaatorile antud intervjuus, et lääne „vaba maailma“ raamistik püsib elus vaid välisohu toel, ühtset kristliku ankruga lääne tsivilisatsiooni pole enam olemas ning USA peaks sõjalise hegemoonia asemel koondama fookuse kaubandus- ja tehnoloogiablokile, jättes Euroopa julgeoleku eurooplaste enda kanda.`
+            bodyHtml: "USA mõttekoja Stimsoni keskuse Venemaa uurimisprogrammi juht Peter Slezkine leidis Novaatorile antud intervjuus, et lääne „vaba maailma“ raamistik püsib elus vaid välisohu toel, ühtset kristliku ankruga lääne tsivilisatsiooni pole enam olemas ning USA peaks sõjalise hegemoonia asemel koondama fookuse kaubandus- ja tehnoloogiablokile, jättes Euroopa julgeoleku eurooplaste enda kanda."
           },
           {
             rank: 5,
             title: "Saksamaa parke räsiv mürgine ööliblikas",
             url: "https://novaator.err.ee/1610087566/saksamaa-parke-rasib-inimestele-ohtlik-ooliblikas",
-            bodyHtml: `Lugu invasiivsest tamme-võrgenditutlasest (<em>Thaumetopoea processionea</em>), kes levis Saksamaa parkides ja võib nakatunud tammeistikutega jõuda ka Eestisse. Putuka röövikute mürgised karvad tekitavad inimestel tugevaid lööbeid ja hingamishäireid.`
+            bodyHtml: "Lugu invasiivsest tamme-võrgenditutlasest (<em>Thaumetopoea processionea</em>), kes levis Saksamaa parkides ja võib nakatunud tammeistikutega jõuda ka Eestisse. Putuka röövikute mürgised karvad tekitavad inimestel tugevaid lööbeid ja hingamishäireid."
           },
           {
             rank: 6,
             title: "12. augusti päikesevarjutus",
             url: "https://novaator.err.ee/1610108158/videod-taielik-paikesevarjutus-laane-euroopas",
-            bodyHtml: `Klõpsutabeli esinumber jäi lugemisminutites tänu otseülekandele kuuendaks. Eellugu 12. augusti õhtusest varjutusest, mil <a class="inline-story-link" href="https://novaator.err.ee/1610108653/galerii-paikesevarjutus-tallinnas" target="_blank" rel="noopener noreferrer">Kuu kattis Eestis kuni 83 protsenti päikesekettast</a> ning astronoom Tõnis Eenmäe jagas nõuandeid, kuidas nähtust ohutult jälgida.`
+            bodyHtml: "Klõpsutabeli esinumber jäi lugemisminutites tänu otseülekandele kuuendaks. Eellugu 12. augusti õhtusest varjutusest, mil Kuu kattis <a class=\"inline-story-link\" href=\"https://novaator.err.ee/1610108653/galerii-paikesevarjutus-tallinnas\" target=\"_blank\" rel=\"noopener noreferrer\">Eestis</a> kuni 83% päikesekettast ning astronoom Tõnis Eenmäe jagas nõuandeid, kuidas nähtust ohutult jälgida."
           },
           {
             rank: 7,
             title: "Eesti püsib PISA 2025 tulemustega maailma tipuriikide seas",
             url: "https://novaator.err.ee/1610131213/eesti-pusib-pisa-tulemustega-maailma-tipuriikide-seas",
-            bodyHtml: `Ülevaade 8. septembril avaldatud PISA 2025 uuringust, kus osales 6304 Eesti 15-aastast noort 204 koolist. Eesti õpilased olid Euroopa parimad loodusteadustes (527 punkti, maailmas 6.), matemaatikas (508 punkti, maailmas 8.) ja esmakordselt hinnatud arvutuslikus probleemilahenduses (541 punkti, maailmas 7.) ning Euroopas teised lugemises (499 punkti Iirimaa järel), kuigi lugemistulemus langes 2022. aastaga võrreldes 12 punkti.`
+            bodyHtml: "Ülevaade 8. septembril avaldatud PISA 2025 uuringust, kus osales 6304 Eesti 15-aastast noort 204 koolist. Eesti õpilased olid Euroopa parimad loodusteadustes (527 punkti, maailmas 6.), matemaatikas (508 punkti, maailmas 8.) ja esmakordselt hinnatud arvutuslikus probleemilahenduses (541 punkti, maailmas 7.) ning Euroopas teised lugemises (499 punkti Iirimaa järel), kuigi lugemistulemus langes 2022. aastaga võrreldes 12 punkti."
           },
           {
             rank: 8,
             title: "Naissaare maavärin ja Läänemere aluskorra rabakivi",
             url: "https://novaator.err.ee/1610104024/naissaare-maavarina-pohjustas-laanemere-miinivalja-all-peituv-rabakivi",
-            bodyHtml: `Seismoloog Heidi Soosalu selgitas, kuidas Tallinna lahes registreeritud tõuge ei tulnud mereväe miinilõhketöödest, vaid settekivimite all peituvast rabakivist ja laamtektoonika pingetest. Sarnased värinad aitavad geoloogidel kaardistada Eesti aluskorra murranguvööndeid.`
+            bodyHtml: "Seismoloog Heidi Soosalu selgitas, kuidas Tallinna lahes registreeritud tõuge ei tulnud mereväe miinilõhketöödest, vaid settekivimite all peituvast rabakivist ja laamtektoonika pingetest. Sarnased värinad aitavad geoloogidel kaardistada Eesti aluskorra murranguvööndeid."
           },
           {
             rank: 9,
             title: "Juuniküüditamise ohvrid ja uurimisseis 85 aastat hiljem",
             url: "https://novaator.err.ee/1610052556/juunikuuditamise-ohvriks-langesid-peamiselt-arreteeritute-lapsed-ja-pereliikmed",
-            bodyHtml: `Eesti Mälu Instituudi ajaloolased Peeter Kaasik ja Meelis Maripuu võtsid esmalt ajakirjas <em>Tuna</em> ilmunud käsitluses kokku 1941. aasta 14. juuni operatsiooni tausta, maakondlike NKGB/NKVD troikade töö ja küüditatute saatuse. Ülevaade tõi esile ka sünge paradoksi: laagris ellu jäänud arreteeritud mehed pääsesid karistusaja lõppedes tihti kodumaale kiiremini kui nende tähtajatult asumisele saadetud naised ja lapsed.`
+            bodyHtml: "Eesti Mälu Instituudi ajaloolased Peeter Kaasik ja Meelis Maripuu võtsid esmalt ajakirjas <em>Tuna</em> ilmunud käsitluses kokku 1941. aasta 14. juuni operatsiooni tausta, maakondlike NKGB/NKVD troikade töö ja küüditatute saatuse. Ülevaade tõi esile ka sünge paradoksi: laagris ellu jäänud arreteeritud mehed pääsesid karistusaja lõppedes tihti kodumaale kiiremini kui nende tähtajatult asumisele saadetud naised ja lapsed."
           },
           {
             rank: 10,
             title: "Singapuri tehnoloogiavedur David Toh: unustage ükssarvikud",
             url: "https://novaator.err.ee/1609925891/singapuri-tehnoloogiavedur-unustage-ukssarvikud-koos-edevusmoodikutega",
-            bodyHtml: `Intervjuu Singapuri tehnoloogiaettevõtluse eestvedaja David Tohiga, kes nimetas riikide ja meedia kinnisideed miljardifirmadest ohtlikuks edevusmõõdikuks. Tema sõnul loob tugeva majanduse ja ühiskondliku sidususe hoopis teaduspõhine riistvara- ja tööstusettevõtlus, kus väikeriik peab spetsialiseeruma oma kindlale nišile ja rahastama alusteadust, mitte börsimoele.`
+            bodyHtml: "Intervjuu Singapuri tehnoloogiaettevõtluse eestvedaja David Tohiga, kes nimetas riikide ja meedia kinnisideed miljardifirmadest ohtlikuks edevusmõõdikuks. Tema sõnul loob tugeva majanduse ja ühiskondliku sidususe hoopis teaduspõhine riistvara- ja tööstusettevõtlus, kus väikeriik peab spetsialiseeruma oma kindlale nišile ja rahastama alusteadust, mitte börsimoele."
           },
           {
             rank: 11,
             title: "Kambja lähistelt leitud ainulaadne muinaslinnus",
             url: "https://novaator.err.ee/1609980054/kambja-lahistelt-leiti-eestis-ainulaadse-muinaslinnuse-asupaik",
-            bodyHtml: `Tartu Ülikooli arheoloogid eesotsas Heiki Valguga tuvastasid Tartumaal Köstrimäel ligi 2000 aasta vanuse ja 4800-ruutmeetrise platooga muinaslinnuse, millel olid Eestis ainulaadsed kontsentrilised vallid ning mille kultuurimälestise kaitse päästis kruusakarjääriks kaevamisest.`
+            bodyHtml: "Tartu Ülikooli arheoloogid eesotsas Heiki Valguga tuvastasid Tartumaal Köstrimäel ligi 2000 aasta vanuse ja 4800-ruutmeetrise platooga muinaslinnuse, millel olid Eestis ainulaadsed kontsentrilised vallid ning mille kultuurimälestise kaitse päästis kruusakarjääriks kaevamisest."
           },
           {
             rank: 12,
             title: "Vanemteaduri hoiatus 30-kraadise talvepakase eest",
             url: "https://novaator.err.ee/1609924244/vanemteadur-temperatuur-voib-langeda-veebruari-alguseks-30-kulmakraadini",
-            bodyHtml: `Jaanuari lõpu ilmalugu, kus vanemteadur prognoosis õhutemperatuuri langust veebruari alguseks kuni 30 külmakraadini.`
+            bodyHtml: "Jaanuari lõpu ilmalugu, kus vanemteadur prognoosis õhutemperatuuri langust veebruari alguseks kuni 30 külmakraadini."
           },
           {
             rank: 13,
             title: "Lauri Mälksoo: Putin kasutab Ukraina ründamisel Ivan Julma argumente",
             url: "https://novaator.err.ee/1609940825/malksoo-putin-kasutab-ukraina-rundamisel-ivan-julma-argumente",
-            bodyHtml: `Tartu Ülikooli rahvusvahelise õiguse professor Lauri Mälksoo selgitas pikas intervjuus, kuidas Venemaa ja Nõukogude Liidu diplomaatia järgib sajanditevanust imperiaalset mustrit. Nõrkushetkel sõlmitakse lepingud aja võitmiseks, kuid jõudude vahekorra muutudes kopeeritakse Ivan IV ja Peeter I aegseid „iidse pärandi“ argumente, saates ühtlasi karmi hoiatuse Venemaa enda väikerahvastele.`
+            bodyHtml: "Tartu Ülikooli rahvusvahelise õiguse professor Lauri Mälksoo selgitas pikas intervjuus, kuidas Venemaa ja Nõukogude Liidu diplomaatia järgib sajanditevanust imperiaalset mustrit. Nõrkushetkel sõlmitakse lepingud aja võitmiseks, kuid jõudude vahekorra muutudes kopeeritakse Ivan IV ja Peeter I aegseid „iidse pärandi“ argumente, saates ühtlasi karmi hoiatuse Venemaa enda väikerahvastele."
           },
           {
             rank: 14,
             title: "Ajaloolane Piia Sandra Palm: saarlased jäid peategelasteks ka pärast 1227. aastat",
             url: "https://novaator.err.ee/1610001862/ajaloolane-saarlased-jaid-oma-ajaloo-peategelasteks-ka-peale-1227-aastat",
-            bodyHtml: `Lugu murdis pikalt õpikutes maalitud pildi, nagu toonuks 1227. aasta Saaremaale kohe võõrvõimu ja rahu. Ürikud ja arheoloogilised leiud näitavad, et saarlased pidasid ladinakeelset diplomaatilist kirjavahetust Lübecki ja paavsti legaadiga, Valjalat ei vallutatudki sõjaliselt ning 13. sajandil püsis saarel tugev kohalik autonoomia ja allutusega kaasnesid korduvad ülestõusud.`
+            bodyHtml: "Lugu murdis pikalt õpikutes maalitud pildi, nagu toonuks 1227. aasta Saaremaale kohe võõrvõimu ja rahu. Ürikud ja arheoloogilised leiud näitavad, et saarlased pidasid ladinakeelset diplomaatilist kirjavahetust Lübecki ja paavsti legaadiga, Valjalat ei vallutatudki sõjaliselt ning 13. sajandil püsis saarel tugev kohalik autonoomia ja allutusega kaasnesid korduvad ülestõusud."
           },
           {
             rank: 15,
             title: "Eesti päritolu naisluuraja Mary Pollocki saatus 1917. aasta Rootsis",
             url: "https://novaator.err.ee/1610100478/hirm-rahutuste-ees-muutis-eesti-naisluuraja-rootsis-kolvatuks-valismaalaseks",
-            bodyHtml: `Ajakirjast <em>Tuna</em> pärinev ajaloolugu Tallinnas sündinud ja kuut keelt vallanud Mary Pollockist, kelle Petrogradi sõjaväeringkonna vastuluure värbas varjunimega Estonets. 1917. aastal sattus rahapuuduses ja segaste paberitega naine Rootsis politseiuurimise alla mitte luurajana, vaid „kõlvatu välismaalasena“, ning kuningliku dekreediga saadeti ta ilma igasuguse glamuurita Venemaale tagasi.`
+            bodyHtml: "Ajakirjast <em>Tuna</em> pärinev ajaloolugu Tallinnas sündinud ja kuut keelt vallanud Mary Pollockist, kelle Petrogradi sõjaväeringkonna vastuluure värbas varjunimega Estonets. 1917. aastal sattus rahapuuduses ja segaste paberitega naine Rootsis politseiuurimise alla mitte luurajana, vaid „kõlvatu välismaalasena“, ning kuningliku dekreediga saadeti ta ilma igasuguse glamuurita Venemaale tagasi."
           },
           {
             rank: 16,
             title: "Taavi Pae arhiivileid lükkab ümber legendi „keisri hullu“ hauast",
             url: "https://novaator.err.ee/1609934186/arhiivileid-lukkab-umber-legendi-keisri-hullu-eraklikust-puhkepaigast",
-            bodyHtml: `Tartu Ülikooli geograafia kaasprofessor Taavi Pae tegi ajaloolise kalmistuplaani abil kindlaks, et Jaan Krossi romaanist tuntud Timotheus von Bock ei puhka Võisiku mõisa kalmistul eraldatuna müüri ääres, kuhu 1985. aastal pandi mälestuskivi, vaid keset kalmistut oma perekonna kõrval.`
+            bodyHtml: "Tartu Ülikooli geograafia kaasprofessor Taavi Pae tegi ajaloolise kalmistuplaani abil kindlaks, et Jaan Krossi romaanist tuntud Timotheus von Bock ei puhka Võisiku mõisa kalmistul eraldatuna müüri ääres, kuhu 1985. aastal pandi mälestuskivi, vaid keset kalmistut oma perekonna kõrval."
           },
           {
             rank: 17,
             title: "Astrid Kanneli intervjuu geneetik Erik Abneriga: jäästatud inimesest saab supp",
             url: "https://novaator.err.ee/1610080402/erik-abner-jaastatud-inimesest-saab-ulessulatamisel-supp",
-            bodyHtml: `Teaduselu usutlus geeniteadlase Erik Abneriga inimgeneetikast, DNA-uuringutest, biohäkkimisest ja krüoonikast – ning sellest, miks inimkeha külmutamine ja hiljem ellu äratamine jääb bioloogiliste piiride tõttu ulmeks.`
+            bodyHtml: "Teaduselu usutlus geeniteadlase Erik Abneriga inimgeneetikast, DNA-uuringutest, biohäkkimisest ja krüoonikast – ning sellest, miks inimkeha külmutamine ja hiljem ellu äratamine jääb bioloogiliste piiride tõttu ulmeks."
           },
           {
             rank: 18,
             title: "Kadri Leiteni doktoritöö: maakiviseina seestpoolt soojustada on riskantne",
             url: "https://novaator.err.ee/1610206825/doktoritoo-maakiviseina-seespoolt-soojustamiseks-napib-haid-lahendusi",
-            bodyHtml: `Eesti Maaülikoolis kaitstud doktoritöö näitas, kuidas üle poole meetri paksuste ajalooliste maakivimüüride seespoolne soojustus muudab välisseina külmemaks ja tekitab ajapikku niiskuskahjustusi. Täiesti turvalisi sisesoojustuse lahendusi fassaadi hoidmiseks veel napib.`
+            bodyHtml: "Eesti Maaülikoolis kaitstud doktoritöö näitas, kuidas üle poole meetri paksuste ajalooliste maakivimüüride seespoolne soojustus muudab välisseina külmemaks ja tekitab ajapikku niiskuskahjustusi. Täiesti turvalisi sisesoojustuse lahendusi fassaadi hoidmiseks veel napib."
           },
           {
             rank: 19,
             title: "Mart Kuldkepp: ruhnlased palusid 1920. aastal liita saar Rootsiga",
             url: "https://novaator.err.ee/1610066533/ruhnlased-taotlesid-parast-eesti-iseseisvumist-saare-liitmist-rootsiga",
-            bodyHtml: `Ajaloolane Mart Kuldkepp näitas uute arhiiviallikate põhjal, kuidas eraldatud eluviisiga harjunud ruhnlased pöördusid 1920. ja 1921. aastal Rootsi kuninga poole sooviga liituda Rootsiga. Kui see ei õnnestunud, kasutasid nad osavalt ära Eesti ja Läti vaidlust saare kuuluvuse üle ning kauplesid Eestilt välja erisused alates tasuta riigimetsast kuni kodusaarel läbitava ajateenistuseni.`
+            bodyHtml: "Ajaloolane Mart Kuldkepp näitas uute arhiiviallikate põhjal, kuidas eraldatud eluviisiga harjunud ruhnlased pöördusid 1920. ja 1921. aastal Rootsi kuninga poole sooviga liituda Rootsiga. Kui see ei õnnestunud, kasutasid nad osavalt ära Eesti ja Läti vaidlust saare kuuluvuse üle ning kauplesid Eestilt välja erisused alates tasuta riigimetsast kuni kodusaarel läbitava ajateenistuseni."
           },
           {
             rank: 20,
             title: "Boliivia varjupaigakass osutus uueks metsikuks kaslaseliigiks",
             url: "https://novaator.err.ee/1610142094/tavaliseks-peetud-varjupaigakass-osutus-taiesti-uueks-metsikuks-liigiks",
-            bodyHtml: `Üle saja aasta kirjeldasid teadlased ametlikult uue elava kaslaseliigi (<em>Leopardus tilcayo</em>), kelle lugu sai alguse kümmekond aastat varem Boliivia varjupaika sattunud ja pikalt tavaliseks metskassiks peetud loomast.`
+            bodyHtml: "Üle saja aasta kirjeldasid teadlased ametlikult uue elava kaslaseliigi (<em>Leopardus tilcayo</em>), kelle lugu sai alguse kümmekond aastat varem Boliivia varjupaika sattunud ja pikalt tavaliseks metskassiks peetud loomast."
           }
         ]
       }
@@ -933,23 +1164,33 @@
       slideExpanded: false,
       currentPanel: 0,
       panelShowAll: false,
-      pseudoFullscreen: false
+      pseudoFullscreen: false,
+      activeGlossaryKey: null,
+      activeGlossaryBtn: null,
+      glossarySubOpen: false,
+      imageLoadToken: 0
     };
 
     const el = {
-      galleryRoot: document.getElementById('galleryRoot'),
+      appShell: document.getElementById('appShell'),
       fullscreenBtn: document.getElementById('fullscreenBtn'),
       fsIconExpand: document.getElementById('fsIconExpand'),
       fsIconCollapse: document.getElementById('fsIconCollapse'),
       fsBtnLabel: document.getElementById('fsBtnLabel'),
       slideCounter: document.getElementById('slideCounter'),
-      slideDots: document.getElementById('slideDots'),
+      slideProgressBar: document.getElementById('slideProgressBar'),
       slideStage: document.getElementById('slideStage'),
-      slideImage: document.getElementById('slideImage'),
-      slideImageFallback: document.getElementById('slideImageFallback'),
+      slidePrevTopBtn: document.getElementById('slidePrevTopBtn'),
+      slideNextTopBtn: document.getElementById('slideNextTopBtn'),
+      slideNumberDots: document.getElementById('slideNumberDots'),
+      slideMediaImg: document.getElementById('slideMediaImg'),
+      slideMediaPlaceholder: document.getElementById('slideMediaPlaceholder'),
+      slidePlaceholderIcon: document.getElementById('slidePlaceholderIcon'),
+      slidePlaceholderNum: document.getElementById('slidePlaceholderNum'),
+      slidePlaceholderLabel: document.getElementById('slidePlaceholderLabel'),
       slideCaptionBar: document.getElementById('slideCaptionBar'),
       slideCaptionText: document.getElementById('slideCaptionText'),
-      slideCreditWrap: document.getElementById('slideCreditWrap'),
+      slideCreditText: document.getElementById('slideCreditText'),
       slideBody: document.getElementById('slideBody'),
       slideTag: document.getElementById('slideTag'),
       slideTitle: document.getElementById('slideTitle'),
@@ -960,28 +1201,60 @@
       readMoreBtn: document.getElementById('readMoreBtn'),
       readMoreLabel: document.getElementById('readMoreLabel'),
       readMoreChevron: document.getElementById('readMoreChevron'),
+      footerPrevBtn: document.getElementById('footerPrevBtn'),
+      footerNextBtn: document.getElementById('footerNextBtn'),
       footerPrevTitle: document.getElementById('footerPrevTitle'),
       footerNextTitle: document.getElementById('footerNextTitle'),
+      glossaryPopover: document.getElementById('glossaryPopover'),
+      glossaryCaret: document.getElementById('glossaryCaret'),
+      glossaryCounter: document.getElementById('glossaryCounter'),
+      glossaryPopoverTitle: document.getElementById('glossaryPopoverTitle'),
+      glossaryPopoverBody: document.getElementById('glossaryPopoverBody'),
+      glossarySubBox: document.getElementById('glossarySubBox'),
+      glossarySubTitle: document.getElementById('glossarySubTitle'),
+      glossarySubBody: document.getElementById('glossarySubBody'),
+      glossaryCloseBtn: document.getElementById('glossaryCloseBtn'),
+      glossaryPrevBtn: document.getElementById('glossaryPrevBtn'),
+      glossaryNextBtn: document.getElementById('glossaryNextBtn'),
+      panelPrevBtn: document.getElementById('panelPrevBtn'),
+      panelNextBtn: document.getElementById('panelNextBtn'),
       tabPopimad: document.getElementById('tabPopimad'),
       tabMagnetid: document.getElementById('tabMagnetid'),
-      panelContent: document.getElementById('panelContent'),
-      panelIconWrap: document.getElementById('panelIconWrap'),
-      panelTitle: document.getElementById('panelTitle'),
-      panelSubtitle: document.getElementById('panelSubtitle'),
-      panelBadge: document.getElementById('panelBadge'),
+      rankingStage: document.getElementById('rankingStage'),
+      rankingPanelTitle: document.getElementById('rankingPanelTitle'),
+      rankingPanelSubtitle: document.getElementById('rankingPanelSubtitle'),
+      panelCounter: document.getElementById('panelCounter'),
       rankingList: document.getElementById('rankingList'),
-      toggleMoreStoriesBtn: document.getElementById('toggleMoreStoriesBtn'),
-      toggleMoreStoriesLabel: document.getElementById('toggleMoreStoriesLabel'),
-      toggleMoreStoriesChevron: document.getElementById('toggleMoreStoriesChevron'),
+      rankingToggleBtn: document.getElementById('rankingToggleBtn'),
+      rankingToggleLabel: document.getElementById('rankingToggleLabel'),
+      rankingToggleChevron: document.getElementById('rankingToggleChevron'),
       bottomSwitchPanelBtn: document.getElementById('bottomSwitchPanelBtn'),
       bottomSwitchPanelLabel: document.getElementById('bottomSwitchPanelLabel')
     };
 
-    /* Abifunktsioon: loendab umbkaudse lugemisaja minutites */
-    function estimateReadingMinutes(paragraphs) {
-      const plain = paragraphs.join(' ').replace(/<[^>]+>/g, '');
-      const words = plain.trim().split(/\s+/).filter(Boolean).length;
-      return Math.max(1, Math.round(words / 200));
+    /* Abifunktsioon: uuendab vaikekatte teksti ja ikooni */
+    function populateMediaPlaceholder(slide) {
+      el.slidePlaceholderIcon.innerHTML = slide.placeholderIcon;
+      el.slidePlaceholderNum.textContent = String(slide.id);
+      el.slidePlaceholderLabel.textContent = slide.title;
+    }
+
+    /* Abifunktsioon pildi vaikekatte näitamiseks */
+    function showMediaPlaceholder(slide, hideImg = true) {
+      populateMediaPlaceholder(slide);
+      if (hideImg) {
+        el.slideMediaImg.classList.add('hidden');
+      }
+      el.slideMediaImg.classList.remove('opacity-100');
+      el.slideMediaImg.classList.add('opacity-0');
+      el.slideMediaPlaceholder.classList.remove('hidden');
+    }
+
+    /* Abifunktsioon laaditud pildi näitamiseks */
+    function showMediaImage() {
+      el.slideMediaImg.classList.remove('hidden', 'opacity-0');
+      el.slideMediaImg.classList.add('opacity-100');
+      el.slideMediaPlaceholder.classList.add('hidden');
     }
 
     /* Abifunktsioon: saadab vanemaknale (iframe host) ajakohase kõrguse */
@@ -995,39 +1268,54 @@
           window.parent.postMessage({ type: 'novaator-gallery-height', height }, '*');
         }
       } catch (err) {
-        // Ignoreerime ristdomeeni piiranguid vaikselt
+        // Eirame cross-origin piiranguid vaikselt
       }
     }
 
+    /* Turvaline HTML-ekraanitekst */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     /* =====================================================================
-       === OSA 1: SLAIDIDE KUVAMINE JA LOOGIKA ===
+       === OSA 1: SLAIDIDE KUVAMINE JA NAVIGEERIMINE ===
        ===================================================================== */
     function buildSlideDots() {
-      el.slideDots.innerHTML = '';
-      SLIDES.forEach((slide, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.role = 'tab';
-        btn.title = `${slide.id}. ${slide.title}`;
-        btn.setAttribute('aria-label', `Slaid ${slide.id}: ${slide.title}`);
-        btn.dataset.index = String(idx);
-        btn.className = 'h-8 rounded-lg text-xs font-bold tabular-nums transition-all cursor-pointer border flex items-center justify-center';
-        btn.textContent = String(slide.id);
-        btn.addEventListener('click', () => goToSlide(idx));
-        el.slideDots.appendChild(btn);
-      });
+      el.slideNumberDots.innerHTML = SLIDES.map((s, idx) => `
+        <button
+          type="button"
+          role="tab"
+          data-slide-idx="${idx}"
+          title="${escapeHtml(s.id + '. ' + s.title)}"
+          aria-label="Slaid ${s.id}: ${escapeHtml(s.title)}"
+          aria-selected="${idx === state.currentSlide ? 'true' : 'false'}"
+          class="w-8 h-8 rounded-lg text-xs font-bold tabular-nums border transition-all cursor-pointer shrink-0 flex items-center justify-center bg-white border-[#cfe0d0] text-ink-muted hover:border-nova hover:text-nova hover:bg-nova-light"
+        >${s.id}</button>
+      `).join('');
     }
 
     function updateSlideDots() {
-      Array.from(el.slideDots.children).forEach((btn, idx) => {
+      Array.from(el.slideNumberDots.querySelectorAll('[data-slide-idx]')).forEach((btn) => {
+        const idx = Number(btn.getAttribute('data-slide-idx'));
         const active = idx === state.currentSlide;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         if (active) {
-          btn.className = 'h-8 rounded-lg text-xs font-bold tabular-nums transition-all cursor-pointer border flex items-center justify-center bg-nova border-nova text-white shadow-sm';
+          btn.className = 'w-8 h-8 rounded-lg text-xs font-bold tabular-nums border transition-all cursor-pointer shrink-0 flex items-center justify-center bg-nova border-nova text-white shadow-sm';
         } else {
-          btn.className = 'h-8 rounded-lg text-xs font-bold tabular-nums transition-all cursor-pointer border flex items-center justify-center bg-white border-[#d7e2d8] text-ink-muted hover:border-nova hover:text-nova hover:bg-nova-light/60';
+          btn.className = 'w-8 h-8 rounded-lg text-xs font-bold tabular-nums border transition-all cursor-pointer shrink-0 flex items-center justify-center bg-white border-[#cfe0d0] text-ink-muted hover:border-nova hover:text-nova hover:bg-nova-light';
         }
       });
+    }
+
+    function applyExpandedState(isOpen) {
+      el.slideMoreWrap.classList.toggle('is-open', isOpen);
+      el.readMoreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      el.readMoreChevron.classList.toggle('rotate-180', isOpen);
+      el.readMoreLabel.textContent = isOpen ? 'Näita vähem' : 'Loe edasi';
     }
 
     function renderSlide(animate = true) {
@@ -1037,45 +1325,83 @@
       const nextIdx = (state.currentSlide + 1) % total;
 
       el.slideCounter.textContent = `${state.currentSlide + 1} / ${total}`;
+      el.slideProgressBar.style.width = `${((state.currentSlide + 1) / total) * 100}%`;
       updateSlideDots();
 
-      // Pildi uuendamine ja varuvaate lähtestamine
-      el.slideImageFallback.classList.add('hidden');
-      el.slideImage.classList.remove('hidden');
-      el.slideImage.style.opacity = '0.35';
-      el.slideImage.alt = slide.imageAlt || slide.title;
-      el.slideImage.src = slide.imageUrl || '';
+      // 16:10 pilt või puhas vaikekate (väldime loading="lazy" + display:none lukustumist)
+      const cleanUrl = (slide.imageUrl || '').trim();
+      const loadToken = ++state.imageLoadToken;
 
-      // Pildiallkiri, autor ja allikas
-      const caption = (slide.caption || '').trim();
-      const author = (slide.photoAuthor || '').trim();
-      const source = (slide.photoSource || '').trim();
-      const creditParts = [];
-      if (author) creditParts.push(author);
-      if (source) creditParts.push(source);
-      const creditText = creditParts.join(' / ');
+      if (cleanUrl) {
+        const currentSrcAttr = el.slideMediaImg.getAttribute('src') || '';
+        const isAlreadyLoaded =
+          currentSrcAttr === cleanUrl &&
+          el.slideMediaImg.complete &&
+          el.slideMediaImg.naturalWidth > 0;
 
-      el.slideCaptionText.textContent = caption;
-      el.slideCreditWrap.innerHTML = '';
-      if (creditText) {
-        const prefix = document.createTextNode('Foto: ');
-        el.slideCreditWrap.appendChild(prefix);
-        if (slide.sourceUrl) {
-          const link = document.createElement('a');
-          link.href = slide.sourceUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.className = 'underline decoration-[#28902d]/40 hover:text-nova';
-          link.textContent = creditText;
-          el.slideCreditWrap.appendChild(link);
+        if (isAlreadyLoaded) {
+          el.slideMediaImg.alt = slide.imageAlt || slide.title;
+          showMediaImage();
         } else {
-          el.slideCreditWrap.appendChild(document.createTextNode(creditText));
+          // Hoiame <img> laadimise ajal DOM-is nähtavana (opacity-0),
+          // et brauser pildi kohe alla laeks; vaikekate püsib seni peal.
+          populateMediaPlaceholder(slide);
+          el.slideMediaPlaceholder.classList.remove('hidden');
+          el.slideMediaImg.classList.remove('hidden', 'opacity-100');
+          el.slideMediaImg.classList.add('opacity-0');
+
+          el.slideMediaImg.onload = () => {
+            if (loadToken !== state.imageLoadToken) return;
+            showMediaImage();
+            notifyParentHeight();
+          };
+          el.slideMediaImg.onerror = () => {
+            if (loadToken !== state.imageLoadToken) return;
+            showMediaPlaceholder(slide, true);
+          };
+
+          el.slideMediaImg.alt = slide.imageAlt || slide.title;
+          if (currentSrcAttr !== cleanUrl) {
+            el.slideMediaImg.src = cleanUrl;
+          }
+
+          // Kui pilt oli vahemälus juba olemas või ebaõnnestus varem sama URL-iga
+          if (el.slideMediaImg.complete) {
+            if (el.slideMediaImg.naturalWidth > 0) {
+              showMediaImage();
+            } else if (currentSrcAttr === cleanUrl) {
+              showMediaPlaceholder(slide, true);
+            }
+          }
+        }
+      } else {
+        el.slideMediaImg.onerror = null;
+        el.slideMediaImg.onload = null;
+        el.slideMediaImg.removeAttribute('src');
+        showMediaPlaceholder(slide, true);
+      }
+
+      // Pildiallkiri, autor ja allikas (peidetakse, kui kõik väljad on tühjad)
+      const caption = (slide.imageCaption || '').trim();
+      const author = (slide.imageAuthor || '').trim();
+      const source = (slide.imageSource || '').trim();
+      const sourceUrl = (slide.imageSourceUrl || '').trim();
+
+      const creditParts = [];
+      if (author) creditParts.push(escapeHtml(author));
+      if (source) {
+        if (sourceUrl) {
+          creditParts.push(`<a class="inline-story-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source)}</a>`);
+        } else {
+          creditParts.push(escapeHtml(source));
         }
       }
+      const creditText = creditParts.length ? `Foto: ${creditParts.join(' / ')}` : '';
+
+      el.slideCaptionText.textContent = caption;
+      el.slideCreditText.innerHTML = creditText;
       el.slideCaptionBar.classList.toggle('hidden', !caption && !creditText);
 
-      // Pealkiri, teemasilt ja lugemisaeg
-      el.slideTag.textContent = slide.tag;
       // Pealkiri ja teemasilt
       el.slideTag.textContent = slide.tag;
       el.slideTitle.textContent = `${slide.id}. ${slide.title}`;
@@ -1095,31 +1421,19 @@
       el.footerPrevTitle.textContent = `${SLIDES[prevIdx].id}. ${SLIDES[prevIdx].title}`;
       el.footerNextTitle.textContent = `${SLIDES[nextIdx].id}. ${SLIDES[nextIdx].title}`;
 
-      // Kerime animatsiooni uuesti käima
-    function applyExpandedState(isOpen) {
-      el.slideMoreWrap.classList.toggle('is-open', isOpen);
-      el.readMoreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      el.readMoreChevron.classList.toggle('rotate-180', isOpen);
-      el.readMoreLabel.textContent = isOpen ? 'Näita vähem' : 'Loe edasi';
-    }
+      // Taaskäivitame tekstiosa sujuva sisenemise animatsiooni
+      if (animate) {
+        el.slideBody.classList.remove('animate-fade-slide');
+        void el.slideBody.offsetWidth;
+        el.slideBody.classList.add('animate-fade-slide');
+      }
 
       setTimeout(notifyParentHeight, 360);
     }
 
-    function applyExpandedState(isOpen, extraCount) {
-      el.slideMoreWrap.classList.toggle('is-open', isOpen);
-      el.readMoreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      el.readMoreChevron.classList.toggle('rotate-180', isOpen);
-      if (isOpen) {
-        el.readMoreLabel.textContent = 'Näita vähem';
-      } else {
-        const suffix = extraCount === 1 ? 'veel 1 lõik' : `veel ${extraCount} lõiku`;
-        el.readMoreLabel.textContent = extraCount > 0 ? `Loe edasi (${suffix})` : 'Loe edasi';
-      }
-    }
-
     function goToSlide(index, shouldScrollTop = false) {
       const total = SLIDES.length;
+      closeGlossary(false);
       state.currentSlide = (index + total) % total;
       state.slideExpanded = false; // Uuel slaidil näitame algul 2 lõiku
       renderSlide(true);
@@ -1131,259 +1445,444 @@
       }
     }
 
-    // Pildi laadimise ja vea käsitlejad
-    el.slideImage.addEventListener('load', () => {
-      el.slideImage.style.opacity = '1';
-      el.slideImageFallback.classList.add('hidden');
-      el.slideImage.classList.remove('hidden');
-    });
+    /* =====================================================================
+       === MATEMAATIKAMÕISTETE HÜPIKAKNA LOOGIKA ===
+       ===================================================================== */
+    function positionGlossaryPopover(triggerBtn) {
+      if (!triggerBtn || !state.activeGlossaryKey) return;
+      const pop = el.glossaryPopover;
+      const stageRect = el.slideStage.getBoundingClientRect();
+      const btnRect = triggerBtn.getBoundingClientRect();
 
-    el.slideImage.addEventListener('error', () => {
-      el.slideImage.classList.add('hidden');
-      el.slideImageFallback.classList.remove('hidden');
-    });
+      // Mõõdame hüpikakna tegelikud mõõtmed enne lõplikku paigutust
+      pop.style.visibility = 'hidden';
+      pop.hidden = false;
 
-    // Slaidi nuppude sündmused
-    document.getElementById('prevSlideBtn').addEventListener('click', () => goToSlide(state.currentSlide - 1));
-    document.getElementById('nextSlideBtn').addEventListener('click', () => goToSlide(state.currentSlide + 1));
-    document.getElementById('imgPrevBtn').addEventListener('click', () => goToSlide(state.currentSlide - 1));
-    document.getElementById('imgNextBtn').addEventListener('click', () => goToSlide(state.currentSlide + 1));
-    document.getElementById('footerPrevBtn').addEventListener('click', () => goToSlide(state.currentSlide - 1, true));
-    document.getElementById('footerNextBtn').addEventListener('click', () => goToSlide(state.currentSlide + 1, true));
+      const stageWidth = stageRect.width;
+      const stageHeight = stageRect.height;
+      const popWidth = pop.offsetWidth;
+      const popHeight = pop.offsetHeight;
+      const margin = 12;
+      const gap = 10;
 
-    // "Loe edasi" nupp
-    el.readMoreBtn.addEventListener('click', () => {
-      state.slideExpanded = !state.slideExpanded;
-      applyExpandedState(state.slideExpanded);
-      setTimeout(notifyParentHeight, 380);
-    });
+      const btnCenterX = (btnRect.left - stageRect.left) + (btnRect.width / 2);
+      const btnTop = btnRect.top - stageRect.top;
+      const btnBottom = btnRect.bottom - stageRect.top;
 
-    // Puutega viipamine esimese osa pildialal (mobiilisõbralik)
-    let touchStartX = 0;
-    let touchStartY = 0;
-    const imageBox = el.slideImage.parentElement;
-    imageBox.addEventListener('touchstart', (e) => {
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        touchStartX = e.changedTouches[0].clientX;
-        touchStartY = e.changedTouches[0].clientY;
+      // Horisontaalne asend (püsib alati #slideStage piirides)
+      let left = btnCenterX - (popWidth / 2);
+      left = Math.max(margin, Math.min(left, stageWidth - popWidth - margin));
+
+      // Vertikaalne asend: avame sinna, kuhu mahub paremini
+      const spaceBelow = stageHeight - btnBottom - margin;
+      const spaceAbove = btnTop - margin;
+      let placeAbove = false;
+      let top = btnBottom + gap;
+
+      if (spaceBelow < popHeight + gap && spaceAbove >= spaceBelow) {
+        placeAbove = true;
+        top = btnTop - popHeight - gap;
       }
-    }, { passive: true });
-    imageBox.addEventListener('touchend', (e) => {
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          goToSlide(dx < 0 ? state.currentSlide + 1 : state.currentSlide - 1);
-        }
+
+      top = Math.max(margin, Math.min(top, stageHeight - popHeight - margin));
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.dataset.placement = placeAbove ? 'top' : 'bottom';
+
+      // Nooleotsa horisontaalne joondus klõpsatud küsimärgi keskme kohale
+      const caretX = Math.max(18, Math.min(btnCenterX - left, popWidth - 18));
+      el.glossaryCaret.style.left = `${Math.round(caretX)}px`;
+
+      pop.style.visibility = 'visible';
+    }
+
+    function openGlossary(termKey, triggerBtn, resetSub = true) {
+      const entry = MATH_GLOSSARY[termKey];
+      if (!entry || !triggerBtn) return;
+
+      // Lähtestame eelmise aktiivse küsimärgi oleku
+      if (state.activeGlossaryBtn && state.activeGlossaryBtn !== triggerBtn) {
+        state.activeGlossaryBtn.setAttribute('aria-expanded', 'false');
       }
-    }, { passive: true });
+
+      state.activeGlossaryKey = termKey;
+      state.activeGlossaryBtn = triggerBtn;
+      triggerBtn.setAttribute('aria-expanded', 'true');
+
+      if (resetSub) {
+        state.glossarySubOpen = false;
+        el.glossarySubBox.classList.add('hidden');
+      }
+
+      const idx = MATH_GLOSSARY_ORDER.indexOf(termKey);
+      el.glossaryCounter.textContent = `${idx + 1} / ${MATH_GLOSSARY_ORDER.length}`;
+      el.glossaryPopoverTitle.textContent = entry.title;
+      el.glossaryPopoverBody.innerHTML = entry.bodyHtml;
+
+      positionGlossaryPopover(triggerBtn);
+
+      el.glossaryPopover.classList.remove('animate-pop');
+      void el.glossaryPopover.offsetWidth;
+      el.glossaryPopover.classList.add('animate-pop');
+    }
+
+    function closeGlossary(restoreFocus = false) {
+      const prevBtn = state.activeGlossaryBtn;
+      if (prevBtn) {
+        prevBtn.setAttribute('aria-expanded', 'false');
+      }
+      state.activeGlossaryKey = null;
+      state.activeGlossaryBtn = null;
+      state.glossarySubOpen = false;
+      el.glossarySubBox.classList.add('hidden');
+      el.glossaryPopover.hidden = true;
+      el.glossaryPopover.style.visibility = '';
+      if (restoreFocus && prevBtn && document.body.contains(prevBtn)) {
+        prevBtn.focus();
+      }
+    }
+
+    function stepGlossary(delta) {
+      if (!state.activeGlossaryKey || !state.activeGlossaryBtn) return;
+      const len = MATH_GLOSSARY_ORDER.length;
+      const curr = MATH_GLOSSARY_ORDER.indexOf(state.activeGlossaryKey);
+      const nextKey = MATH_GLOSSARY_ORDER[(curr + delta + len) % len];
+      openGlossary(nextKey, state.activeGlossaryBtn, true);
+    }
 
     /* =====================================================================
-       === OSA 2: PARIMATE PALADE PANEELID JA EDETABELID ===
+       === OSA 2: EDETABELIPANEELIDE KUVAMINE JA VAHETAMINE ===
        ===================================================================== */
-    function renderPanel(animate = true) {
-      const panel = PANELS[state.currentPanel];
-      const otherPanel = PANELS[(state.currentPanel + 1) % PANELS.length];
+    function setTabStyle(btn, active) {
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) {
+        btn.className = 'px-2.5 py-2 rounded-lg text-[12px] sm:text-[13px] font-bold leading-tight transition-all cursor-pointer bg-nova text-white shadow-sm';
+      } else {
+        btn.className = 'px-2.5 py-2 rounded-lg text-[12px] sm:text-[13px] font-bold leading-tight transition-all cursor-pointer text-ink hover:bg-nova-light hover:text-nova-deep';
+      }
+    }
 
-      // Sakipealkirjade aktiivse oleku värskendamine
-      [el.tabPopimad, el.tabMagnetid].forEach((tab, idx) => {
-        const active = idx === state.currentPanel;
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        const sub = tab.querySelector('span:last-child');
-        if (active) {
-          tab.className = 'px-2 sm:px-3 py-2 rounded-lg text-center transition-all cursor-pointer bg-nova text-white shadow-sm';
-          if (sub) sub.className = 'block text-[10.5px] sm:text-[11px] opacity-90 leading-tight mt-0.5';
-        } else {
-          tab.className = 'px-2 sm:px-3 py-2 rounded-lg text-center transition-all cursor-pointer text-ink hover:bg-white/75';
-          if (sub) sub.className = 'block text-[10.5px] sm:text-[11px] text-ink-muted leading-tight mt-0.5';
-        }
-      });
+    function renderRankingPanel(animate = true) {
+      const panel = RANKING_PANELS[state.currentPanel];
+      const isPopimad = state.currentPanel === 0;
 
-      // Paneeli infoväli
-      el.panelIconWrap.innerHTML = panel.iconSvg;
-      el.panelTitle.textContent = panel.title;
-      el.panelSubtitle.textContent = panel.subtitle;
-      el.panelBadge.textContent = panel.badge;
+      setTabStyle(el.tabPopimad, isPopimad);
+      setTabStyle(el.tabMagnetid, !isPopimad);
 
-      // Edetabeli read (vaikimisi 10, laiendatult 20)
-      const visibleItems = state.panelShowAll ? panel.items : panel.items.slice(0, 10);
-      el.rankingList.innerHTML = '';
+      el.rankingPanelTitle.textContent = panel.title;
+      el.rankingPanelSubtitle.textContent = panel.subtitle;
+      el.panelCounter.textContent = `Paneel ${state.currentPanel + 1} / ${RANKING_PANELS.length}`;
+      el.bottomSwitchPanelLabel.textContent = panel.switchLabel;
 
-      visibleItems.forEach((item) => {
-        const li = document.createElement('li');
+      const visibleCount = state.panelShowAll ? panel.items.length : 10;
+      const itemsToShow = panel.items.slice(0, visibleCount);
+
+      el.rankingList.innerHTML = itemsToShow.map((item) => {
         const isTop3 = item.rank <= 3;
-        li.className = `px-4 sm:px-6 py-4 flex items-start gap-3.5 sm:gap-4 transition-colors ${isTop3 ? 'bg-nova-mist/35 hover:bg-nova-mist/70' : 'hover:bg-[#f7faf7]'}`;
-
-        const rankBadgeClass = isTop3
+        const badgeClasses = isTop3
           ? 'bg-nova text-white border-nova shadow-sm'
-          : 'bg-[#f1f6f1] text-nova-deep border-[#d5e3d6]';
-
-        const rankStr = String(item.rank).padStart(2, '0');
-        li.innerHTML = `
-          <span class="w-8 h-8 rounded-lg border font-condensed font-extrabold text-[15px] tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${rankBadgeClass}" aria-label="${item.rank}. koht">
-            ${rankStr}
-          </span>
-          <div class="min-w-0 flex-1">
-            <h4 class="font-condensed font-bold text-[18px] sm:text-[19px] leading-[1.24] text-ink mb-1.5">
-              <a
-                href="${item.url}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="group inline text-ink hover:text-nova transition-colors"
-              ><span>${item.title}</span><svg class="inline-block w-3.5 h-3.5 ml-1 -mt-0.5 text-nova/70 group-hover:text-nova group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
-            </h4>
-            <p class="text-[14.5px] leading-[1.6] text-ink-body">${item.bodyHtml}</p>
-          </div>
+          : 'bg-nova-light text-nova-deep border-nova-border';
+        return `
+          <li class="py-4 first:pt-2 last:pb-2 flex items-start gap-3 sm:gap-3.5">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border ${badgeClasses} font-condensed font-extrabold text-[17px] sm:text-[18px] tabular-nums flex items-center justify-center shrink-0 mt-0.5">
+              ${item.rank}
+            </span>
+            <div class="min-w-0 flex-1">
+              <h4 class="font-condensed font-bold text-[17.5px] sm:text-[19px] leading-snug text-ink mb-1">
+                <a
+                  href="${escapeHtml(item.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-nova underline-offset-2 hover:underline decoration-nova/60 transition-colors"
+                >${escapeHtml(item.title)}</a>
+              </h4>
+              <p class="text-[14px] sm:text-[14.5px] leading-[1.58] text-ink-body">
+                ${item.bodyHtml}
+              </p>
+            </div>
+          </li>
         `;
-        el.rankingList.appendChild(li);
-      });
+      }).join('');
 
-      // Nupp ülejäänud 10 loo avamiseks / sulgemiseks
-      el.toggleMoreStoriesBtn.setAttribute('aria-expanded', state.panelShowAll ? 'true' : 'false');
-      el.toggleMoreStoriesChevron.classList.toggle('rotate-180', state.panelShowAll);
-      el.toggleMoreStoriesLabel.textContent = state.panelShowAll
+      el.rankingToggleBtn.setAttribute('aria-expanded', state.panelShowAll ? 'true' : 'false');
+      el.rankingToggleChevron.classList.toggle('rotate-180', state.panelShowAll);
+      el.rankingToggleLabel.textContent = state.panelShowAll
         ? 'Näita ainult esikümmet (1–10)'
         : 'Näita ülejäänud 10 lugu (11–20)';
 
-      // Alumine paneelivahetuse nupp
-      el.bottomSwitchPanelLabel.textContent = `Vaata: ${otherPanel.title}`;
-
       if (animate) {
-        el.panelContent.classList.remove('animate-fade-slide');
-        void el.panelContent.offsetWidth;
-        el.panelContent.classList.add('animate-fade-slide');
+        el.rankingStage.classList.remove('animate-fade-slide');
+        void el.rankingStage.offsetWidth;
+        el.rankingStage.classList.add('animate-fade-slide');
       }
 
-      setTimeout(notifyParentHeight, 120);
+      setTimeout(notifyParentHeight, 100);
     }
 
-    function switchPanel(targetIndex, scrollToTop = false) {
-      const next = (targetIndex + PANELS.length) % PANELS.length;
-      if (next === state.currentPanel && !scrollToTop) return;
-      state.currentPanel = next;
-      renderPanel(true);
-      if (scrollToTop) {
-        const sec = document.getElementById('parimad');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function switchPanel(nextIndex, shouldScrollTop = false) {
+      const total = RANKING_PANELS.length;
+      state.currentPanel = (nextIndex + total) % total;
+      state.panelShowAll = false; // Uuel paneelil kuvame algul kohad 1–10
+      renderRankingPanel(true);
+      if (shouldScrollTop) {
+        const section = document.getElementById('parimad');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
     }
-
-    document.getElementById('panelPrevBtn').addEventListener('click', () => switchPanel(state.currentPanel - 1));
-    document.getElementById('panelNextBtn').addEventListener('click', () => switchPanel(state.currentPanel + 1));
-    el.tabPopimad.addEventListener('click', () => switchPanel(0));
-    el.tabMagnetid.addEventListener('click', () => switchPanel(1));
-    el.bottomSwitchPanelBtn.addEventListener('click', () => switchPanel(state.currentPanel + 1, true));
-
-    el.toggleMoreStoriesBtn.addEventListener('click', () => {
-      state.panelShowAll = !state.panelShowAll;
-      renderPanel(false);
-    });
 
     /* =====================================================================
-       === TÄISEKRAAN (NATIVE API + TURVALINE CSS VARUVARIANT IFRAME'IS) ===
+       === TÄISEKRAANIVAADE (NATIIVNE API + CSS VARUVARIANT) ===
        ===================================================================== */
-    function isNativeFullscreen() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement
-      );
+    function isFullscreenActive() {
+      return Boolean(document.fullscreenElement || state.pseudoFullscreen);
     }
 
     function syncFullscreenUI() {
-      const active = isNativeFullscreen() || state.pseudoFullscreen;
-      document.body.classList.toggle('is-expanded', active);
-      document.body.classList.toggle('is-pseudo-fullscreen', state.pseudoFullscreen && !isNativeFullscreen());
-      el.fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      el.fullscreenBtn.setAttribute('aria-label', active ? 'Välju täisekraanist' : 'Ava täisekraanil');
+      const active = isFullscreenActive();
+      el.appShell.classList.toggle('is-fullscreen', state.pseudoFullscreen);
       el.fsIconExpand.classList.toggle('hidden', active);
       el.fsIconCollapse.classList.toggle('hidden', !active);
       el.fsBtnLabel.textContent = active ? 'Välju' : 'Täisekraan';
-      setTimeout(notifyParentHeight, 260);
+      setTimeout(() => {
+        if (state.activeGlossaryBtn && !el.glossaryPopover.hidden) {
+          positionGlossaryPopover(state.activeGlossaryBtn);
+        }
+        notifyParentHeight();
+      }, 260);
     }
 
-    async function toggleFullscreen() {
-      const active = isNativeFullscreen() || state.pseudoFullscreen;
-      if (active) {
-        if (isNativeFullscreen()) {
-          try {
-            if (document.exitFullscreen) {
-              await document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-              document.webkitExitFullscreen();
-            }
-          } catch (err) {
-            // Kui natiivne väljumine ebaõnnestub, langeme CSS varuolekule
-          }
-        }
-        state.pseudoFullscreen = false;
-        syncFullscreenUI();
-        return;
-      }
-
-      // Eelistame natiivset Fullscreen API-t, kuid iframe piirangu korral aktiveerime CSS täisekraani
-      const docEl = document.documentElement;
-      const canNative = Boolean(
-        document.fullscreenEnabled && (docEl.requestFullscreen || docEl.webkitRequestFullscreen)
-      );
-
-      if (canNative) {
-        try {
-          if (docEl.requestFullscreen) {
-            await docEl.requestFullscreen();
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
-          }
+    function toggleFullscreen() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {
           state.pseudoFullscreen = false;
           syncFullscreenUI();
-          return;
-        } catch (err) {
-          // Kasutame turvaliselt CSS varuvarianti
-        }
+        });
+        return;
       }
-
-      state.pseudoFullscreen = true;
-      syncFullscreenUI();
-    }
-
-    el.fullscreenBtn.addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', syncFullscreenUI);
-    document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-
-    // Klaviatuuri tugi: Esc sulgeb CSS täisekraani; vasak/parem nool vahetab slaide
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-      if (e.key === 'Escape' && state.pseudoFullscreen) {
+      if (state.pseudoFullscreen) {
         state.pseudoFullscreen = false;
         syncFullscreenUI();
         return;
       }
-
-      if (e.key === 'ArrowLeft') {
-        goToSlide(state.currentSlide - 1);
-      } else if (e.key === 'ArrowRight') {
-        goToSlide(state.currentSlide + 1);
+      const target = el.appShell;
+      if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {
+          // Kui iframe keelab natiivse täisekraani, kasutame CSS täisekraani
+          state.pseudoFullscreen = true;
+          syncFullscreenUI();
+        });
+      } else {
+        state.pseudoFullscreen = true;
+        syncFullscreenUI();
       }
-    });
+    }
 
-    // Akna suuruse muutumisel teavitame iframe'i vanemat kõrgusest
-    window.addEventListener('resize', () => {
-      setTimeout(notifyParentHeight, 150);
-    });
+    /* =====================================================================
+       === PUUTESÜNDMUSED (VIIPAMINE) JA SÜNDMUSKUULAJAD ===
+       ===================================================================== */
+    function attachSwipe(element, onLeft, onRight, ignoreSelector = '') {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      element.addEventListener('touchstart', (e) => {
+        if (ignoreSelector && e.target.closest(ignoreSelector)) {
+          tracking = false;
+          return;
+        }
+        if (e.touches.length === 1) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+        }
+      }, { passive: true });
+
+      element.addEventListener('touchend', (e) => {
+        if (!tracking || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        // Käivitame ainult selge horisontaalse viipe puhul
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) onLeft();
+          else onRight();
+        }
+      }, { passive: true });
+    }
+
+    function bindEvents() {
+      // Slaidide nooled
+      el.slidePrevTopBtn.addEventListener('click', () => goToSlide(state.currentSlide - 1));
+      el.slideNextTopBtn.addEventListener('click', () => goToSlide(state.currentSlide + 1));
+      el.footerPrevBtn.addEventListener('click', () => goToSlide(state.currentSlide - 1, true));
+      el.footerNextBtn.addEventListener('click', () => goToSlide(state.currentSlide + 1, true));
+
+      document.querySelectorAll('[data-slide-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const step = Number(btn.getAttribute('data-slide-step')) || 0;
+          goToSlide(state.currentSlide + step);
+        });
+      });
+
+      // Numbrinupud 1–7
+      el.slideNumberDots.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-slide-idx]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-slide-idx'));
+        if (!Number.isNaN(idx)) goToSlide(idx);
+      });
+
+      // "Loe edasi" nupp
+      el.readMoreBtn.addEventListener('click', () => {
+        state.slideExpanded = !state.slideExpanded;
+        if (!state.slideExpanded && state.activeGlossaryBtn && el.slideMoreWrap.contains(state.activeGlossaryBtn)) {
+          closeGlossary(false);
+        }
+        applyExpandedState(state.slideExpanded);
+        if (state.activeGlossaryBtn && !el.glossaryPopover.hidden) {
+          setTimeout(() => positionGlossaryPopover(state.activeGlossaryBtn), 360);
+        }
+        setTimeout(notifyParentHeight, 380);
+      });
+
+      // Matemaatikamõistete küsimärginupud
+      el.slideBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.glossary-trigger');
+        if (!btn) return;
+        e.stopPropagation();
+        const termKey = btn.dataset.term;
+        if (state.activeGlossaryBtn === btn && !el.glossaryPopover.hidden) {
+          closeGlossary(false);
+          return;
+        }
+        openGlossary(termKey, btn, true);
+      });
+
+      // Lisaselgituse (nt P vs. NP) avamine hüpikakna sees
+      el.glossaryPopover.addEventListener('click', (e) => {
+        const subBtn = e.target.closest('.glossary-sub-trigger');
+        if (!subBtn) return;
+        e.stopPropagation();
+        const subKey = subBtn.dataset.subTerm;
+        const subEntry = MATH_GLOSSARY[subKey];
+        if (!subEntry) return;
+
+        state.glossarySubOpen = !state.glossarySubOpen;
+        subBtn.setAttribute('aria-expanded', state.glossarySubOpen ? 'true' : 'false');
+        el.glossarySubTitle.textContent = subEntry.title;
+        el.glossarySubBody.innerHTML = subEntry.bodyHtml;
+        el.glossarySubBox.classList.toggle('hidden', !state.glossarySubOpen);
+
+        positionGlossaryPopover(state.activeGlossaryBtn);
+      });
+
+      el.glossaryCloseBtn.addEventListener('click', () => closeGlossary(true));
+      el.glossaryPrevBtn.addEventListener('click', () => stepGlossary(-1));
+      el.glossaryNextBtn.addEventListener('click', () => stepGlossary(1));
+
+      // Väljaspool hüpikakent klõpsamine sulgeb selgituse
+      document.addEventListener('click', (e) => {
+        if (el.glossaryPopover.hidden) return;
+        if (!el.glossaryPopover.contains(e.target) && !e.target.closest('.glossary-trigger')) {
+          closeGlossary(false);
+        }
+      });
+
+      // Paneelide vahetus (nooltega, sakkidega ja alumise nupuga)
+      el.panelPrevBtn.addEventListener('click', () => switchPanel(state.currentPanel - 1));
+      el.panelNextBtn.addEventListener('click', () => switchPanel(state.currentPanel + 1));
+      el.tabPopimad.addEventListener('click', () => switchPanel(0));
+      el.tabMagnetid.addEventListener('click', () => switchPanel(1));
+      el.bottomSwitchPanelBtn.addEventListener('click', () => switchPanel(state.currentPanel + 1, true));
+
+      // "Näita ülejäänud 10 lugu" nupp
+      el.rankingToggleBtn.addEventListener('click', () => {
+        state.panelShowAll = !state.panelShowAll;
+        renderRankingPanel(false);
+      });
+
+      // Täisekraaninupp ja sündmus
+      el.fullscreenBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+
+      // Klaviatuuri tugi
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        if (e.key === 'Escape') {
+          if (!el.glossaryPopover.hidden) {
+            closeGlossary(true);
+            return;
+          }
+          if (state.pseudoFullscreen) {
+            state.pseudoFullscreen = false;
+            syncFullscreenUI();
+            return;
+          }
+        }
+
+        if (e.key === 'ArrowLeft') {
+          if (!el.glossaryPopover.hidden) {
+            stepGlossary(-1);
+          } else {
+            goToSlide(state.currentSlide - 1);
+          }
+        } else if (e.key === 'ArrowRight') {
+          if (!el.glossaryPopover.hidden) {
+            stepGlossary(1);
+          } else {
+            goToSlide(state.currentSlide + 1);
+          }
+        }
+      });
+
+      // Viipamine telefonis
+      attachSwipe(
+        el.slideStage,
+        () => goToSlide(state.currentSlide + 1),
+        () => goToSlide(state.currentSlide - 1),
+        '.glossary-popover, .glossary-trigger, button, a'
+      );
+      attachSwipe(
+        el.rankingStage,
+        () => switchPanel(state.currentPanel + 1),
+        () => switchPanel(state.currentPanel - 1),
+        'a, button'
+      );
+
+      // Akna suuruse muutumisel paigutame selgituse ümber ja uuendame iframe'i kõrgust
+      window.addEventListener('resize', () => {
+        if (state.activeGlossaryBtn && !el.glossaryPopover.hidden) {
+          positionGlossaryPopover(state.activeGlossaryBtn);
+        }
+        setTimeout(notifyParentHeight, 150);
+      });
+    }
 
     /* =====================================================================
        === KÄIVITAMINE ===
        ===================================================================== */
-    window.addEventListener('load', () => {
-      buildSlideDots();
-      renderSlide(false);
-      renderPanel(false);
-      syncFullscreenUI();
-      setTimeout(notifyParentHeight, 400);
-    });
+    function initGallery() {
+      try {
+        bindEvents();
+        buildSlideDots();
+        renderSlide(false);
+        renderRankingPanel(false);
+        notifyParentHeight();
+      } catch (err) {
+        console.error('Galerii käivitamisel tekkis viga:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGallery);
+    } else {
+      initGallery();
+    }
   </script>
 </body>
 </html>

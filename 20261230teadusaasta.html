@@ -640,18 +640,13 @@
 
           <!-- Aktiivse paneeli päis ja edetabeli read -->
           <div id="rankingStage" class="p-4 sm:p-5">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-3 border-b border-[#e7efe7]">
-              <div>
-                <h3 id="rankingPanelTitle" class="font-condensed font-extrabold text-[22px] sm:text-[24px] leading-tight text-ink">
-                  Popimad lood
-                </h3>
-                <p id="rankingPanelSubtitle" class="text-[13px] text-ink-muted mt-0.5">
-                  Lugejate enim klõpsatud lood 2026. aastal (kohad 1–20)
-                </p>
-              </div>
-              <span id="panelCounter" class="text-[12px] font-bold text-nova-deep bg-nova-light border border-nova-border px-2.5 py-0.5 rounded-lg tabular-nums">
-                Paneel 1 / 2
-              </span>
+            <div class="pb-3 mb-3 border-b border-[#e7efe7]">
+              <h3 id="rankingPanelTitle" class="font-condensed font-extrabold text-[22px] sm:text-[24px] leading-tight text-ink">
+                Popimad lood
+              </h3>
+              <p id="rankingPanelSubtitle" class="text-[13px] text-ink-muted mt-0.5">
+                Lugejate enim klõpsatud lood 2026. aastal (kohad 1–20)
+              </p>
             </div>
 
             <!-- Edetabeli nimekiri -->
@@ -1030,7 +1025,7 @@
       {
         key: "magnetid",
         title: "Suurimad tähelepanumagnetid",
-        subtitle: "Kulutatud minutite edetabel – suurimad ajaröövlid (kohad 1–20)",
+        subtitle: "Kulutatud minutite edetabel – süvalugemise lemmikud (kohad 1–20)",
         switchLabel: "Vaata popimaid lugusid",
         items: [
           {
@@ -1224,7 +1219,6 @@
       rankingStage: document.getElementById('rankingStage'),
       rankingPanelTitle: document.getElementById('rankingPanelTitle'),
       rankingPanelSubtitle: document.getElementById('rankingPanelSubtitle'),
-      panelCounter: document.getElementById('panelCounter'),
       rankingList: document.getElementById('rankingList'),
       rankingToggleBtn: document.getElementById('rankingToggleBtn'),
       rankingToggleLabel: document.getElementById('rankingToggleLabel'),
@@ -1573,7 +1567,6 @@
 
       el.rankingPanelTitle.textContent = panel.title;
       el.rankingPanelSubtitle.textContent = panel.subtitle;
-      el.panelCounter.textContent = `Paneel ${state.currentPanel + 1} / ${RANKING_PANELS.length}`;
       el.bottomSwitchPanelLabel.textContent = panel.switchLabel;
 
       const visibleCount = state.panelShowAll ? panel.items.length : 10;

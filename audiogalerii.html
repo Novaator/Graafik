@@ -543,6 +543,39 @@
       color: var(--bg);
       border-bottom: 1px solid var(--rule-strong);
     }
+
+    /* Inline-paneeli päise- ja jaluseriba: kogu riba toimib sulgemisalana */
+    .inline-panel-bar {
+      background-color: var(--bg);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 160ms ease;
+    }
+    .inline-panel-bar:hover:not(:has(.inline-nav-btn:hover)) {
+      background-color: var(--bg-subtle);
+    }
+    .inline-panel-bar:hover:not(:has(.inline-nav-btn:hover)) .inline-close-btn {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .inline-panel-bar:hover:not(:has(.inline-nav-btn:hover)) .inline-close-hint {
+      opacity: 1;
+    }
+    .inline-nav-btn,
+    .inline-close-btn {
+      background-color: var(--bg-elevated);
+      color: var(--ink);
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .inline-nav-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .inline-close-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -584,7 +617,7 @@
           <span id="fs-label" class="hidden sm:inline">Täisekraan</span>
         </button>
         <button type="button" id="btn-theme-toggle" class="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] rule-all transition hover:opacity-80" style="color: var(--ink-muted);" aria-label="Vaheta värviskeemi">
-          Öö
+          Öövaade
         </button>
       </nav>
     </div>
@@ -634,10 +667,7 @@
       <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-9 rule-b">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
           <div class="lg:col-span-7">
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">
-              Interaktiivne audiogalerii · Novaator
-            </p>
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.75rem] leading-[0.95] mt-2">
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.75rem] leading-[0.95]">
               Teadlased <em class="italic">muusikas</em>
             </h1>
             <p class="font-serif text-[15.5px] sm:text-[16.5px] leading-[1.52] mt-3 max-w-[60ch]" style="color: var(--ink-muted);">
@@ -692,13 +722,10 @@
         </table>
       </section>
 
-      <!-- Ankeedivastuste ristvaade (5 teadlasmuusikut) -->
+      <!-- Ankeedivastuste ristvaade (6 teadlasmuusikut) -->
       <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 rule-b">
         <div class="mb-7">
-          <p class="font-mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--accent);">
-            Otseallikad · Teadlasmuusikute ankeet
-          </p>
-          <h2 class="font-display text-3xl sm:text-4xl leading-none mt-2">
+          <h2 class="font-display text-3xl sm:text-4xl leading-none">
             Ankeedi võtmevastused
           </h2>
           <p class="font-serif text-[15.5px] leading-relaxed mt-2 max-w-2xl" style="color: var(--ink-muted);">
@@ -756,7 +783,7 @@
        ========================================================================= -->
   <footer class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">
     <span>Atlas · ERR Novaator · Teadlased muusikas</span>
-    <span>Toimetaja: Johannes Peetsalu · Vihjed: <a href="mailto:teadus@err.ee" class="underline hover:opacity-80" style="color: var(--ink-muted);">teadus@err.ee</a></span>
+    <span>Toimetaja: Johannes Peetsalu · Graafika: JJ Oidermaa · Vihjed: <a href="mailto:teadus@err.ee" class="underline hover:opacity-80" style="color: var(--ink-muted);">teadus@err.ee</a></span>
   </footer>
 
   <!-- =========================================================================
@@ -2322,9 +2349,7 @@
               </p>
               <div class="flex items-baseline justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--ink-faint);">
                 <span class="truncate">${ex.catalogNo} · ${escapeHtml(ex.field)}</span>
-                <span class="shrink-0">
-                  ${ex.questionnaire ? `<span style="color: var(--accent);">Ankeet · </span>` : ''}${ex.region === 'ee' ? 'EE' : 'INT'}
-                </span>
+                <span class="shrink-0">${ex.region === 'ee' ? 'EE' : 'INT'}</span>
               </div>
               <h3 class="font-display text-[1.95rem] leading-[1.03] mt-1.5">${escapeHtml(ex.name)}</h3>
               <p class="font-mono text-[10px] uppercase tracking-[0.1em] mt-1 truncate" style="color: var(--ink-muted);">
@@ -2367,7 +2392,7 @@
               </div>
             </td>
             <td class="py-3.5 px-3">
-              <p class="font-display text-[1.45rem] leading-none">${escapeHtml(ex.name)}${ex.questionnaire ? ` <span class="font-mono text-[8.5px] uppercase tracking-[0.12em] align-middle ml-1" style="color: var(--accent);">Ankeet</span>` : ''}</p>
+              <p class="font-display text-[1.45rem] leading-none">${escapeHtml(ex.name)}</p>
               <p class="font-mono text-[9.5px] mt-1" style="color: var(--ink-muted);">${escapeHtml(ex.band)} — „${escapeHtml(ex.track)}“</p>
             </td>
             <td class="py-3.5 px-3 font-serif text-[14px]" style="color: var(--ink-muted);">${escapeHtml(ex.field)}</td>
@@ -2753,9 +2778,6 @@
     }
 
     function buildVideoPosterHtml(ex, isInline) {
-      const clickAttr = isInline
-        ? `onclick="toggleInlineVideo('${ex.id}')"`
-        : `onclick="AudioEngine.playExhibit('${ex.id}')"`;
       return `
         <img src="https://i.ytimg.com/vi/${encodeURIComponent(ex.youtubeId)}/hqdefault.jpg"
              alt="${escapeHtml(ex.videoLabel || ex.track)}"
@@ -3037,22 +3059,31 @@
 
     function buildInlineShellHtml(ex, contentHtml) {
       return `
-        <div class="px-5 sm:px-7 py-3.5 flex items-center justify-between gap-3 rule-b" style="background-color: var(--bg);">
-          <span class="font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">
-            ${ex.catalogNo} / ${String(EXHIBITS.length).padStart(2, '0')} · ${escapeHtml(ex.name)}
-          </span>
-          <div class="flex items-center gap-1.5 font-mono text-[10px]">
-            <button type="button" onclick="stepActiveExhibit(-1)" class="px-2.5 py-1 rule-all hover:opacity-80" aria-label="Eelmine kaart">←</button>
-            <button type="button" onclick="stepActiveExhibit(1)" class="px-2.5 py-1 rule-all hover:opacity-80" aria-label="Järgmine kaart">→</button>
-            <button type="button" onclick="closeInlinePanel()" class="px-2.5 py-1 rule-all hover:opacity-80 ml-1" aria-label="Sulge paneel">Sulge ✕</button>
+        <div class="inline-panel-bar px-5 sm:px-7 py-3.5 flex items-center justify-between gap-3 rule-b"
+             onclick="closeInlinePanel()"
+             title="Klõpsa paneeli sulgemiseks">
+          <div class="flex items-center gap-2.5 min-w-0 font-mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--ink-faint);">
+            <span class="truncate">${ex.catalogNo} / ${String(EXHIBITS.length).padStart(2, '0')} · ${escapeHtml(ex.name)}</span>
+            <span class="inline-close-hint hidden sm:inline shrink-0 opacity-0 transition-opacity duration-150" style="color: var(--accent);">· klõpsa sulgemiseks</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-[10px] shrink-0">
+            <button type="button" onclick="event.stopPropagation(); stepActiveExhibit(-1)" class="inline-nav-btn px-3 py-1.5 rule-all" aria-label="Eelmine kaart" title="Eelmine kaart">←</button>
+            <button type="button" onclick="event.stopPropagation(); stepActiveExhibit(1)" class="inline-nav-btn px-3 py-1.5 rule-all" aria-label="Järgmine kaart" title="Järgmine kaart">→</button>
+            <button type="button" onclick="event.stopPropagation(); closeInlinePanel()" class="inline-close-btn px-3.5 py-1.5 rule-all ml-1" aria-label="Sulge paneel">Sulge ✕</button>
           </div>
         </div>
         <div class="px-5 sm:px-7 py-6">
           ${contentHtml}
         </div>
-        <div class="px-5 sm:px-7 py-3 flex items-center justify-between gap-3 rule-t font-mono text-[9.5px] uppercase tracking-[0.12em]" style="background-color: var(--bg); color: var(--ink-faint);">
-          <span>${escapeHtml(ex.band)} — „${escapeHtml(ex.track)}“</span>
-          <button type="button" onclick="closeInlinePanel()" class="px-2.5 py-1 rule-all hover:opacity-80" style="color: var(--ink);">Sulge paneel ✕</button>
+        <div class="inline-panel-bar px-5 sm:px-7 py-3.5 flex items-center justify-between gap-3 rule-t font-mono text-[9.5px] uppercase tracking-[0.12em]"
+             style="color: var(--ink-faint);"
+             onclick="closeInlinePanel()"
+             title="Klõpsa paneeli sulgemiseks">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="truncate">${escapeHtml(ex.band)} — „${escapeHtml(ex.track)}“</span>
+            <span class="inline-close-hint hidden sm:inline shrink-0 opacity-0 transition-opacity duration-150" style="color: var(--accent);">· klõpsa sulgemiseks</span>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); closeInlinePanel()" class="inline-close-btn px-3.5 py-1.5 rule-all shrink-0">Sulge paneel ✕</button>
         </div>
       `;
     }
@@ -3394,12 +3425,12 @@
       document.getElementById('hero-timeline-btn').addEventListener('click', () => switchView('timeline'));
       document.getElementById('btn-start-tour').addEventListener('click', () => startTour(0));
 
-      // Teema lüliti (Paber / Öö)
+      // Teema lüliti (Paber / Öövaade)
       document.getElementById('btn-theme-toggle').addEventListener('click', () => {
         const html = document.documentElement;
         const next = html.dataset.theme === 'dark' ? 'paper' : 'dark';
         html.dataset.theme = next;
-        document.getElementById('btn-theme-toggle').textContent = next === 'dark' ? 'Paber' : 'Öö';
+        document.getElementById('btn-theme-toggle').textContent = next === 'dark' ? 'Paber' : 'Öövaade';
       });
 
       // Täisekraani lüliti

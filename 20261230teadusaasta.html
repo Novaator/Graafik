@@ -46,12 +46,13 @@
     html {
       scroll-behavior: smooth;
       font-family: "Fira Sans", system-ui, -apple-system, sans-serif;
-      background-color: #f3f6f3;
+      background-color: transparent;
       color: #1a241b;
     }
     body {
       margin: 0;
       padding: 0;
+      background-color: transparent;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -271,13 +272,13 @@
     }
   </style>
 </head>
-<body class="bg-[#f3f6f3] text-ink">
+<body class="bg-transparent text-ink">
   <!-- Peamine 670 px rakenduse kest (toetab täisekraani) -->
-  <div id="appShell" class="app-shell p-2 sm:p-3">
+  <div id="appShell" class="app-shell p-0">
     <div class="app-inner space-y-6">
 
       <!-- ÜLEMINE PÄIS -->
-      <header class="bg-white rounded-2xl border border-[#dce6dd] shadow-sm px-4 py-4 sm:px-5 sm:py-5 flex items-center justify-between gap-3">
+      <header class="bg-white rounded-2xl border border-[#dce6dd] px-4 py-4 sm:px-5 sm:py-5 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h1 class="font-condensed font-extrabold text-[24px] sm:text-[32px] leading-[1.08] tracking-tight text-ink">
             Teadusaasta kokkuvõte 2026
@@ -346,7 +347,7 @@
         </div>
 
         <!-- Slaidikaart (overflow nähtav, et küsimärgi hüpikaken kunagi ei lõikuks) -->
-        <div id="slideStage" class="relative bg-white rounded-2xl border border-[#dce6dd] shadow-sm">
+        <div id="slideStage" class="relative bg-white rounded-2xl border border-[#dce6dd]">
           <!-- Ülemine slaidinavigatsioon (nooled + numbrinupud 1–7) -->
           <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-nova-mist rounded-t-[15px] border-b border-[#e3ebe3]">
             <button
@@ -582,13 +583,13 @@
           <h2 id="parimadHeading" class="font-condensed font-extrabold text-[23px] sm:text-[26px] leading-tight text-ink">
             Parimad palad
           </h2>
-          <p class="text-[14px] leading-[1.58] text-ink-body mt-1.5 bg-white border border-[#dce6dd] rounded-2xl p-4 shadow-sm">
+          <p class="text-[14px] leading-[1.58] text-ink-body mt-1.5 bg-white border border-[#dce6dd] rounded-2xl p-4">
             Lõppeva aasta Novaatori loetumate lugude põhjal köidab Eesti inimest üle kõige see, kui loodus, kosmos või ajalugu talle kergelt kuklasse hingab ning kui vahepeal saab emakeelepäeva viktoriiniga kontrollida, kas ta enne maailmalõppu ikka õigesti kirjutada oskab.
           </p>
         </div>
 
         <!-- Paneelide vahetamise kaart -->
-        <div class="bg-white rounded-2xl border border-[#dce6dd] shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-[#dce6dd] overflow-hidden">
           <!-- Ülemine vahetusriba: vasak nool | sakid | parem nool -->
           <div class="p-3 bg-nova-mist border-b border-[#e3ebe3] flex items-center justify-between gap-2">
             <button
